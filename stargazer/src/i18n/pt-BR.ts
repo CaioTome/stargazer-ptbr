@@ -1,0 +1,221 @@
+import type { MessageSchema } from './en-US';
+
+const ptBR: MessageSchema = {
+  language: {
+    label: 'Idioma',
+    enUS: 'English (US)',
+    ptBR: 'Português (BR)',
+    shortEn: 'EN',
+    shortPt: 'PT-BR',
+    tooltip: 'Alternar idioma (EN / PT-BR)',
+  },
+  app: {
+    boot: {
+      booting: '::inicializando sistema...',
+      assessing: '::avaliando danos...',
+      loading: '::carregando protocolos...',
+      welcome: '::bem-vindo {name}',
+    },
+  },
+  common: {
+    none: 'Nenhum',
+    select: 'Selecionar',
+  },
+  oracles: {
+    errors: {
+      notFound: 'Não foi possível encontrar o oráculo',
+      noMatch: 'Sem correspondência',
+      badDice: 'Formato de dado inválido: {dice}',
+      descriptionNotFound: 'Descrição não encontrada',
+    },
+  },
+  moves: {
+    rollOracle: 'Rolar {name}',
+    dataNotFound: 'Dados do movimento não encontrados',
+  },
+  roll: {
+    outcomes: {
+      'Strong Hit': 'Sucesso Forte',
+      'Weak Hit': 'Sucesso Fraco',
+      Miss: 'Falha',
+      withMatch: 'com um par',
+      vs: 'vs',
+    },
+  },
+  stats: {
+    edge: 'Gume',
+    heart: 'Coração',
+    iron: 'Ferro',
+    shadow: 'Sombra',
+    wits: 'Centelha',
+    other: 'Outro',
+  },
+  tracks: {
+    difficulty: {
+      '1': 'Problemático',
+      '2': 'Perigoso',
+      '3': 'Formidável',
+      '4': 'Extremo',
+      '5': 'Épico',
+    },
+  },
+  impacts: {
+    categories: {
+      Misfortunes: 'Infortúnios',
+      'Lasting Effects': 'Efeitos Duradouros',
+      Burdens: 'Fardos',
+      'Current Vehicle': 'Veículo Atual',
+    },
+    items: {
+      Wounded: 'Ferido',
+      Shaken: 'Abalado',
+      Unprepared: 'Despreparado',
+      'Permanently Harmed': 'Permanentemente Ferido',
+      Traumatized: 'Traumatizado',
+      Doomed: 'Condenado',
+      Tormented: 'Atormentado',
+      Indebted: 'Endividado',
+      Battered: 'Avariado',
+      Cursed: 'Amaldiçoado',
+    },
+  },
+  assets: {
+    customTitle: 'Ativo Personalizado',
+    customType: 'Personalizado',
+    itemPlaceholder: 'Texto do item de ativo {n}',
+    types: {
+      'Command Vehicle': 'Veículo de Comando',
+      Module: 'Módulo',
+      'Support Vehicle': 'Veículo de Apoio',
+      Path: 'Caminho',
+      Companion: 'Companheiro',
+      Deed: 'Feito',
+      Custom: 'Personalizado',
+    },
+    conditions: {
+      cursed: 'Amaldiçoado',
+      battered: 'Avariado',
+    },
+  },
+  sector: {
+    bondKeyword: 'vínculo',
+    defaults: {
+      newCreature: 'Nova Criatura',
+      newVault: 'Cofre Misterioso',
+      newSighting: 'Avistamento',
+    },
+  },
+  campaign: {
+    defaults: {
+      newJournal: 'Nova entrada de diário',
+      newCampaignPrefix: 'Nova Campanha',
+    },
+  },
+  journal: {
+    imageFloat: {
+      left: 'esquerda',
+      right: 'direita',
+      none: 'nenhum',
+    },
+  },
+  enums: {
+    region: {
+      Terminus: 'Término',
+      Outlands: 'Terras Externas',
+      Expanse: 'Vastidão',
+    },
+    planetClass: {
+      Desert: 'Desértico',
+      Furnace: 'Fornalha',
+      Grave: 'Túmulo',
+      Ice: 'Gelado',
+      Jovian: 'Joviano',
+      Jungle: 'Selva',
+      Ocean: 'Oceânico',
+      Rocky: 'Rochoso',
+      Shattered: 'Fragmentado',
+      Tainted: 'Contaminado',
+      Vital: 'Vital',
+    },
+    env: {
+      Space: 'Espaço',
+      Interior: 'Interior',
+      Land: 'Terra',
+      Liquid: 'Líquido',
+      Air: 'Ar',
+    },
+    location: {
+      Planetside: 'Superfície Planetária',
+      Orbital: 'Orbital',
+      'Deep Space': 'Espaço Profundo',
+    },
+    derelictType: {
+      Starship: 'Nave Estelar',
+      Settlement: 'Assentamento',
+    },
+    derelictZone: {
+      Access: 'Acesso',
+      Community: 'Comunidade',
+      Engineering: 'Engenharia',
+      Living: 'Habitação',
+      Medical: 'Médica',
+      Operations: 'Operações',
+      Production: 'Produção',
+      Research: 'Pesquisa',
+    },
+    locTheme: {
+      Chaotic: 'Caótico',
+      Fortified: 'Fortificado',
+      Haunted: 'Assombrado',
+      Infested: 'Infestado',
+      Inhabited: 'Habitado',
+      Ruined: 'Arruinado',
+      Sacred: 'Sagrado',
+      Mechanical: 'Mecânico',
+    },
+    settPop: {
+      Few: 'Poucos',
+      Dozens: 'Dezenas',
+      Hundreds: 'Centenas',
+      Thousands: 'Milhares',
+      'Tens of thousands': 'Dezenas de milhares',
+    },
+    advanceOdds: {
+      'Almost Certain': 'Quase Certo',
+      Likely: 'Provável',
+      'Fifty-fifty': 'Meio a Meio',
+      Unlikely: 'Improvável',
+      'Small Chance': 'Pequena Chance',
+      'No Roll': 'Sem Rolagem',
+    },
+    cellStatus: {
+      empty: 'vazio',
+      passage: 'passagem',
+      location: 'local',
+    },
+    sectorItem: {
+      Star: 'Estrela',
+      Planet: 'Planeta',
+      Settlement: 'Assentamento',
+      Ship: 'Nave',
+      Person: 'Pessoa',
+      Creature: 'Criatura',
+      Derelict: 'Destroço',
+      Vault: 'Cofre',
+      Sighting: 'Avistamento',
+    },
+    sectorOpts: {
+      stars: 'estrelas',
+      planets: 'planetas',
+      settlements: 'assentamentos',
+      ships: 'naves',
+      npcs: 'pnjs',
+      creatures: 'criaturas',
+      derelicts: 'destroços',
+      vaults: 'cofres',
+      sightings: 'avistamentos',
+    },
+  },
+};
+
+export default ptBR;

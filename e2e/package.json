@@ -1,0 +1,19 @@
+{
+  "name": "starforged-solo-rpg-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:self": "node --test tests/self-check.test.mjs",
+    "test:tier1": "node --test tests/tier1.test.mjs",
+    "test:tier2": "node --test tests/tier2.test.mjs",
+    "test:tier3": "node --test tests/tier3.test.mjs",
+    "test:tier4": "node --test tests/tier4.test.mjs",
+    "test:all": "node --test tests/tier1.test.mjs tests/tier2.test.mjs tests/tier3.test.mjs tests/tier4.test.mjs",
+    "test": "npm run test:all"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1",
+    "typescript": "~4.7.4"
+  }
+}
