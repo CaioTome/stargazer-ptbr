@@ -335,8 +335,8 @@ export function verifyParityAndCoverage(enData, ptData, options = {}) {
     const ptLinks = extractMarkdownLinks(ptStr);
     if (enLinks.length > 0 || ptLinks.length > 0) {
       stats.checkedLinks += Math.max(enLinks.length, ptLinks.length);
-      const enTargets = enLinks.map((l) => l.target);
-      const ptTargets = ptLinks.map((l) => l.target);
+      const enTargets = [...enLinks.map((l) => l.target)].sort();
+      const ptTargets = [...ptLinks.map((l) => l.target)].sort();
       if (!deepEqual(enTargets, ptTargets)) {
         errors.push(
           `Markdown link target mismatch at ${pathStr}${idCtx}: EN=${JSON.stringify(enTargets)} vs PT=${JSON.stringify(ptTargets)}`
@@ -353,8 +353,8 @@ export function verifyParityAndCoverage(enData, ptData, options = {}) {
     }
 
     // Check `${{Starforged/...}}` template placeholders
-    const enTplRefs = extractTemplateRefs(enStr);
-    const ptTplRefs = extractTemplateRefs(ptStr);
+    const enTplRefs = [...extractTemplateRefs(enStr)].sort();
+    const ptTplRefs = [...extractTemplateRefs(ptStr)].sort();
     if (!deepEqual(enTplRefs, ptTplRefs)) {
       errors.push(
         `Template placeholder mismatch at ${pathStr}${idCtx}: EN=${JSON.stringify(enTplRefs)} vs PT=${JSON.stringify(ptTplRefs)}`

@@ -4,14 +4,14 @@
       :icon="`img:${icon.derelict()}`"
       header-class="derelict-header sf-header rounded-borders q-mb-sm"
       :label="data.name"
-      caption="Derelict"
+      :caption="$t('enums.sectorItem.Derelict')"
     >
       <controls v-if="controls" @move="$emit('move', $event)" />
       <div class="row q-gutter-sm q-mb-sm no-wrap">
-        <i-input class="col" label="Name" v-model="data.name" />
+        <i-input class="col" :label="$t('common.name')" v-model="data.name" />
         <q-select
           class="col"
-          label="Location"
+          :label="$t('common.location')"
           v-model="data.location"
           :options="locOpts"
           map-options
@@ -22,7 +22,7 @@
         />
         <q-select
           class="col"
-          label="Type"
+          :label="$t('common.type')"
           v-model="data.type"
           :options="typeOpts"
           map-options
@@ -35,11 +35,11 @@
       </div>
 
       <div class="row q-gutter-sm q-mb-sm">
-        <i-input class="col" label="Condition" v-model="data.condition" />
-        <i-input class="col" label="Outer First Look" v-model="data.outerFirstLook" />
+        <i-input class="col" :label="$t('oracles.fields.condition')" v-model="data.condition" />
+        <i-input class="col" :label="$t('oracles.fields.outerFirstLook')" v-model="data.outerFirstLook" />
       </div>
 
-      <i-input class="q-mb-sm" label="Notes" v-model="data.notes" autogrow />
+      <i-input class="q-mb-sm" :label="$t('common.notes')" v-model="data.notes" autogrow />
     </q-expansion-item>
   </div>
 </template>

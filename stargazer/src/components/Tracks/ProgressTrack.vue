@@ -16,13 +16,13 @@
         <span>|</span>
         <span :class="rollData.challenge.die2.color">{{ rollData.challenge.die2.roll }}</span>
         <q-btn icon="mdi-close-circle" flat dense :size="btnSize" @click="rollData.result = ''">
-          <q-tooltip>Clear roll result</q-tooltip>
+          <q-tooltip>{{ $t('challenges.clearRollResult') }}</q-tooltip>
         </q-btn>
       </div>
     </div>
 
     <div class="row justify-evenly">
-      <q-btn label="Mark" dense :size="btnSize" flat @click="mark" />
+      <q-btn :label="$t('challenges.mark')" dense :size="btnSize" flat @click="mark" />
       <q-btn
         v-for="(value, index) in data.boxes"
         :key="index"
@@ -33,7 +33,7 @@
         @click="boxIncrement(index)"
       />
       <q-btn icon="mdi-dice-6" flat dense :size="btnSize" @click="conclude">
-        <q-tooltip>Make a progress roll</q-tooltip>
+        <q-tooltip>{{ $t('challenges.makeProgressRoll') }}</q-tooltip>
       </q-btn>
     </div>
 
@@ -53,7 +53,7 @@
     </div>
 
     <div v-if="showNotes" class="q-mt-sm">
-      <i-input v-model="data.notes" autogrow label="Notes" />
+      <i-input v-model="data.notes" autogrow :label="$t('common.notes')" />
     </div>
 
     <div v-if="showClocks">

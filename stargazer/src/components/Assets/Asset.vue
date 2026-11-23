@@ -5,7 +5,7 @@
         <div class="row">
           <!--q-icon :name="icon.asset(data.title)" /-->
           <hexbox
-            :label="`asset ability ${index + 1}`"
+            :label="$t('assets.abilityLabel', { n: index + 1 })"
             v-for="(box, index) in data.items"
             :key="index"
             v-model="data.items[index].marked"

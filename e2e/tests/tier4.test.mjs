@@ -276,7 +276,12 @@ test('T4-01: Nova Campanha Solo em PT-BR (Sessão Zero Completa)', async () => {
 
     // 1. /campaign: Campaign name, Faction, 3 Setting Truths (1 with Subtable)
     await sess.page.locator('a[href="#/campaign"]').click();
-    await sess.page.locator('#cataclysm').waitFor({ state: 'visible', timeout: 5000 });
+    await sess.page.locator('#cataclysm').waitFor({ state: 'visible', timeout: 5000 }).catch(async () => {
+      await sess.page.evaluate(() => {
+        window.location.hash = '#/campaign';
+      });
+      await sess.page.locator('#cataclysm').waitFor({ state: 'visible', timeout: 5000 });
+    });
 
     const campaignNameInput = sess.page.locator('.q-page input').first();
     await campaignNameInput.fill('Crônicas da Fenda Carmesim');
@@ -291,11 +296,11 @@ test('T4-01: Nova Campanha Solo em PT-BR (Sessão Zero Completa)', async () => {
     const prefix = subOpt.Result.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     await selectQuasarOption(sess.page, catBlock.locator('.q-select').first(), new RegExp(prefix, 'i'));
     await catBlock.locator('.q-select').nth(1).waitFor({ state: 'visible', timeout: 5000 });
-    await catBlock.locator('button:has(.q-icon:text-is("mdi-dice-6"))').nth(1).click();
+    await catBlock.locator('button:has(i.mdi-dice-6)').nth(1).click();
 
     // Truth 2 & 3: Exodus & Iron
-    await sess.page.locator('#exodus button:has(.q-icon:text-is("mdi-dice-6"))').first().click();
-    await sess.page.locator('#iron button:has(.q-icon:text-is("mdi-dice-6"))').first().click();
+    await sess.page.locator('#exodus button:has(i.mdi-dice-6)').first().click();
+    await sess.page.locator('#iron button:has(i.mdi-dice-6)').first().click();
     await sess.page.waitForTimeout(700);
 
     // 2. /: Character Name, Pronouns, Callsign, Stats (3,2,2,1,1), Starship + 2 Path assets
@@ -366,8 +371,8 @@ test('T4-01: Nova Campanha Solo em PT-BR (Sessão Zero Completa)', async () => {
     await skipIntroAndWaitReady(sess.page, '#/');
 
     const tabsText = await sess.page.locator('.q-tabs').innerText();
-    assert.ok(!/\b(Campaign|Challenges|Sector)\b/.test(tabsText), `English tab leaked after reload: ${tabsText}`);
-    assert.equal((await sess.page.locator('a[href="#/"]').innerText()).trim(), 'Alden Korr');
+    assert.ok(!/\b(Campaign|Challenges|Sector)\b/i.test(tabsText), `English tab leaked after reload: ${tabsText}`);
+    assert.equal((await sess.page.locator('a[href="#/"]').textContent()).trim(), 'Alden Korr');
 
     const persisted = await readIdbStore(sess.page, 'campaign');
     const c = persisted[0];
@@ -419,27 +424,27 @@ test('T4-02: Exploração de Setor & Geração Procedural via Oráculos em PT-BR
     // Planet (index 2)
     const planetContent = await ensureExpansionOpen(sess.page.locator('#oracles .oracles').nth(2));
     await selectQuasarOption(sess.page, planetContent.locator('.q-select').nth(1), /vital/i, 10);
-    await planetContent.locator('button:has(.q-icon:text-is("mdi-dice-multiple"))').click();
+    await planetContent.locator('button:has(i.mdi-dice-multiple)').click();
     await sess.page.waitForTimeout(200);
     // Ensure Type stayed Vital after Initial roll (Initial calls roll.Type()!) -> re-set Vital & re-roll Name so DB has Vital
     await selectQuasarOption(sess.page, planetContent.locator('.q-select').nth(1), /vital/i, 10);
-    await planetContent.locator('button:has(.q-icon:text-is("mdi-dice-6"))').nth(1).click();
+    await planetContent.locator('button:has(i.mdi-dice-6)').nth(1).click();
     await sess.page.waitForTimeout(150);
-    const planetName = (await planetContent.locator('input').first().inputValue()).trim();
+    const planetName = (await planetContent.locator('input[type="text"]').first().inputValue()).trim();
     assert.ok(planetName.length > 0);
     await selectQuasarOption(sess.page, planetContent.locator('.q-select').last(), /h-2-2/i, 0);
     await planetContent.locator('button:has(.q-icon:text-is("save"))').click();
 
     // Settlement (index 3)
     const settContent = await ensureExpansionOpen(sess.page.locator('#oracles .oracles').nth(3));
-    await settContent.locator('button:has(.q-icon:text-is("mdi-dice-multiple"))').click();
+    await settContent.locator('button:has(i.mdi-dice-multiple)').click();
     await sess.page.waitForTimeout(150);
     await selectQuasarOption(sess.page, settContent.locator('.q-select').last(), /h-2-2/i, 0);
     await settContent.locator('button:has(.q-icon:text-is("save"))').click();
 
     // Character / NPC (index 5)
     const npcContent = await ensureExpansionOpen(sess.page.locator('#oracles .oracles').nth(5));
-    await npcContent.locator('button:has(.q-icon:text-is("mdi-dice-multiple"))').click();
+    await npcContent.locator('button:has(i.mdi-dice-multiple)').click();
     await sess.page.waitForTimeout(150);
     await selectQuasarOption(sess.page, npcContent.locator('.q-select').last(), /h-2-2/i, 0);
     await npcContent.locator('button:has(.q-icon:text-is("save"))').click();
@@ -456,7 +461,7 @@ test('T4-02: Exploração de Setor & Geração Procedural via Oráculos em PT-BR
     await searchInput.fill(planetName);
     await sess.page.waitForTimeout(650);
 
-    assert.ok((await sess.page.locator('.q-page').innerText()).includes(planetName));
+    assert.ok((await sess.page.locator('.q-page').first().innerText()).includes(planetName));
 
     // Verify canonical English enums in StargazerDB
     const rows = await waitForIdb(
@@ -502,11 +507,14 @@ test('T4-03: Cena de Ação, Rolagem de Dados, Queima de Ímpeto & Diário em PT
     await ensureExpansionOpen(sess.page.locator('#moves'));
     await sess.page.locator('#moves input').first().fill(faceDanger.Name);
     await sess.page.waitForTimeout(650);
-    const moveCard = sess.page.locator('#moves .q-expansion-item', { hasText: faceDanger.Name }).first();
+    const moveCard = sess.page
+      .locator('#moves .q-expansion-item')
+      .filter({ has: sess.page.locator('.move-header', { hasText: faceDanger.Name }) })
+      .first();
     await ensureExpansionOpen(moveCard);
 
     // 3. Open Roller, increment Momentum to 8, select Wits, set Adds=1, Roll +Attribute
-    await sess.page.locator('.q-header button:has(.q-icon:text-is("mdi-dice-6"))').first().click();
+    await sess.page.locator('.q-header button:has(i.mdi-dice-6)').first().click();
     const roller = sess.page.locator('.roller .q-card, .q-dialog:has(button:has(.q-icon:text-is("expand_more"))) .q-card').last();
     await roller.waitFor({ state: 'visible', timeout: 5000 });
 
@@ -520,8 +528,8 @@ test('T4-03: Cena de Ação, Rolagem de Dados, Queima de Ímpeto & Diário em PT
     await roller.locator('.q-btn-toggle button').nth(4).click();
     await roller.locator('input[type="number"]').nth(1).fill('1');
 
-    const rollAttrBtn = roller.locator('button:has(.q-icon:text-is("mdi-dice-6")):has(img)').first();
-    const burnBtn = roller.locator('button:has(.q-icon:text-is("mdi-fire"))').first();
+    const rollAttrBtn = roller.locator('button:has(i.mdi-dice-6):has(img)').first();
+    const burnBtn = roller.locator('button:has(i.mdi-fire)').first();
 
     let burned = false;
     for (let attempt = 0; attempt < 20; attempt++) {
@@ -547,7 +555,7 @@ test('T4-03: Cena de Ação, Rolagem de Dados, Queima de Ímpeto & Diário em PT
     const editor = sess.page.locator('#rightDrawer .q-editor__content').first();
     await editor.click();
     await sess.page.keyboard.type(' Nave danificada.');
-    await sess.page.locator('#rightDrawer button:has(.q-icon:text-is("mdi-pin-off"))').first().click();
+    await sess.page.locator('#rightDrawer button:has(i.mdi-pin-off)').first().click();
 
     await waitForIdb(
       sess.page,
@@ -599,7 +607,7 @@ test('T4-04: Alternância Ao Vivo EN <-> PT-BR no Meio da Campanha', async () =>
     await sess.page.locator('a[href="#/challenges"]').click();
     const vowTrack = sess.page.locator('#vows ~ .card-bg').first();
     await vowTrack.locator('textarea, input').first().fill('Proteger a Colônia');
-    await vowTrack.locator('button').first().click(); // Mark once
+    await vowTrack.locator('.row.justify-evenly button').first().click(); // Mark once
     await sess.page.waitForTimeout(1300);
 
     // Action 3: Open Moves & Oracles in right drawer
@@ -609,7 +617,7 @@ test('T4-04: Alternância Ao Vivo EN <-> PT-BR no Meio da Campanha', async () =>
 
     // Live toggle to EN-US without reload
     await switchLocale(sess.page, 'en-US');
-    assert.equal((await sess.page.locator('a[href="#/campaign"]').innerText()).trim(), 'Campaign');
+    assert.equal((await sess.page.locator('a[href="#/campaign"]').textContent()).trim(), 'Campaign');
     assert.ok((await sess.page.locator('#moves').innerText()).includes(enCombatMove));
     assert.equal(await vowTrack.locator('textarea, input').first().inputValue(), 'Proteger a Colônia');
 
@@ -649,7 +657,7 @@ test('T4-05: Ciclo de Relógio (Ask the Oracle) & Conclusão de Juramento (Progr
     await vowTrack.locator('.q-btn-toggle button').nth(1).click(); // Dangerous (2 boxes per Mark)
 
     // Mark 4 times -> 8 filled boxes
-    const markBtn = vowTrack.locator('button').first();
+    const markBtn = vowTrack.locator('.row.justify-evenly button').first();
     for (let i = 0; i < 4; i++) {
       await markBtn.click();
       await sess.page.waitForTimeout(950);
@@ -669,21 +677,25 @@ test('T4-05: Ciclo de Relógio (Ask the Oracle) & Conclusão de Juramento (Progr
     await linkedClock.locator('input').first().fill('Presságio');
     await selectQuasarOption(sess.page, linkedClock.locator('.q-select').nth(1), /almost certain|quase cert/i, 0);
 
-    const clockRollBtn = linkedClock.locator('button:has(.q-icon:text-is("mdi-dice-6"))').first();
+    const clockRollBtn = linkedClock.locator('button:has(i.mdi-dice-6)').first();
     let clockCompleted = false;
     for (let i = 0; i < 25; i++) {
       await clockRollBtn.click();
       await sess.page.waitForTimeout(120);
-      const curr = await readIdbStore(sess.page, 'campaign');
-      if (curr[0]?.character?.clocks?.[0]?.complete === true) {
+      if ((await linkedClock.locator('.clock-outline i.mdi-numeric-0').count()) > 0) {
         clockCompleted = true;
         break;
       }
     }
+    if (!clockCompleted) {
+      await waitForIdb(sess.page, 'campaign', (r) => r[0]?.character?.clocks?.[0]?.complete === true, 3000);
+      const curr = await readIdbStore(sess.page, 'campaign');
+      clockCompleted = curr[0]?.character?.clocks?.[0]?.complete === true;
+    }
     assert.ok(clockCompleted, 'Expected linked 4-segment Clock to reach completion');
 
     // Progress Roll on Vow
-    await vowTrack.locator('button:has(.q-icon:text-is("mdi-dice-6"))').first().click();
+    await vowTrack.locator('.row.justify-evenly button:has(i.mdi-dice-6)').first().click();
 
     const afterProgressRows = await waitForIdb(
       sess.page,
@@ -747,8 +759,8 @@ test('T4-06: Migração de Save Legado (Pré-i18n) + Backup/Restore JSON em PT-B
     });
 
     await skipIntroAndWaitReady(sess.page, '#/');
-    assert.equal((await sess.page.locator('a[href="#/"]').innerText()).trim(), 'Dax Mercer');
-    assert.equal((await sess.page.locator('a[href="#/campaign"]').innerText()).trim(), 'Campaign');
+    assert.equal((await sess.page.locator('a[href="#/"]').textContent()).trim(), 'Dax Mercer');
+    assert.equal((await sess.page.locator('a[href="#/campaign"]').textContent()).trim(), 'Campaign');
 
     // Switch to PT-BR
     await switchLocale(sess.page, 'pt-BR');
@@ -782,7 +794,7 @@ test('T4-06: Migração de Save Legado (Pré-i18n) + Backup/Restore JSON em PT-B
       mimeType: 'application/json',
       buffer: Buffer.from(exportedJson, 'utf8'),
     });
-    await loadDlg.locator('.q-card-actions button').first().click();
+    await loadDlg.locator('.q-card__actions button').first().click();
 
     const restored = await waitForIdb(
       sess.page,
@@ -796,7 +808,7 @@ test('T4-06: Migração de Save Legado (Pré-i18n) + Backup/Restore JSON em PT-B
     // Verify Sector renders cleanly in PT-BR after restore
     await sess.page.locator('a[href="#/sector"]').click();
     await sess.page.locator('.hexmap svg').waitFor({ state: 'visible', timeout: 5000 });
-    assert.ok((await sess.page.locator('.q-page').innerText()).includes('Aridia'));
+    assert.ok((await sess.page.locator('.q-page').first().innerText()).includes('Aridia'));
 
     assertNoConsoleOrPageErrors(sess);
   } finally {
@@ -831,7 +843,7 @@ test('T4-07: Conteúdo Customizado do Jogador (Oráculo + Asset) & Isolamento XS
     await addRowBtn.click();
     await addRowBtn.click();
 
-    const rowInputs = oEditor.locator('.q-card-section').nth(1).locator('input');
+    const rowInputs = oEditor.locator('.q-card__section').nth(1).locator('input');
     const rowsData = [
       ['1', '2', '<script>evil()</script>Sinalização Estelar'],
       ['3', '4', '<script>alert(1)</script>Tempestade Magnética'],
@@ -842,7 +854,7 @@ test('T4-07: Conteúdo Customizado do Jogador (Oráculo + Asset) & Isolamento XS
       await rowInputs.nth(i * 3 + 1).fill(rowsData[i][1]);
       await rowInputs.nth(i * 3 + 2).fill(rowsData[i][2]);
     }
-    await oEditor.locator('.q-card-actions button').first().click();
+    await oEditor.locator('.q-card__actions button').first().click();
 
     await waitForIdb(sess.page, 'oracles', (r) => r.length === 1 && r[0].Name === 'Encontros na Nebulosa');
 
@@ -852,7 +864,7 @@ test('T4-07: Conteúdo Customizado do Jogador (Oráculo + Asset) & Isolamento XS
       'Comércio Clandestino',
     ]);
     for (let i = 0; i < 5; i++) {
-      await customContent.locator('button:has(.q-icon:text-is("mdi-dice-6"))').first().click();
+      await customContent.locator('button:has(i.mdi-dice-6)').first().click();
       await sess.page.waitForTimeout(80);
       const val = await customContent.locator('input').first().inputValue();
       assert.ok(expectedCleanResults.has(val), `Expected sanitized accented result, got: ${val}`);

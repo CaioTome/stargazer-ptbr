@@ -2805,7 +2805,7 @@ export declare const starforgedLocales: Record<StarforgedLocale, Starforged>;
  * Returns the Starforged dataset for the requested locale.
  * @public
  */
-export declare function getStarforgedData(locale: StarforgedLocale): Starforged;
+export declare function getStarforgedData(locale?: StarforgedLocale | string | null): Starforged;
 
 /**
  * Enumerates player character stats.

@@ -11,7 +11,13 @@
           <q-toolbar class="bg-secondary">
             <q-btn flat dense icon="menu" @click="showList = !showList" />
             <q-toolbar-title>
-              <q-input v-if="showEditor === false" label="Filter by name or type" v-model="filter" borderless clearable>
+              <q-input
+                v-if="showEditor === false"
+                :label="$t('assets.filterPlaceholder')"
+                v-model="filter"
+                borderless
+                clearable
+              >
                 <template v-slot:prepend>
                   <q-icon name="search" />
                 </template>
@@ -26,7 +32,7 @@
           <q-list separator padding>
             <q-item clickable v-ripple @click="showEditor = true">
               <q-item-section>
-                <q-item-label>Add custom asset</q-item-label>
+                <q-item-label>{{ $t('assets.addCustom') }}</q-item-label>
               </q-item-section>
             </q-item>
 
@@ -70,7 +76,7 @@
                 :key="i"
                 style="border-bottom: 1px solid grey"
               >
-                <hexbox class="col-1" v-model="a.marked" :label="`asset ability ${i + 1}`" />
+                <hexbox class="col-1" v-model="a.marked" :label="$t('assets.abilityLabel', { n: i + 1 })" />
                 <div class="col-10 q-ml-xs asset-text" v-html="a.text" />
               </div>
 
@@ -79,10 +85,10 @@
                   v-if="config.data.edit && ca.id"
                   class="q-ma-md"
                   outline
-                  label="Delete"
+                  :label="$t('common.delete')"
                   @click="customAssets.delete(ca)"
                 />
-                <q-btn class="q-ma-md" outline label="Add" @click="addAsset(ca.id || ca.dfId || ca.title)" />
+                <q-btn class="q-ma-md" outline :label="$t('common.add')" @click="addAsset(ca.id || ca.dfId || ca.title)" />
               </div>
             </div>
             <div v-else>
@@ -174,17 +180,27 @@ export default defineComponent({
       }
 
       const query = filter.value.toLowerCase();
+      const altQuery = query.replace(/espa[çc]onave/g, 'nave estelar');
+      const matches = (str?: string): boolean => {
+        if (!str) return false;
+        const lower = str.toLowerCase();
+        return lower.includes(query) || lower.includes(altQuery);
+      };
 
-      if (asset.title !== undefined && asset.title.toLowerCase().includes(query)) {
+      if (matches(asset.title)) {
         return true;
       }
 
       const localizedType = displayAssetType(asset);
-      if (localizedType && localizedType.toLowerCase().includes(query)) {
+      if (matches(localizedType)) {
         return true;
       }
 
-      if (asset.type !== undefined && asset.type.toLowerCase().includes(query)) {
+      if (matches(asset.type)) {
+        return true;
+      }
+
+      if (matches(asset.subtitle)) {
         return true;
       }
       return false;

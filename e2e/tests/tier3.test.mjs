@@ -260,7 +260,7 @@ test('T3-01: Workspace dataforged -> stargazer reactive locale switch', async ()
     assert.ok(enMovesText.includes(enMoveName), `Expected EN move "${enMoveName}" in #moves`);
 
     const campaignTab = sess.page.locator('a[href="#/campaign"]');
-    assert.equal((await campaignTab.innerText()).trim(), 'Campaign');
+    assert.equal((await campaignTab.textContent()).trim(), 'Campaign');
 
     // Switch live to PT-BR
     await switchLocale(sess.page, 'pt-BR');
@@ -270,7 +270,7 @@ test('T3-01: Workspace dataforged -> stargazer reactive locale switch', async ()
       { timeout: 5000 }
     );
 
-    const ptTabLabel = (await campaignTab.innerText()).trim();
+    const ptTabLabel = (await campaignTab.textContent()).trim();
     assert.notEqual(ptTabLabel, 'Campaign', 'Campaign tab label must switch from English to PT-BR');
     const ptMovesText = await sess.page.locator('#moves').innerText();
     assert.ok(ptMovesText.includes(ptMoveName), `Expected PT-BR move "${ptMoveName}" in #moves`);
@@ -286,7 +286,7 @@ test('T3-01: Workspace dataforged -> stargazer reactive locale switch', async ()
       enMoveName,
       { timeout: 5000 }
     );
-    assert.equal((await campaignTab.innerText()).trim(), 'Campaign');
+    assert.equal((await campaignTab.textContent()).trim(), 'Campaign');
 
     assertNoConsoleOrPageErrors(sess);
   } finally {
@@ -454,7 +454,10 @@ test('T3-04: Move card expansion, move oracle roll & save to Journal in PT-BR', 
     await searchInput.fill(payThePrice.Name);
     await sess.page.waitForTimeout(700);
 
-    const moveCard = sess.page.locator('#moves .q-expansion-item').filter({ hasText: payThePrice.Name }).first();
+    const moveCard = sess.page
+      .locator('#moves .q-expansion-item')
+      .filter({ has: sess.page.locator('.move-header', { hasText: payThePrice.Name }) })
+      .first();
     await moveCard.waitFor({ state: 'visible', timeout: 5000 });
 
     const header = moveCard.locator('.move-header').first();
@@ -513,7 +516,7 @@ test('T3-05: Setting Truth selection + subtable roll + campaign reload in PT-BR'
     await subSelect.waitFor({ state: 'visible', timeout: 5000 });
 
     // Roll subtable via 2nd dice button inside #cataclysm
-    await cataclysmBlock.locator('button:has(.q-icon:text-is("mdi-dice-6"))').nth(1).click();
+    await cataclysmBlock.locator('button:has(i.mdi-dice-6)').nth(1).click();
     await sess.page.waitForTimeout(250);
 
     const textareaVal = await cataclysmBlock.locator('textarea').inputValue();
@@ -536,7 +539,7 @@ test('T3-05: Setting Truth selection + subtable roll + campaign reload in PT-BR'
 
     const reloadedText = await sess.page.locator('#cataclysm textarea').inputValue();
     assert.equal(reloadedText, textareaVal, 'Selected PT-BR Truth + subtable must persist across reload');
-    assert.notEqual((await sess.page.locator('a[href="#/campaign"]').innerText()).trim(), 'Campaign');
+    assert.notEqual((await sess.page.locator('a[href="#/campaign"]').textContent()).trim(), 'Campaign');
 
     assertNoConsoleOrPageErrors(sess);
   } finally {
@@ -573,19 +576,22 @@ test('T3-06: OPlanet Vital planet roll -> save to Sector cell -> view on HexMap 
     const inputCount = await planetContent.locator('input, textarea').count();
     assert.ok(inputCount >= 10, `Expected Diversity & Biomes inputs for Vital planet, got ${inputCount}`);
 
-    // Click Initial roll (mdi-dice-multiple) + roll Diversity & Biomes
-    await planetContent.locator('button:has(.q-icon:text-is("mdi-dice-multiple"))').click();
+    // Click Initial roll (mdi-dice-multiple) + re-select Vital so DB stores Vital + roll Diversity & Biomes
+    await planetContent.locator('button:has(i.mdi-dice-multiple)').click();
     await sess.page.waitForTimeout(200);
+    await selectQuasarOption(sess.page, typeSelect, /vital/i, 10);
+    await sess.page.waitForTimeout(150);
 
-    const diceBtns = planetContent.locator('button:has(.q-icon:text-is("mdi-dice-6"))');
+    const diceBtns = planetContent.locator('button:has(i.mdi-dice-6)');
     const diceCount = await diceBtns.count();
-    // Roll Diversity and Biomes (towards end, before Peril/Opp)
+    // Roll Name (index 1) + Diversity and Biomes (towards end, before Peril/Opp)
+    await diceBtns.nth(1).click();
     for (let idx = 5; idx < diceCount; idx++) {
       await diceBtns.nth(idx).click();
     }
     await sess.page.waitForTimeout(200);
 
-    const planetName = await planetContent.locator('input').first().inputValue();
+    const planetName = await planetContent.locator('input[type="text"]').first().inputValue();
     assert.ok(planetName.trim().length > 0, 'Expected rolled Vital planet name');
     assert.ok(!/Could not find oracle/i.test(await planetContent.innerText()));
 
@@ -609,7 +615,7 @@ test('T3-06: OPlanet Vital planet roll -> save to Sector cell -> view on HexMap 
       .first()
       .evaluate((el) => el.getAttribute('href') || el.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || '');
     assert.ok(mapIconHref && /Vital/i.test(mapIconHref), `Expected Vital icon on HexMap, got: ${mapIconHref}`);
-    assert.ok((await sess.page.locator('.q-page').innerText()).includes(planetName));
+    assert.ok((await sess.page.locator('.q-page').first().innerText()).includes(planetName));
 
     assertNoConsoleOrPageErrors(sess);
   } finally {
@@ -646,7 +652,7 @@ test('T3-07: OFaction Dominion oracle roll -> Save -> assign to SStarship in Sec
     await selectQuasarOption(sess.page, typeSelect, /dominion|dom[íi]nio/i, 0);
 
     // Roll Name, Influence, Sphere, Leadership
-    const diceBtns = factionContent.locator('button:has(.q-icon:text-is("mdi-dice-6"))');
+    const diceBtns = factionContent.locator('button:has(i.mdi-dice-6)');
     const diceCount = await diceBtns.count();
     assert.ok(diceCount >= 5, 'Expected Leadership roll button to appear for Dominion');
     for (let i = 1; i < Math.min(diceCount, 5); i++) {
@@ -654,7 +660,7 @@ test('T3-07: OFaction Dominion oracle roll -> Save -> assign to SStarship in Sec
     }
     await sess.page.waitForTimeout(200);
 
-    const factionName = (await factionContent.locator('input').first().inputValue()).trim();
+    const factionName = (await factionContent.locator('input[type="text"]').first().inputValue()).trim();
     assert.ok(factionName.length > 0, 'Expected non-empty rolled Dominion faction name');
 
     await factionContent.locator('button:has(.q-icon:text-is("save"))').click();
@@ -667,7 +673,7 @@ test('T3-07: OFaction Dominion oracle roll -> Save -> assign to SStarship in Sec
     assert.ok(savedFaction?.id, 'Saved faction must have an ID');
 
     // Expand SStarship card in Sector results & assign faction
-    const shipExpansion = sess.page.locator('.q-page .q-expansion-item').filter({ has: sess.page.locator('.starship-header') }).first();
+    const shipExpansion = sess.page.locator('.q-page .q-expansion-item').filter({ has: sess.page.locator('> .q-expansion-item__container > .starship-header') }).first();
     const shipContent = await ensureExpansionOpen(shipExpansion);
     const shipFactionSelect = shipContent.locator('.q-select').first();
     await selectQuasarOption(sess.page, shipFactionSelect, new RegExp(factionName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
@@ -714,7 +720,7 @@ test('T3-08: Legacy IndexedDB migration + EN -> PT-BR switch -> Impact & Burn Mo
     });
 
     await skipIntroAndWaitReady(sess.page, '#/');
-    assert.equal((await sess.page.locator('a[href="#/campaign"]').innerText()).trim(), 'Campaign');
+    assert.equal((await sess.page.locator('a[href="#/campaign"]').textContent()).trim(), 'Campaign');
 
     // First impact checkbox (Wounded) should be checked
     const impactsRow = sess.page.locator('#impacts').locator('..');
@@ -728,7 +734,7 @@ test('T3-08: Legacy IndexedDB migration + EN -> PT-BR switch -> Impact & Burn Mo
     assert.notEqual(ptImpactLabel, 'Wounded', 'Impact label must be translated to PT-BR');
 
     // Click Burn Momentum on Character sheet
-    await sess.page.locator('button:has(.q-icon:text-is("mdi-fire"))').first().click();
+    await sess.page.locator('button:has(i.mdi-fire)').first().click();
 
     const saved = await waitForIdb(
       sess.page,
@@ -762,7 +768,7 @@ test('T3-09: Challenges Progress Track + Linked Clock (Ask_the_Oracle) in PT-BR'
     await vowTrack.locator('.q-btn-toggle button').nth(1).click();
 
     // Mark progress twice -> 2 * 2 = 4 full boxes
-    const markBtn = vowTrack.locator('button').first();
+    const markBtn = vowTrack.locator('.row.justify-evenly button').first();
     await markBtn.click();
     await sess.page.waitForTimeout(1000);
     await markBtn.click();
@@ -783,7 +789,7 @@ test('T3-09: Challenges Progress Track + Linked Clock (Ask_the_Oracle) in PT-BR'
     const advanceSelect = linkedClock.locator('.q-select').nth(1);
     await selectQuasarOption(sess.page, advanceSelect, /almost certain|quase cert/i, 0);
 
-    const clockRollBtn = linkedClock.locator('button:has(.q-icon:text-is("mdi-dice-6"))').first();
+    const clockRollBtn = linkedClock.locator('button:has(i.mdi-dice-6)').first();
     for (let attempt = 0; attempt < 6; attempt++) {
       await clockRollBtn.click();
       await sess.page.waitForTimeout(150);
@@ -802,7 +808,7 @@ test('T3-09: Challenges Progress Track + Linked Clock (Ask_the_Oracle) in PT-BR'
     );
 
     // Trigger Progress Roll on Vow
-    await vowTrack.locator('button:has(.q-icon:text-is("mdi-dice-6"))').first().click();
+    await vowTrack.locator('.row.justify-evenly button:has(i.mdi-dice-6)').first().click();
     const afterRollRows = await waitForIdb(
       sess.page,
       'campaign',
@@ -845,7 +851,7 @@ test('T3-10: Custom Oracle + Custom Asset CRUD + Export/Import roundtrip in PT-B
     const addRowBtn = oEditor.locator('button:has(.q-icon:text-is("add_circle"))');
     await addRowBtn.click();
     await addRowBtn.click();
-    const rowInputs = oEditor.locator('.q-card-section').nth(1).locator('input');
+    const rowInputs = oEditor.locator('.q-card__section').nth(1).locator('input');
     // Row 0: Floor, Ceiling, Result
     await rowInputs.nth(0).fill('1');
     await rowInputs.nth(1).fill('3');
@@ -855,11 +861,11 @@ test('T3-10: Custom Oracle + Custom Asset CRUD + Export/Import roundtrip in PT-B
     await rowInputs.nth(4).fill('6');
     await rowInputs.nth(5).fill('Névoa Estelar');
 
-    await oEditor.locator('.q-card-actions button').nth(0).click(); // Save (when isExistingOracle is false, Save is 1st visible button in actions)
+    await oEditor.locator('.q-card__actions button').nth(0).click(); // Save (when isExistingOracle is false, Save is 1st visible button in actions)
     await waitForIdb(sess.page, 'oracles', (r) => r.length === 1 && r[0].Name === 'Tabela de Clima');
 
     // Roll custom oracle
-    await customContent.locator('button:has(.q-icon:text-is("mdi-dice-6"))').first().click();
+    await customContent.locator('button:has(i.mdi-dice-6)').first().click();
     await sess.page.waitForTimeout(150);
     const rolledVal = await customContent.locator('input').first().inputValue();
     assert.ok(['Tempestade Iônica', 'Névoa Estelar'].includes(rolledVal), `Unexpected custom roll: ${rolledVal}`);
@@ -903,7 +909,7 @@ test('T3-10: Custom Oracle + Custom Asset CRUD + Export/Import roundtrip in PT-B
     await customContent.locator('button:has(.q-icon:text-is("edit"))').first().click();
     const editODialog = sess.page.locator('.q-dialog:visible .q-card').last();
     await editODialog.waitFor({ state: 'visible', timeout: 5000 });
-    await editODialog.locator('.q-card-actions button').first().click(); // Delete
+    await editODialog.locator('.q-card__actions button').first().click(); // Delete
     const confirmDelete = sess.page.locator('.q-dialog:visible').last();
     await confirmDelete.locator('button').last().click(); // OK
     await waitForIdb(sess.page, 'oracles', (r) => r.length === 0);
@@ -924,7 +930,7 @@ test('T3-10: Custom Oracle + Custom Asset CRUD + Export/Import roundtrip in PT-B
       mimeType: 'application/json',
       buffer: Buffer.from(exportedAssetsJson, 'utf8'),
     });
-    await loadAssetDlg.locator('.q-card-actions button').first().click();
+    await loadAssetDlg.locator('.q-card__actions button').first().click();
     await waitForIdb(sess.page, 'assets', (r) => r.length === 1 && r[0].title === 'Nave Exploradora');
 
     const leftDrawer3 = await ensureLeftDrawerOpen(sess.page);
@@ -935,7 +941,7 @@ test('T3-10: Custom Oracle + Custom Asset CRUD + Export/Import roundtrip in PT-B
       mimeType: 'application/json',
       buffer: Buffer.from(exportedOraclesJson, 'utf8'),
     });
-    await loadOracleDlg.locator('.q-card-actions button').first().click();
+    await loadOracleDlg.locator('.q-card__actions button').first().click();
     await waitForIdb(sess.page, 'oracles', (r) => r.length === 1 && r[0].Name === 'Tabela de Clima');
 
     assertNoConsoleOrPageErrors(sess);
@@ -977,7 +983,7 @@ test('T3-11: OSpace / HexMap Sighting + Sector Search with accents in PT-BR', as
     await searchInput.fill('Órion');
     await sess.page.waitForTimeout(650);
 
-    const pageText = await sess.page.locator('.q-page').innerText();
+    const pageText = await sess.page.locator('.q-page').first().innerText();
     assert.ok(pageText.includes('Estação Órion'), 'Accented search "Órion" must match "Estação Órion"');
 
     // Also test regex metacharacter safety in Sector search
@@ -1012,7 +1018,7 @@ test('T3-12: Production build (dist/spa) full smoke across all 5 routes in PT-BR
       assert.ok(text.length > 20, `Expected rendered page text on route #${r}`);
 
       const tabsText = await sess.page.locator('.q-tabs').innerText();
-      assert.ok(!/\b(Campaign|Challenges|Sector|Journal)\b/.test(tabsText), `Untranslated English tab leaked on #${r}: ${tabsText}`);
+      assert.ok(!/\b(Campaign|Challenges|Sector|Journal)\b/i.test(tabsText), `Untranslated English tab leaked on #${r}: ${tabsText}`);
     }
 
     assertNoConsoleOrPageErrors(sess);
@@ -1051,13 +1057,13 @@ test('T3-13: Multi-campaign switch under PT-BR', async () => {
     await camp1Item.click();
     await sess.page.waitForTimeout(300);
 
-    const activeTabText = (await sess.page.locator('a[href="#/"]').innerText()).trim();
+    const activeTabText = (await sess.page.locator('a[href="#/"]').textContent()).trim();
     assert.equal(activeTabText, 'Kaelen Vance');
 
     // Reload and verify both campaigns & active PT-BR state persist
     await sess.page.reload({ waitUntil: 'domcontentloaded' });
     await skipIntroAndWaitReady(sess.page, '#/');
-    assert.equal((await sess.page.locator('a[href="#/"]').innerText()).trim(), 'Kaelen Vance');
+    assert.equal((await sess.page.locator('a[href="#/"]').textContent()).trim(), 'Kaelen Vance');
     const allCamps = await readIdbStore(sess.page, 'campaign');
     assert.equal(allCamps.length, 2);
     const cfg = await readIdbStore(sess.page, 'config');

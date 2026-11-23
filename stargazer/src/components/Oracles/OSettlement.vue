@@ -3,7 +3,7 @@
     <div class="row items-center">
       <q-select
         class="col-grow"
-        label="Region"
+        :label="$t('common.region')"
         v-model="regionSelect"
         :options="regionOpts"
         map-options
@@ -12,7 +12,7 @@
       />
       <q-select
         class="col-grow"
-        label="Location"
+        :label="$t('common.location')"
         v-model="data.location"
         :options="locOpts"
         map-options
@@ -22,13 +22,13 @@
       <q-btn class="col-shrink" icon="mdi-dice-6" flat dense @click="roll.Loc" />
     </div>
 
-    <o-input label="Name" v-model="data.name" @roll="roll.Name" />
+    <o-input :label="$t('common.name')" v-model="data.name" @roll="roll.Name" />
 
     <div class="row items-center">
       <clipboard-btn :data="data.population ? $t(`enums.settPop.${data.population}`) : ''" />
       <q-select
         class="col-grow"
-        label="Population"
+        :label="$t('oracles.fields.population')"
         v-model="data.population"
         :options="popOpts"
         map-options
@@ -38,15 +38,15 @@
       <q-btn class="col-shrink" icon="mdi-dice-6" flat dense @click="roll.Pop" />
     </div>
 
-    <o-input label="First Look" v-model="data.firstLook" @roll="roll.First" reroll />
+    <o-input :label="$t('oracles.fields.firstLook')" v-model="data.firstLook" @roll="roll.First" reroll />
 
-    <o-input label="Initial Contact" v-model="data.initialContact" @roll="roll.Cont" />
+    <o-input :label="$t('oracles.fields.initialContact')" v-model="data.initialContact" @roll="roll.Cont" />
 
-    <o-input label="Authority" v-model="data.authority" @roll="roll.Auth" />
+    <o-input :label="$t('oracles.fields.authority')" v-model="data.authority" @roll="roll.Auth" />
 
-    <o-input label="Projects" v-model="data.projects" @roll="roll.Proj" reroll />
+    <o-input :label="$t('faction.projects')" v-model="data.projects" @roll="roll.Proj" reroll />
 
-    <o-input label="Trouble" v-model="data.trouble" @roll="roll.Trouble" />
+    <o-input :label="$t('oracles.fields.trouble')" v-model="data.trouble" @roll="roll.Trouble" />
 
     <o-btns clear @clear="btns.Clear" initial @initial="btns.Initial" save @save="btns.Save" />
   </div>

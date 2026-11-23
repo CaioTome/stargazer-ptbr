@@ -4,15 +4,15 @@
       :icon="`img:${icon.creature(data.form)}`"
       header-class="creature-header rounded-borders q-mb-sm"
       :label="data.name"
-      caption="Creature"
+      :caption="$t('enums.sectorItem.Creature')"
     >
       <controls v-if="controls" @move="$emit('move', $event)" />
       <div class="row q-gutter-sm q-mb-sm no-wrap">
-        <i-input class="col" label="Name" v-model="data.name" />
-        <i-input class="col" label="Scale" v-model="data.scale" />
+        <i-input class="col" :label="$t('common.name')" v-model="data.name" />
+        <i-input class="col" :label="$t('oracles.fields.scale')" v-model="data.scale" />
         <q-select
           class="col"
-          label="Environment"
+          :label="$t('oracles.fields.environment')"
           v-model="data.environment"
           :options="envOpts"
           map-options
@@ -25,24 +25,24 @@
       </div>
 
       <div class="row q-gutter-sm q-mb-sm" v-if="$q.screen.gt.xs">
-        <i-input class="col" label="Form" v-model="data.form" />
-        <i-input class="col" label="First Look" v-model="data.firstLook" />
+        <i-input class="col" :label="$t('oracles.fields.form')" v-model="data.form" />
+        <i-input class="col" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook" />
       </div>
       <div v-else>
-        <i-input class="q-mb-sm" label="Form" v-model="data.form" />
-        <i-input class="q-mb-sm" label="First Look" v-model="data.firstLook" />
+        <i-input class="q-mb-sm" :label="$t('oracles.fields.form')" v-model="data.form" />
+        <i-input class="q-mb-sm" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook" />
       </div>
 
       <div class="row q-gutter-sm q-mb-sm" v-if="$q.screen.gt.xs">
-        <i-input class="col" label="Observed Behaviour" v-model="data.behaviour" />
-        <i-input class="col" label="Revealed Aspect" v-model="data.aspect" />
+        <i-input class="col" :label="$t('oracles.fields.observedBehaviour')" v-model="data.behaviour" />
+        <i-input class="col" :label="$t('oracles.fields.revealedAspect')" v-model="data.aspect" />
       </div>
       <div v-else>
-        <i-input class="q-mb-sm" label="Observed Behaviour" v-model="data.behaviour" />
-        <i-input class="q-mb-sm" label="Revealed Aspet" v-model="data.aspect" />
+        <i-input class="q-mb-sm" :label="$t('oracles.fields.observedBehaviour')" v-model="data.behaviour" />
+        <i-input class="q-mb-sm" :label="$t('oracles.fields.revealedAspect')" v-model="data.aspect" />
       </div>
 
-      <i-input class="q-mb-sm" label="Notes" v-model="data.notes" autogrow />
+      <i-input class="q-mb-sm" :label="$t('common.notes')" v-model="data.notes" autogrow />
     </q-expansion-item>
   </div>
 </template>

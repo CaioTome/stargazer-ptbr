@@ -1,7 +1,7 @@
 <template>
   <div class="card-bg q-pa-xs">
     <q-select
-      label="Region"
+      :label="$t('common.region')"
       v-model="regionSelect"
       :options="regionOpts"
       map-options
@@ -9,15 +9,15 @@
       dense
     />
 
-    <o-input label="Sighting" v-model="data.sighting" @roll="roll.Sight" />
+    <o-input :label="$t('oracles.fields.sighting')" v-model="data.sighting" @roll="roll.Sight" />
 
-    <o-input label="Sector Name" v-model="data.sectorName" @roll="roll.Name" />
+    <o-input :label="$t('oracles.fields.sectorName')" v-model="data.sectorName" @roll="roll.Name" />
 
-    <o-input label="Stellar Object" v-model="data.obj" @roll="roll.Obj" />
+    <o-input :label="$t('oracles.fields.stellarObject')" v-model="data.obj" @roll="roll.Obj" />
 
-    <o-input label="Peril" v-model="data.peril" @roll="roll.Peril" />
+    <o-input :label="$t('oracles.fields.peril')" v-model="data.peril" @roll="roll.Peril" />
 
-    <o-input label="Opportunity" v-model="data.opportunity" @roll="roll.Opp" />
+    <o-input :label="$t('oracles.fields.opportunity')" v-model="data.opportunity" @roll="roll.Opp" />
 
     <o-btns clear @clear="btns.Clear" />
   </div>

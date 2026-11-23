@@ -1,5 +1,5 @@
 <template>
-  <div class="q-mb-md">
+  <div class="q-mb-md" :id="id">
     <div class="row text-h4 items-baseline">
       <q-avatar :icon="icon.truth(enTruth?.Name || label)" />
       <div class="col-shrink sf-header q-mr-sm">{{ truth?.Name || label }}</div>
@@ -8,7 +8,7 @@
     <div class="row items-center no-wrap">
       <q-select
         class="col-grow"
-        label="Select one, write your own, or roll..."
+        :label="$t('campaign.selectTruth')"
         v-model="optSelect"
         map-options
         emit-value
@@ -20,11 +20,11 @@
     </div>
 
     <div class="row items-center" v-if="subOpts.length > 0">
-      <q-select class="col-grow" label="Select" v-model="subOptSelect" :options="subOpts" dense borderless />
+      <q-select class="col-grow" :label="$t('common.select')" v-model="subOptSelect" :options="subOpts" dense borderless />
       <q-btn class="col-shrink" icon="mdi-dice-6" flat dense @click="rollSub" />
     </div>
 
-    <q-input label="Text" v-model="campaign.data.truths[id]" dense outlined autogrow />
+    <q-input :label="$t('common.text')" v-model="campaign.data.truths[id]" dense outlined autogrow />
   </div>
 </template>
 
@@ -36,6 +36,7 @@ import { ISelectOpt } from 'src/components/models';
 import { useCampaign } from 'src/store/campaign';
 
 import { icon } from 'src/lib/icons';
+import { translateKey } from 'src/i18n';
 import { currentStarforged, starforgedEN } from 'src/lib/dataforged';
 import * as oracle from 'src/lib/oracles';
 
@@ -69,7 +70,7 @@ export default defineComponent({
       );
       return found || enTruth;
     });
-    if (!truth.value) alert(`No truth found for ${props.label}`);
+    if (!truth.value) alert(translateKey('campaign.noTruthFound', { label: props.label }));
 
     const subOptSelect = ref('');
     const subOpts = ref([] as string[]);

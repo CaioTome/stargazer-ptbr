@@ -3,7 +3,7 @@
     <div class="row items-center">
       <q-select
         class="col-grow"
-        label="Type"
+        :label="$t('common.type')"
         v-model="data.type"
         :options="themeOpts"
         map-options
@@ -13,11 +13,11 @@
       <q-btn icon="mdi-dice-6" flat dense @click="roll.Type" />
     </div>
 
-    <o-input label="Feature" v-model="data.feature" @roll="roll.Feat" />
+    <o-input :label="$t('oracles.fields.feature')" v-model="data.feature" @roll="roll.Feat" />
 
-    <o-input label="Peril" v-model="data.peril" @roll="roll.Peril" />
+    <o-input :label="$t('oracles.fields.peril')" v-model="data.peril" @roll="roll.Peril" />
 
-    <o-input label="Opportunity" v-model="data.opportunity" @roll="roll.Opp" />
+    <o-input :label="$t('oracles.fields.opportunity')" v-model="data.opportunity" @roll="roll.Opp" />
 
     <o-btns clear @click="btns.Clear" />
   </div>

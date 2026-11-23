@@ -679,7 +679,10 @@ test('T1-F5-05: Move Source & Display metadata preserved', async () => {
   for (let i = 0; i < enMoves.length; i++) {
     assert.equal(ptMoves[i].Source.Page, enMoves[i].Source.Page);
     assert.equal(ptMoves[i].Source.Date, enMoves[i].Source.Date);
-    assert.deepEqual(ptMoves[i].Display, enMoves[i].Display);
+    assert.equal(ptMoves[i].Source.Title, enMoves[i].Source.Title);
+    assert.equal(ptMoves[i].Display?.Color, enMoves[i].Display?.Color);
+    assert.equal(ptMoves[i].Display?.Icon, enMoves[i].Display?.Icon);
+    assert.ok(ptMoves[i].Display?.Title?.trim().length > 0);
   }
 });
 
@@ -756,7 +759,9 @@ test('T1-F6-05: Truth Display.Icon & $id preservation', async () => {
   const ptTruths = starforgedPtBr['Setting Truths'];
   for (let i = 0; i < enTruths.length; i++) {
     assert.equal(ptTruths[i].$id, enTruths[i].$id);
-    assert.deepEqual(ptTruths[i].Display, enTruths[i].Display);
+    assert.equal(ptTruths[i].Display?.Icon, enTruths[i].Display?.Icon);
+    assert.equal(ptTruths[i].Display?.Color, enTruths[i].Display?.Color);
+    assert.ok(ptTruths[i].Display?.Title?.trim().length > 0);
   }
 });
 
@@ -1207,7 +1212,7 @@ describe('Tier 1 Browser E2E (F8–F11)', () => {
       await skipIntroAndWaitReady(sess.page, '#/');
       await switchLocale(sess.page, 'pt-BR');
       // Mark first impact (Wounded)
-      await sess.page.locator('#impacts .q-checkbox').first().click();
+      await sess.page.locator('#impacts').locator('..').locator('.q-checkbox').first().click();
       await sess.page.waitForTimeout(1200);
 
       const campaigns = await readIdbStore(sess.page, 'campaign');
@@ -1336,7 +1341,7 @@ describe('Tier 1 Browser E2E (F8–F11)', () => {
       await switchLocale(sess.page, 'pt-BR');
       await sess.page.locator('a[href="#/sector"]').click();
       await sess.page.waitForTimeout(300);
-      const secText = await sess.page.locator('.q-page').innerText();
+      const secText = await sess.page.locator('.q-page').first().innerText();
       assert.doesNotMatch(secText, /\bSector name\b|\bFaction\/Control\b/);
       assert.match(secText, /Setor|Região|Busca|Filtros/i);
 

@@ -4,14 +4,14 @@
       :icon="`img:${icon.vault()}`"
       header-class="vault-header sf-header rounded-borders q-mb-sm"
       :label="data.name"
-      caption="Vault"
+      :caption="$t('enums.sectorItem.Vault')"
     >
       <controls v-if="controls" @move="$emit('move', $event)" />
       <div class="row q-gutter-sm q-mb-sm no-wrap">
-        <i-input class="col-grow" label="Name" v-model="data.name" />
+        <i-input class="col-grow" :label="$t('common.name')" v-model="data.name" />
         <q-select
           class="col-shrink"
-          label="Type"
+          :label="$t('common.type')"
           v-model="data.location"
           :options="locOpts"
           map-options
@@ -24,17 +24,17 @@
       </div>
 
       <div class="row q-gutter-sm q-mb-sm" v-if="$q.screen.gt.xs">
-        <i-input class="col" label="Scale" v-model="data.scale" />
-        <i-input class="col" label="Form" v-model="data.form" />
-        <i-input class="col" label="Shape" v-model="data.shape" />
+        <i-input class="col" :label="$t('oracles.fields.scale')" v-model="data.scale" />
+        <i-input class="col" :label="$t('oracles.fields.form')" v-model="data.form" />
+        <i-input class="col" :label="$t('oracles.fields.shape')" v-model="data.shape" />
       </div>
       <div v-else>
-        <i-input class="q-mb-sm" label="Scale" v-model="data.scale" />
-        <i-input class="q-mb-sm" label="Form" v-model="data.form" />
-        <i-input class="q-mb-sm" label="Shape" v-model="data.shape" />
+        <i-input class="q-mb-sm" :label="$t('oracles.fields.scale')" v-model="data.scale" />
+        <i-input class="q-mb-sm" :label="$t('oracles.fields.form')" v-model="data.form" />
+        <i-input class="q-mb-sm" :label="$t('oracles.fields.shape')" v-model="data.shape" />
       </div>
 
-      <i-input class="q-mb-sm" label="Notes" v-model="data.notes" autogrow />
+      <i-input class="q-mb-sm" :label="$t('common.notes')" v-model="data.notes" autogrow />
     </q-expansion-item>
   </div>
 </template>

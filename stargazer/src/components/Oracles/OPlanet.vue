@@ -3,7 +3,7 @@
     <div class="row items-center">
       <q-select
         class="col-grow"
-        label="Region"
+        :label="$t('common.region')"
         v-model="regionSelect"
         dense
         map-options
@@ -12,7 +12,7 @@
       />
       <q-select
         class="col-grow"
-        label="Type"
+        :label="$t('common.type')"
         v-model="data.type"
         dense
         map-options
@@ -22,33 +22,33 @@
       <q-btn icon="mdi-dice-6" flat dense @click="roll.Type" />
     </div>
 
-    <o-input label="Name" v-model="data.name" @roll="roll.Name" />
+    <o-input :label="$t('common.name')" v-model="data.name" @roll="roll.Name" />
 
     <div class="row items-center">
       <clipboard-btn :data="data.description" />
-      <q-input class="col-grow" label="Description" v-model="data.description" autogrow dense />
+      <q-input class="col-grow" :label="$t('common.description')" v-model="data.description" autogrow dense />
       <q-btn icon="mdi-playlist-plus" flat dense @click="btns.DescText">
-        <q-tooltip>Use default description text</q-tooltip>
+        <q-tooltip>{{ $t('oracles.fields.useDefaultDescTip') }}</q-tooltip>
       </q-btn>
     </div>
 
-    <o-input label="Atmosphere" v-model="data.atmosphere" @roll="roll.Atmos" />
+    <o-input :label="$t('oracles.fields.atmosphere')" v-model="data.atmosphere" @roll="roll.Atmos" />
 
-    <o-input label="Settlements" v-model="data.settlements" @roll="roll.Sett" />
+    <o-input :label="$t('oracles.fields.settlements')" v-model="data.settlements" @roll="roll.Sett" />
 
-    <o-input label="Observed From Space" v-model="data.observed" @roll="roll.Obs" reroll />
+    <o-input :label="$t('oracles.fields.observedFromSpace')" v-model="data.observed" @roll="roll.Obs" reroll />
 
-    <o-input label="Planetside Feature" v-model="data.feature" @roll="roll.Feat" reroll />
+    <o-input :label="$t('oracles.fields.planetsideFeature')" v-model="data.feature" @roll="roll.Feat" reroll />
 
-    <o-input label="Life" v-model="data.life" @roll="roll.Life" />
+    <o-input :label="$t('oracles.fields.life')" v-model="data.life" @roll="roll.Life" />
 
-    <o-input v-if="data.type == EPClass.Vital" label="Diversity" v-model="data.diversity" @roll="roll.Diversity" />
+    <o-input v-if="data.type == EPClass.Vital" :label="$t('oracles.fields.diversity')" v-model="data.diversity" @roll="roll.Diversity" />
 
-    <o-input v-if="data.type == EPClass.Vital" label="Biomes" v-model="data.biomes" @roll="roll.Biomes" />
+    <o-input v-if="data.type == EPClass.Vital" :label="$t('oracles.fields.biomes')" v-model="data.biomes" @roll="roll.Biomes" />
 
-    <o-input label="Planetside Peril" v-model="poppers.peril" @roll="roll.Peril" />
+    <o-input :label="$t('oracles.fields.planetsidePeril')" v-model="poppers.peril" @roll="roll.Peril" />
 
-    <o-input label="Planetside Opportunity" v-model="poppers.opportunity" @roll="roll.Opp" />
+    <o-input :label="$t('oracles.fields.planetsideOpportunity')" v-model="poppers.opportunity" @roll="roll.Opp" />
 
     <o-btns save @save="btns.Save" clear @clear="btns.Clear" initial @initial="btns.Initial" />
   </div>

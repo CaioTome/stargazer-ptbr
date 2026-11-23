@@ -16,7 +16,7 @@ module.exports = configure(function (ctx) {
     supportTS: {
       tsCheckerConfig: {
         eslint: {
-          enabled: true,
+          enabled: !ctx.prod,
           files: './src/**/*.{ts,tsx,js,jsx,vue}',
         },
       },

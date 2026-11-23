@@ -21,7 +21,7 @@
       <q-card-section class="row justify-between items-center bg-secondary text-h5">
         <q-input
           class="col"
-          label="Cell Name"
+          :label="$t('sector.cellName')"
           v-model="campaign.data.sectors[config.data.sector].cells[selectedID].name"
           dense
           borderless
@@ -33,8 +33,8 @@
         <div class="row q-gutter-sm items-center">
           <q-select
             class="col-grow"
-            label="Set cell status"
-            hint="Set to 'location' to save Oracle generated content and enable search for this cell"
+            :label="$t('sector.setCellStatus')"
+            :hint="$t('sector.setCellStatusHint')"
             v-model="campaign.data.sectors[config.data.sector].cells[selectedID].stat"
             :options="cellStatusOpts"
             map-options
@@ -44,7 +44,7 @@
             class="col-shrink"
             dense
             outline
-            label="Go here"
+            :label="$t('sector.goHere')"
             @click="campaign.data.character.location = selectedID"
           />
         </div>

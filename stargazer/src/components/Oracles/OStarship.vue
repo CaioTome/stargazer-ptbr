@@ -3,7 +3,7 @@
     <div class="row items-center">
       <q-select
         class="col-grow"
-        label="Region"
+        :label="$t('common.region')"
         v-model="regionSelect"
         :options="regionOpts"
         map-options
@@ -12,17 +12,17 @@
       />
     </div>
 
-    <o-input label="Name" v-model="data.name" @roll="roll.Name" />
+    <o-input :label="$t('common.name')" v-model="data.name" @roll="roll.Name" />
 
-    <o-input label="Class" v-model="data.class" @roll="roll.Class" />
+    <o-input :label="$t('oracles.fields.class')" v-model="data.class" @roll="roll.Class" />
 
-    <o-input label="Fleet" v-model="data.fleet" @roll="roll.Fleet" />
+    <o-input :label="$t('oracles.fields.fleet')" v-model="data.fleet" @roll="roll.Fleet" />
 
-    <o-input label="Initial Contact" v-model="data.initialContact" @roll="roll.Cont" />
+    <o-input :label="$t('oracles.fields.initialContact')" v-model="data.initialContact" @roll="roll.Cont" />
 
-    <o-input label="First Look" v-model="data.firstLook" @roll="roll.First" reroll />
+    <o-input :label="$t('oracles.fields.firstLook')" v-model="data.firstLook" @roll="roll.First" reroll />
 
-    <o-input label="Mission" v-model="data.mission" @roll="roll.Mission" />
+    <o-input :label="$t('oracles.fields.mission')" v-model="data.mission" @roll="roll.Mission" />
 
     <o-btns save @save="btns.Save" initial @initial="btns.Initial" clear @clear="btns.Clear" />
   </div>

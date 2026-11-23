@@ -30,6 +30,9 @@ export function applyRuntimeLocale(locale: AppLocale): void {
   if (Quasar.lang.isoName !== locale) {
     Quasar.lang.set(quasarLangs[locale]);
   }
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.setAttribute('lang', locale);
+  }
   if (getActiveLocale() !== locale) {
     setDataforgedLocale(locale);
   }

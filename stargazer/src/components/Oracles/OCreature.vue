@@ -3,7 +3,7 @@
     <div class="row items-center">
       <q-select
         class="col-grow"
-        label="Environment"
+        :label="$t('oracles.fields.environment')"
         v-model="data.environment"
         :options="envOpts"
         map-options
@@ -13,11 +13,11 @@
       <q-btn icon="mdi-dice-6" flat dense @click="roll.Env" />
     </div>
 
-    <o-input label="Scale" v-model="data.scale" @roll="roll.Scale" />
-    <o-input label="Basic Form" v-model="data.form" @roll="roll.Form" />
-    <o-input label="First Look" v-model="data.firstLook" @roll="roll.First" reroll />
-    <o-input label="Encountered Behaviour" v-model="data.behaviour" @roll="roll.Behave" />
-    <o-input label="Revealed Aspect" v-model="data.aspect" @roll="roll.Aspect" reroll />
+    <o-input :label="$t('oracles.fields.scale')" v-model="data.scale" @roll="roll.Scale" />
+    <o-input :label="$t('oracles.fields.basicForm')" v-model="data.form" @roll="roll.Form" />
+    <o-input :label="$t('oracles.fields.firstLook')" v-model="data.firstLook" @roll="roll.First" reroll />
+    <o-input :label="$t('oracles.fields.encounteredBehaviour')" v-model="data.behaviour" @roll="roll.Behave" />
+    <o-input :label="$t('oracles.fields.revealedAspect')" v-model="data.aspect" @roll="roll.Aspect" reroll />
 
     <o-btns save @save="btns.Save" clear @clear="btns.Clear" initial @initial="btns.Initial" />
   </div>

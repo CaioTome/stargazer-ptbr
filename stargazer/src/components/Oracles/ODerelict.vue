@@ -3,7 +3,7 @@
     <div class="row items-center">
       <q-select
         class="col-grow"
-        label="Location"
+        :label="$t('common.location')"
         v-model="data.location"
         :options="locOpts"
         map-options
@@ -13,7 +13,7 @@
       <q-btn icon="mdi-dice-6" flat dense @click="roll.Loc" />
       <q-select
         class="col-grow"
-        label="Type"
+        :label="$t('common.type')"
         v-model="data.type"
         :options="typeOpts"
         map-options
@@ -23,20 +23,20 @@
       <q-btn icon="mdi-dice-6" flat dense @click="roll.Type" />
     </div>
 
-    <o-input label="Name" v-model="data.name" @roll="roll.Name" />
+    <o-input :label="$t('common.name')" v-model="data.name" @roll="roll.Name" />
 
-    <o-input label="Condition" v-model="data.condition" @roll="roll.Cond" />
+    <o-input :label="$t('oracles.fields.condition')" v-model="data.condition" @roll="roll.Cond" />
 
-    <o-input label="Outer First Look" v-model="data.outerFirstLook" @roll="roll.OuterFirst" />
+    <o-input :label="$t('oracles.fields.outerFirstLook')" v-model="data.outerFirstLook" @roll="roll.OuterFirst" />
 
-    <o-input label="Inner First Look" v-model="data.innerFirstLook" @roll="roll.InnerFirst" />
+    <o-input :label="$t('oracles.fields.innerFirstLook')" v-model="data.innerFirstLook" @roll="roll.InnerFirst" />
 
-    <q-expansion-item label="Explore">
+    <q-expansion-item :label="$t('oracles.fields.explore')">
       <div class="row items-center">
         <clipboard-btn :data="data.currentZone ? $t(`enums.derelictZone.${data.currentZone}`) : ''" />
         <q-select
           class="col-grow"
-          label="Current Zone"
+          :label="$t('oracles.fields.currentZone')"
           v-model="data.currentZone"
           :options="zoneOpts"
           map-options
@@ -46,13 +46,13 @@
         <q-btn icon="mdi-dice-6" flat dense @click="roll.Zone" />
       </div>
 
-      <o-input label="Area" v-model="data.explore.area" @roll="roll.Explore.Area" />
+      <o-input :label="$t('oracles.fields.area')" v-model="data.explore.area" @roll="roll.Explore.Area" />
 
-      <o-input label="Feature" v-model="data.explore.feature" @roll="roll.Explore.Feat" />
+      <o-input :label="$t('oracles.fields.feature')" v-model="data.explore.feature" @roll="roll.Explore.Feat" />
 
-      <o-input label="Peril" v-model="data.explore.peril" @roll="roll.Explore.Peril" />
+      <o-input :label="$t('oracles.fields.peril')" v-model="data.explore.peril" @roll="roll.Explore.Peril" />
 
-      <o-input label="Opportunity" v-model="data.explore.opportunity" @roll="roll.Explore.Opp" />
+      <o-input :label="$t('oracles.fields.opportunity')" v-model="data.explore.opportunity" @roll="roll.Explore.Opp" />
     </q-expansion-item>
 
     <o-btns clear @clear="btns.Clear" initial @initial="btns.Initial" save @save="btns.Save" />

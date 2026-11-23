@@ -11,13 +11,11 @@ const starforgedLocales: Record<StarforgedLocale, Starforged> = {
   "pt-BR": starforgedPtBr,
 };
 
-function getStarforgedData(locale: StarforgedLocale): Starforged {
-  if (!Object.prototype.hasOwnProperty.call(starforgedLocales, locale)) {
-    throw new Error(
-      `Invalid Starforged locale: "${String(locale)}". Expected one of: ${Object.keys(starforgedLocales).join(", ")}.`
-    );
+function getStarforgedData(locale?: StarforgedLocale | string | null): Starforged {
+  if (typeof locale === "string" && /^pt\b/i.test(locale.trim())) {
+    return starforgedPtBr;
   }
-  return starforgedLocales[locale];
+  return starforged;
 }
 
 export = {

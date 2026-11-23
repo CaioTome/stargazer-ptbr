@@ -2,7 +2,7 @@
   <div>
     <q-input
       class="q-my-sm"
-      label="Search name or key word"
+      :label="$t('moves.searchPlaceholder')"
       v-model="filter"
       debounce="500"
       standout="bg-blue-grey text-white"

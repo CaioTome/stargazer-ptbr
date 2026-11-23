@@ -5,7 +5,7 @@
       <q-btn class="col-shrink" flat dense icon="add_circle" @click="addSector" />
       <q-select
         class="col"
-        label="Sector"
+        :label="$t('nav.sector')"
         v-model="config.data.sector"
         :options="sectorOpts"
         map-options
@@ -24,7 +24,7 @@
       />
       <q-select
         class="col"
-        label="Region"
+        :label="$t('common.region')"
         v-model="campaign.data.sectors[config.data.sector].region"
         :options="regionOpts"
         map-options
@@ -33,14 +33,14 @@
         :input-style="{ color: '#ECEFF4' }"
         dense
       />
-      <i-input class="col" label="Faction/Control" v-model="campaign.data.sectors[config.data.sector].control" />
+      <i-input class="col" :label="$t('sector.factionControl')" v-model="campaign.data.sectors[config.data.sector].control" />
     </div>
     <div v-else>
       <div class="row q-mb-sm">
         <q-btn class="col-shrink" flat dense icon="add_circle" @click="addSector" />
         <q-select
           class="col"
-          label="Sector"
+          :label="$t('nav.sector')"
           v-model="config.data.sector"
           :options="sectorOpts"
           map-options
@@ -61,7 +61,7 @@
       <div class="row q-gutter-sm q-mb-sm">
         <q-select
           class="col"
-          label="Region"
+          :label="$t('common.region')"
           v-model="campaign.data.sectors[config.data.sector].region"
           :options="regionOpts"
           map-options
@@ -70,7 +70,7 @@
           :input-style="{ color: '#ECEFF4' }"
           dense
         />
-        <i-input class="col" label="Faction/Control" v-model="campaign.data.sectors[config.data.sector].control" />
+        <i-input class="col" :label="$t('sector.factionControl')" v-model="campaign.data.sectors[config.data.sector].control" />
       </div>
     </div>
 
@@ -79,11 +79,11 @@
     </div>
 
     <div class="row q-gutter-sm q-mb-sm" v-if="$q.screen.gt.xs">
-      <i-input class="col" label="Sector name" v-model="campaign.data.sectors[config.data.sector].name" />
-      <i-input class="col" label="Search" v-model="searchText" clearable />
+      <i-input class="col" :label="$t('sector.sectorName')" v-model="campaign.data.sectors[config.data.sector].name" />
+      <i-input class="col" :label="$t('common.search')" v-model="searchText" clearable />
       <q-select
         class="col"
-        label="Filters"
+        :label="$t('common.filters')"
         v-model="filters"
         :options="filterOpts"
         map-options
@@ -98,14 +98,14 @@
     </div>
     <div v-else>
       <div class="row q-gutter-sm q-mb-sm">
-        <i-input class="col" label="Sector name" v-model="campaign.data.sectors[config.data.sector].name" />
+        <i-input class="col" :label="$t('sector.sectorName')" v-model="campaign.data.sectors[config.data.sector].name" />
         <q-btn class="col-shrink" flat dense icon="mdi-cog" @click="showMapConfig = true" />
       </div>
       <div class="row q-gutter-sm q-mb-sm">
-        <i-input class="col" label="Search" v-model="searchText" clearable />
+        <i-input class="col" :label="$t('common.search')" v-model="searchText" clearable />
         <q-select
           class="col"
-          label="Filters"
+          :label="$t('common.filters')"
           v-model="filters"
           :options="filterOpts"
           map-options
@@ -124,10 +124,12 @@
       <div v-if="results">
         <q-expansion-item class="q-mb-lg" v-for="(sector, sID) in results" :key="sID" default-opened>
           <template v-slot:header>
-            <div class="text-h4 sf-header col-grow">Sector: {{ campaign.data.sectors[+sID].name }}</div>
+            <div class="text-h4 sf-header col-grow">
+              {{ $t('sector.sectorHeader', { name: campaign.data.sectors[+sID].name }) }}
+            </div>
           </template>
 
-          <i-input class="q-mb-sm" label="Sector Notes" v-model="campaign.data.sectors[+sID].notes" autogrow />
+          <i-input class="q-mb-sm" :label="$t('sector.sectorNotes')" v-model="campaign.data.sectors[+sID].notes" autogrow />
 
           <q-expansion-item
             class="q-mb-md card-bg rounded-borders"
@@ -138,7 +140,7 @@
           >
             <template v-slot:header>
               <div class="card-bg sf-header text-h5 q-pa-none col-grow">
-                Cell: {{ CellLabel(campaign.data.sectors[+sID].cells[cID], cID as string).label }}
+                {{ $t('sector.cellHeader', { label: CellLabel(campaign.data.sectors[+sID].cells[cID], cID as string).label }) }}
               </div>
             </template>
 
@@ -218,13 +220,13 @@
     <q-dialog v-model="showMapConfig">
       <q-card>
         <q-card-section class="card-bg row justify-between items-center text-h5 sf-header">
-          <div class="sf-header col-grow">Options</div>
+          <div class="sf-header col-grow">{{ $t('common.options') }}</div>
           <q-btn class="col-shrink" flat dense icon="close" @click="showMapConfig = false" />
         </q-card-section>
 
         <q-card-section>
-          <q-toggle label="Stars" v-model="config.data.map.starfield" />
-          <q-toggle label="Animations" v-model="config.data.map.animations" />
+          <q-toggle :label="$t('sector.stars')" v-model="config.data.map.starfield" />
+          <q-toggle :label="$t('sector.animations')" v-model="config.data.map.animations" />
           <!--q-toggle label="Set passage as default" v-model="config.data.map.defaultPassage" /-->
         </q-card-section>
       </q-card>

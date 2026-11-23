@@ -4,17 +4,17 @@
       :icon="`img:${icon.starship()}`"
       header-class="starship-header sf-header rounded-borders q-mb-sm"
       :label="data.name"
-      caption="Starship"
+      :caption="$t('oracles.categories.starship')"
     >
       <controls v-if="controls" @move="$emit('move', $event)" />
       <div class="row q-gutter-sm q-mb-sm no-wrap items-baseline">
-        <i-input class="col" label="Name" v-model="data.name" />
-        <i-input class="col" label="Class" v-model="data.class" />
-        <i-input class="col" label="Fleet" v-model="data.fleet" />
+        <i-input class="col" :label="$t('common.name')" v-model="data.name" />
+        <i-input class="col" :label="$t('oracles.fields.class')" v-model="data.class" />
+        <i-input class="col" :label="$t('oracles.fields.fleet')" v-model="data.fleet" />
         <q-select
           v-if="$q.screen.gt.sm"
           class="col"
-          label="Faction"
+          :label="$t('oracles.categories.faction')"
           v-model="faction"
           :options="campaignFactionOpts"
           map-options
@@ -26,19 +26,19 @@
       </div>
 
       <div class="row q-gutter-sm q-mb items-baseline" v-if="$q.screen.lt.md">
-        <i-input class="col q-mb-sm" label="First Look" v-model="data.firstLook" />
-        <q-select class="col" label="Faction" v-model="faction" :options="campaignFactionOpts" map-options emit-value dense standout />
+        <i-input class="col q-mb-sm" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook" />
+        <q-select class="col" :label="$t('oracles.categories.faction')" v-model="faction" :options="campaignFactionOpts" map-options emit-value dense standout />
       </div>
       <div v-else>
-        <i-input class="q-mb-sm" label="First Look" v-model="data.firstLook" />
+        <i-input class="q-mb-sm" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook" />
       </div>
 
       <div class="row q-gutter-sm q-mb-sm">
-        <i-input class="col" label="Initial Contact" v-model="data.initialContact" />
-        <i-input class="col" label="Mission" v-model="data.mission" />
+        <i-input class="col" :label="$t('oracles.fields.initialContact')" v-model="data.initialContact" />
+        <i-input class="col" :label="$t('oracles.fields.mission')" v-model="data.mission" />
       </div>
 
-      <i-input class="q-mb-sm" label="Notes" v-model="data.notes" autogrow />
+      <i-input class="q-mb-sm" :label="$t('common.notes')" v-model="data.notes" autogrow />
     </q-expansion-item>
   </div>
 </template>

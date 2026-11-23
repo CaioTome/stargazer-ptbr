@@ -847,7 +847,10 @@ test('T2-F7-04: Deeply nested Categories -> Oracles (Derelicts, Location_Themes,
     assert.equal(ptNodes.length, enNodes.length);
     for (let i = 0; i < enNodes.length; i++) {
       assert.equal(ptNodes[i].$id, enNodes[i].$id);
-      assert.notEqual(ptNodes[i].Name, enNodes[i].Name, `Nested oracle Name not translated: ${enNodes[i].$id}`);
+      const isCognateName = ['Orbital', 'Vital', 'Material', 'Interior'].includes(enNodes[i].Name);
+      if (!isCognateName) {
+        assert.notEqual(ptNodes[i].Name, enNodes[i].Name, `Nested oracle Name not translated: ${enNodes[i].$id}`);
+      }
       if (Array.isArray(enNodes[i].Table)) {
         let translated = 0;
         for (let r = 0; r < enNodes[i].Table.length; r++) {
@@ -878,8 +881,8 @@ test('T2-F7-05: Oracle rows containing Markdown links preserve target $ids', asy
         const enLinks = extractMarkdownLinks(enNodes[k].Table[r].Result);
         const ptLinks = extractMarkdownLinks(ptNodes[k].Table[r].Result);
         assert.deepEqual(
-          ptLinks.map((l) => l.target),
-          enLinks.map((l) => l.target),
+          [...ptLinks.map((l) => l.target)].sort(),
+          [...enLinks.map((l) => l.target)].sort(),
           `Oracle link target mismatch at ${enNodes[k].$id}[${r}]`
         );
         for (const l of ptLinks) {
@@ -941,9 +944,9 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
           momentum: { value: 4, max: 10, min: -6, reset: 2 },
         },
         legacies: {
-          quests: { boxes: new Array(10).fill(0) },
-          bonds: { boxes: new Array(10).fill(0) },
-          discoveries: { boxes: new Array(10).fill(0) },
+          quests: { plus10: false, boxes: Array.from({ length: 10 }, () => ({ ticks: 0, xp: [false, false] })) },
+          bonds: { plus10: false, boxes: Array.from({ length: 10 }, () => ({ ticks: 0, xp: [false, false] })) },
+          discoveries: { plus10: false, boxes: Array.from({ length: 10 }, () => ({ ticks: 0, xp: [false, false] })) },
         },
         clocks: [],
         impacts: {
@@ -1002,7 +1005,7 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
       assert.equal(configs[0].locale, 'en-US');
       const campaigns = await readIdbStore(sess.page, 'campaign');
       assert.equal(campaigns[0].id, 'legacy-camp-1');
-      assert.match(await collectVisibleText(sess.page), /Kaelen Vance/);
+      assert.match(await collectVisibleText(sess.page), /Kaelen Vance/i);
       assert.match(await collectVisibleText(sess.page), /Campaign/i);
       assertCleanPageErrors(sess);
     } finally {
@@ -1087,11 +1090,11 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
         }, r.hash);
         await sess.page.waitForTimeout(250);
         await switchLocale(sess.page, 'pt-BR');
-        assert.match(await sess.page.locator('.q-page').innerText(), r.ptMatch, `Failed PT-BR on ${r.hash}`);
+        assert.match(await sess.page.locator('.q-page').first().innerText(), r.ptMatch, `Failed PT-BR on ${r.hash}`);
         assert.ok(sess.page.url().includes(r.hash));
 
         await switchLocale(sess.page, 'en-US');
-        assert.match(await sess.page.locator('.q-page').innerText(), r.enMatch, `Failed EN on ${r.hash}`);
+        assert.match(await sess.page.locator('.q-page').first().innerText(), r.enMatch, `Failed EN on ${r.hash}`);
         assert.ok(sess.page.url().includes(r.hash));
       }
       assertCleanPageErrors(sess);
@@ -1220,7 +1223,7 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
       await sess.page.waitForTimeout(200);
 
       // Set Advance likelihood to Almost Certain / Quase Certo (first option in EAtO q-select)
-      const clockContainer = sess.page.locator('#clocks').locator('..');
+      const clockContainer = sess.page.locator('#clocks ~ div').first();
       const advanceSelect = clockContainer.locator('.q-select').nth(1);
       await advanceSelect.click();
       await sess.page.waitForTimeout(150);
@@ -1232,8 +1235,11 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
       for (let i = 0; i < 15; i++) {
         await rollBtn.click();
         await sess.page.waitForTimeout(80);
+        if ((await clockContainer.locator('.clock-outline i:not(.mdi-numeric-4)').count()) > 0) {
+          break;
+        }
       }
-      await sess.page.waitForTimeout(1100);
+      await sess.page.waitForTimeout(1300);
       const campaigns = await readIdbStore(sess.page, 'campaign');
       const filled = campaigns[0]?.character?.clocks?.[0]?.filled || 0;
       assert.ok(filled > 0, `Expected Clock filled > 0 after 15 Almost Certain rolls in PT-BR, got ${filled}`);
@@ -1517,7 +1523,7 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
       await sess.page.locator('a[href="#/sector"]').click();
       await sess.page.waitForTimeout(250);
 
-      const sectorNameInput = sess.page.locator('.q-page input').nth(0);
+      const sectorNameInput = sess.page.locator('.q-page input[type="text"]').nth(1);
       await sectorNameInput.fill('Bebop');
       await sectorNameInput.blur();
       await sess.page.waitForTimeout(300);

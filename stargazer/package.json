@@ -8,7 +8,8 @@
   "scripts": {
     "dev": "quasar dev",
     "lint": "eslint --ext .js,.ts,.vue ./",
-    "test": "echo \"No test specified\" && exit 0"
+    "test:i18n": "node scripts/verify-i18n.mjs",
+    "test": "node scripts/verify-i18n.mjs"
   },
   "dependencies": {
     "@quasar/extras": "^1.14.3",

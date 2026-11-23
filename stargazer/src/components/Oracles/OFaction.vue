@@ -3,22 +3,22 @@
     <div class="row items-center">
       <q-select
         class="col-grow"
-        label="Type"
+        :label="$t('common.type')"
         v-model="data.type"
         :options="factionTypeOpts"
         dense
       />
       <q-btn class="col-shrink" icon="mdi-dice-6" flat dense @click="Roll.Type" />
     </div>
-    <o-input label="Name" v-model="data.name" @roll="Roll.Name" />
-    <o-input label="Influence" v-model="data.influence" @roll="Roll.Inf" />
-    <o-input v-if="isDominion" label="Sphere" v-model="data.sphere" @roll="Roll.Sphere" reroll :maxRerolls="3" />
-    <o-input v-else label="Sphere" v-model="data.sphere" @roll="Roll.Sphere" />
-    <o-input v-if="isDominion" label="Leadership" v-model="data.leadership" @roll="Roll.Lead" />
-    <o-input label="Projects" v-model="data.projects" @roll="Roll.Proj" reroll />
-    <o-input label="Relationships" v-model="data.relationships" @roll="Roll.Rel" />
-    <o-input label="Quirks" v-model="data.quirks" @roll="Roll.Quirks" reroll />
-    <o-input label="Rumours" v-model="data.rumors" @roll="Roll.Rumours" reroll />
+    <o-input :label="$t('common.name')" v-model="data.name" @roll="Roll.Name" />
+    <o-input :label="$t('faction.influence')" v-model="data.influence" @roll="Roll.Inf" />
+    <o-input v-if="isDominion" :label="$t('faction.sphere')" v-model="data.sphere" @roll="Roll.Sphere" reroll :maxRerolls="3" />
+    <o-input v-else :label="$t('faction.sphere')" v-model="data.sphere" @roll="Roll.Sphere" />
+    <o-input v-if="isDominion" :label="$t('faction.leadership')" v-model="data.leadership" @roll="Roll.Lead" />
+    <o-input :label="$t('faction.projects')" v-model="data.projects" @roll="Roll.Proj" reroll />
+    <o-input :label="$t('faction.relationships')" v-model="data.relationships" @roll="Roll.Rel" />
+    <o-input :label="$t('faction.quirks')" v-model="data.quirks" @roll="Roll.Quirks" reroll />
+    <o-input :label="$t('faction.rumours')" v-model="data.rumors" @roll="Roll.Rumours" reroll />
 
     <div class="row items-center">
       <div class="col-8">

@@ -132,21 +132,25 @@ export async function skipIntroAndWaitReady(page, routeOrBaseUrl = '#/', maybeRo
 
   const deadline = Date.now() + DEFAULT_TIMEOUT_MS;
   while (Date.now() < deadline) {
-    const layoutVisible = await page.locator('.q-layout').isVisible().catch(() => false);
+    const layoutVisible = await page.locator('.q-layout, .fullscreen').first().isVisible().catch(() => false);
     if (layoutVisible) {
       break;
     }
 
     const intro = page.locator('div.crt').first();
     if (await intro.isVisible().catch(() => false)) {
+      await page.mouse.move(10, 10).catch(() => {});
       await intro.click({ force: true }).catch(() => {});
     }
 
     await page.waitForTimeout(100);
   }
 
-  await page.locator('.q-layout').waitFor({ state: 'visible', timeout: 5000 });
-  await page.locator('.q-page-container').waitFor({ state: 'visible', timeout: 5000 });
+  await page.locator('.q-layout, .fullscreen').first().waitFor({ state: 'visible', timeout: 5000 });
+  if (await page.locator('.q-layout').first().isVisible().catch(() => false)) {
+    await page.locator('.q-page-container').first().waitFor({ state: 'visible', timeout: 5000 });
+  }
+  await page.mouse.move(10, 10).catch(() => {});
   await page.waitForTimeout(100);
 }
 
@@ -491,6 +495,7 @@ export async function switchLocale(page, targetLocale) {
     throw new Error(`Could not locate a visible locale switcher UI control to switch to ${canonical}`);
   }
 
+  await page.mouse.move(10, 10).catch(() => {});
   await page.waitForTimeout(200);
 }
 

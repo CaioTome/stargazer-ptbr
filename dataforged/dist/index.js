@@ -7,10 +7,10 @@ const starforgedLocales = {
     "pt-BR": starforgedPtBr,
 };
 function getStarforgedData(locale) {
-    if (!Object.prototype.hasOwnProperty.call(starforgedLocales, locale)) {
-        throw new Error(`Invalid Starforged locale: "${String(locale)}". Expected one of: ${Object.keys(starforgedLocales).join(", ")}.`);
+    if (typeof locale === "string" && /^pt\b/i.test(locale.trim())) {
+        return starforgedPtBr;
     }
-    return starforgedLocales[locale];
+    return starforged;
 }
 module.exports = {
     starforged,

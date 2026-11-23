@@ -94,15 +94,10 @@ async function verifyDistExports() {
     if (mod.starforged === mod.starforgedPtBr) {
       errors.push(`${label}: starforged and starforgedPtBr must be distinct object references`);
     }
-    for (const badLocale of ["fr-FR", "toString", "__proto__"]) {
-      let threw = false;
-      try {
-        mod.getStarforgedData(badLocale);
-      } catch {
-        threw = true;
-      }
-      if (!threw) {
-        errors.push(`${label}: getStarforgedData(${JSON.stringify(badLocale)}) did not throw`);
+    for (const badLocale of ["fr-FR", "toString", "__proto__", "", undefined, null]) {
+      const fallback = mod.getStarforgedData(badLocale);
+      if (fallback !== mod.starforged) {
+        errors.push(`${label}: getStarforgedData(${JSON.stringify(badLocale)}) did not fall back to starforged`);
       }
     }
     if (JSON.stringify(mod.starforged) !== JSON.stringify(enSrc)) {

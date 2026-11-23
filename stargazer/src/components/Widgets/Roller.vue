@@ -31,28 +31,28 @@
 
         <div class="row items-center justify-between text-h6">
           <q-btn v-if="!burnt" :icon="adIcon" size="md" flat dense @click="reroll(true, false, false)">
-            <q-tooltip>Reroll Action die</q-tooltip>
+            <q-tooltip>{{ $t('roller.rerollAction') }}</q-tooltip>
           </q-btn>
           <span v-if="!burnt">+</span>
           <span v-if="!burnt">{{ attribute }}</span>
           <span v-if="!burnt">+</span>
           <span v-if="!burnt">{{ adds }}</span>
           <span v-if="!burnt">=</span>
-          <span v-if="burnt">Momentum</span>
+          <span v-if="burnt">{{ $t('character.momentum') }}</span>
           <span v-if="burnt">=</span>
           <span :class="data.action.color">{{ data.action.score }}</span>
           <span>{{ $t('roll.outcomes.vs') }}</span>
           <q-btn :class="data.challenge.die1.color" outline round size="md" @click="reroll(false, true, false)">
             {{ data.challenge.die1.roll }}
-            <q-tooltip>Reroll Challenge die</q-tooltip>
+            <q-tooltip>{{ $t('roller.rerollChallenge') }}</q-tooltip>
           </q-btn>
 
           <q-btn :class="data.challenge.die2.color" outline round size="md" @click="reroll(false, false, true)">
             {{ data.challenge.die2.roll }}
-            <q-tooltip>Reroll Challenge die</q-tooltip>
+            <q-tooltip>{{ $t('roller.rerollChallenge') }}</q-tooltip>
           </q-btn>
           <q-btn class="col-shrink" dense flat icon="mdi-backspace-outline" @click="data.result = ''" :size="btnSize">
-            <q-tooltip>Clear Roll Results</q-tooltip>
+            <q-tooltip>{{ $t('roller.clearResults') }}</q-tooltip>
           </q-btn>
         </div>
       </q-card-section>
@@ -63,38 +63,38 @@
             class="col-grow"
             flat
             :options="opts"
-            label="Attribute"
+            :label="$t('roller.attribute')"
             dense
             spread
             v-model="select"
             :size="btnSize"
           />
 
-          <q-input class="col-1" type="number" label="Other" dense borderless v-model="otherAttr">
-            <q-tooltip>Custom attribute value</q-tooltip>
+          <q-input class="col-1" type="number" :label="$t('stats.other')" dense borderless v-model="otherAttr">
+            <q-tooltip>{{ $t('roller.customAttrTip') }}</q-tooltip>
           </q-input>
 
-          <q-input class="col-1" type="number" label="Adds" dense borderless v-model="adds" />
+          <q-input class="col-1" type="number" :label="$t('roller.adds')" dense borderless v-model="adds" />
         </div>
       </q-card-section>
 
       <q-card-section class="q-pa-sm">
         <div class="row items-center justify-between">
           <q-btn class="col-shrink" icon="expand_more" dense flat @click="close" :size="btnSize">
-            <q-tooltip>Hide roller</q-tooltip>
+            <q-tooltip>{{ $t('roller.hideRoller') }}</q-tooltip>
           </q-btn>
 
           <q-btn class="col-shrink" dense flat @click="roll" :size="btnSize">
             <q-icon name="mdi-dice-6" />
             <q-icon :name="`img:${icon.d10()}`" />
             <q-icon :name="`img:${icon.d10()}`" />
-            <q-tooltip>Roll +Attribute</q-tooltip>
+            <q-tooltip>{{ $t('roller.rollAttrTip') }}</q-tooltip>
           </q-btn>
 
           <div class="col-shrink">
             <div class="row items-center">
               <q-btn class="col-shrink" dense flat icon="remove" @click="mDec" :size="btnSize">
-                <q-tooltip>Decrement Momentum</q-tooltip>
+                <q-tooltip>{{ $t('roller.decMomentum') }}</q-tooltip>
               </q-btn>
               <q-btn
                 class="col-shrink"
@@ -105,26 +105,26 @@
                 @click="burn"
                 :size="btnSize"
               >
-                <q-tooltip>Burn Momentum</q-tooltip>
+                <q-tooltip>{{ $t('roller.burnMomentum') }}</q-tooltip>
               </q-btn>
               <q-btn class="col-shrink" dense flat icon="add" @click="mInc" :size="btnSize">
-                <q-tooltip>Increment Momentum</q-tooltip>
+                <q-tooltip>{{ $t('roller.incMomentum') }}</q-tooltip>
               </q-btn>
             </div>
           </div>
 
           <q-btn class="col-shrink" dense flat icon="mdi-dice-6" @click="d6" :size="btnSize">
-            <q-tooltip>Roll a D6</q-tooltip>
+            <q-tooltip>{{ $t('roller.rollD6') }}</q-tooltip>
           </q-btn>
 
           <q-btn class="col-shrink" dense flat @click="d100" :size="btnSize">
             <q-icon :name="`img:${icon.d10()}`" />
             <q-icon :name="`img:${icon.d10()}`" />
-            <q-tooltip>Roll a D100</q-tooltip>
+            <q-tooltip>{{ $t('roller.rollD100') }}</q-tooltip>
           </q-btn>
 
           <q-btn class="col-shrink" dense flat icon="save" @click="saveResult" :size="btnSize">
-            <q-tooltip>Save result to most recent journal</q-tooltip>
+            <q-tooltip>{{ $t('roller.saveResultTip') }}</q-tooltip>
           </q-btn>
         </div>
       </q-card-section>

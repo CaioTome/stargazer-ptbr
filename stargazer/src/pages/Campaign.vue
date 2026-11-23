@@ -1,12 +1,12 @@
 <template>
   <q-page padding>
     <!-- content -->
-    <i-input class="q-mb-md" label="Campaign Name" v-model="campaign.data.name" />
+    <i-input class="q-mb-md" :label="$t('campaign.name')" v-model="campaign.data.name" />
 
     <q-expansion-item default-opened>
       <template v-slot:header>
         <div class="col sf-header text-h4 rounded-borders">
-          Factions<q-btn icon="add_circle" flat dense @click="addFaction" />
+          {{ $t('campaign.factions') }}<q-btn icon="add_circle" flat dense @click="addFaction" />
         </div>
       </template>
       <faction
@@ -19,7 +19,7 @@
 
     <q-expansion-item default-opened>
       <template v-slot:header>
-        <div class="col sf-header text-h4 rounded-borders">Truths</div>
+        <div class="col sf-header text-h4 rounded-borders">{{ $t('campaign.truths') }}</div>
       </template>
       <truth label="Cataclysm" truthId="Starforged/Setting_Truths/Cataclysm" id="cataclysm" />
       <truth label="Exodus" truthId="Starforged/Setting_Truths/Exodus" id="exodus" />

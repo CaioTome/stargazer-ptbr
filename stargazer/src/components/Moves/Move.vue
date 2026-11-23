@@ -16,7 +16,7 @@
           @click="click(oracleID)"
           outline
         />
-        <q-btn label="Clear results" outline @click="results = []" />
+        <q-btn :label="$t('common.clearResults')" outline @click="results = []" />
         <q-btn icon="save" outline @click="save" />
         <div>
           <span v-for="(res, index) in results" :key="index" class="q-pr-md" v-html="res"></span>
@@ -75,7 +75,7 @@ export default defineComponent({
     });
 
     const caption = computed((): string => {
-      return `${props.moveType}: ${props.move.Source.Title} (pg. ${
+      return `${props.moveType}: ${props.move.Source.Title} (${t('moves.pageAbbr')} ${
         props.move.Source.Page ? props.move.Source.Page : '?'
       })`;
     });
