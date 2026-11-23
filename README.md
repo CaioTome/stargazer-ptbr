@@ -50,11 +50,10 @@ Este repositório é **público** e aberto a contribuições! Você pode ajudar 
 - Correções de bugs e novas funcionalidades.
 
 Para contribuir:
-1. Faça um **fork** deste repositório (`CaioTome/starforged`) e crie uma branch para sua alteração (`git checkout -b feat/minha-contribuicao`).
-2. Garanta que os validadores estáticos continuam passando:
-   - Em `dataforged/`: `npm test`
-   - Em `stargazer/`: `npm run test:i18n && npm run lint && npx tsc --noEmit`
-3. Abra um **Pull Request** descrevendo claramente suas mudanças (ou abra uma **Issue** para relatar bugs e sugerir ideias).
+1. Leia o [Guia de Contribuição](CONTRIBUTING.md).
+2. Faça um **fork** deste repositório (`CaioTome/starforged`) e crie uma branch para sua alteração (`git checkout -b feat/minha-contribuicao`).
+3. Garanta que os validadores locais passam executando `./verify-pr.sh` na raiz do projeto.
+4. Abra um **Pull Request** preenchendo o template (ou abra uma **Issue** para relatar bugs e sugerir ideias).
 
 ---
 
