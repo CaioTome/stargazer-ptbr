@@ -1,7 +1,13 @@
 <template>
   <div class="q-pa-sm card-bg rounded-borders">
     <div class="row q-gutter-sm" v-if="showName">
-      <i-input class="col-grow" v-model="data.name" @update:modelValue="updateValue" autogrow />
+      <i-input
+        class="col-grow"
+        input-class="text-h6 text-weight-bold text-center"
+        v-model="data.name"
+        @update:modelValue="updateValue"
+        autogrow
+      />
       <slot name="action" class="col-shrink" />
     </div>
 

@@ -12,7 +12,7 @@ import {
   IStarship,
   IVault,
 } from 'components/models';
-import { NewCampaign } from 'src/lib/campaign';
+import { NewCampaign, NewCombatState, NewWealthTrack } from 'src/lib/campaign';
 import { useConfig } from './config';
 import { exportFile } from 'quasar';
 import { db } from 'src/lib/db';
@@ -188,6 +188,12 @@ export const useCampaign = defineStore({
           config.data.sector = 0;
 
           // Load campaign data
+          if (!campaign.character.wealth) {
+            campaign.character.wealth = NewWealthTrack();
+          }
+          if (!campaign.combat) {
+            campaign.combat = NewCombatState();
+          }
           this.data = campaign;
         } else {
           // we've entered bad state, rectify

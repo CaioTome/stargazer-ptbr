@@ -56,12 +56,15 @@
 
 <script lang="ts">
 import { computed, defineComponent, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 import { IPlanet, ERegion, EPClass } from 'src/components/models';
 
 import { useCampaign } from 'src/store/campaign';
+import { useConfig } from 'src/store/config';
 
 import * as oracle from 'src/lib/oracles';
+import { getRegionOptions, resolveBaseRegion } from 'src/lib/config';
 import { NewPlanet } from 'src/lib/sector';
 import { enumOptions } from 'src/i18n';
 
@@ -74,9 +77,11 @@ export default defineComponent({
   name: 'OPlanet',
   setup() {
     const data = ref(NewPlanet());
+    const config = useConfig();
+    const { t } = useI18n();
 
-    const regionSelect = ref(ERegion.Terminus);
-    const regionOpts = computed(() => enumOptions(Object.values(ERegion), 'enums.region'));
+    const regionSelect = ref<string>(ERegion.Terminus);
+    const regionOpts = computed(() => getRegionOptions(config.data, t));
     const planetClassOpts = computed(() => enumOptions(Object.values(EPClass), 'enums.planetClass'));
 
     const poppers = ref({
@@ -103,9 +108,8 @@ export default defineComponent({
         data.value.atmosphere = oracle.roll(`Starforged/Oracles/Planets/${data.value.type}/Atmosphere`);
       },
       Sett: () => {
-        data.value.settlements = oracle.roll(
-          `Starforged/Oracles/Planets/${data.value.type}/Settlements/${regionSelect.value}`
-        );
+        const base = resolveBaseRegion(config.data, regionSelect.value);
+        data.value.settlements = oracle.roll(`Starforged/Oracles/Planets/${data.value.type}/Settlements/${base}`);
       },
       Obs: () => {
         const o = oracle.roll(`Starforged/Oracles/Planets/${data.value.type}/Observed_From_Space`);

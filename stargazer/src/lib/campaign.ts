@@ -1,10 +1,20 @@
-import { ICampaign, ICharacter, IJournalEntry, IFaction } from 'src/components/models';
+import { ICampaign, ICharacter, ICombatState, IJournalEntry, IFaction, IWealthTrack } from 'src/components/models';
 
 import { v4 as uuid } from 'uuid';
 import * as oracle from 'src/lib/oracles';
 import { translateKey } from 'src/i18n';
 import { NewSector } from './sector';
 import { NewLegacyTrack, NewProgressTrack } from './tracks';
+
+export const NewWealthTrack = (): IWealthTrack => {
+  return {
+    difficulty: 2,
+    boxes: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    plus10: false,
+    extraBoxes: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    notes: '',
+  };
+};
 
 export const NewCharacter = (): ICharacter => {
   return {
@@ -85,6 +95,7 @@ export const NewCharacter = (): ICharacter => {
       ],
     },
     vows: [NewProgressTrack()],
+    wealth: NewWealthTrack(),
     gear: '',
     assets: [],
   };
@@ -114,6 +125,13 @@ export const NewFaction = (): IFaction => {
   };
 };
 
+export const NewCombatState = (): ICombatState => {
+  return {
+    inControl: true,
+    objectives: [],
+  };
+};
+
 export const NewCampaign = (): ICampaign => {
   const character = NewCharacter();
 
@@ -126,5 +144,6 @@ export const NewCampaign = (): ICampaign => {
     journal: [NewJournal()],
     sectors: [NewSector()],
     factions: [NewFaction()],
+    combat: NewCombatState(),
   };
 };

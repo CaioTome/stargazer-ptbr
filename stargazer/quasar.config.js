@@ -142,6 +142,7 @@ module.exports = configure(function (ctx) {
       workboxOptions: {
         skipWaiting: true,
         clientsClaim: true,
+        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
       }, // only for GenerateSW
 
       // for the custom service worker ONLY (/src-pwa/custom-service-worker.[js|ts])
@@ -151,9 +152,10 @@ module.exports = configure(function (ctx) {
       },
 
       manifest: {
-        name: 'Stargazer',
-        short_name: 'Stargazer',
+        name: 'Stargazer — Diário Estelar',
+        short_name: 'Diário Estelar',
         description: 'An app for journaling solo Ironsworn: Starforged campaigns',
+        start_url: '.',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#2E3440',

@@ -11,6 +11,7 @@
     </template>
 
     <q-editor
+      v-if="!compact"
       :placeholder="$t('common.content')"
       v-model="campaign.data.journal[index].content"
       :definitions="{
@@ -36,12 +37,13 @@
       ]"
       dense
     />
-    <div class="q-pb-sm" />
+    <div v-else class="q-px-sm q-pb-xs text-caption text-grey-4 ellipsis" v-html="plainPreview" />
+    <div class="q-pb-sm" v-if="!compact" />
   </q-expansion-item>
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { computed, defineComponent } from 'vue';
 
 import { useCampaign } from 'src/store/campaign';
 import { useConfig } from 'src/store/config';
@@ -59,11 +61,20 @@ export default defineComponent({
     open: {
       type: Boolean,
     },
+    compact: {
+      type: Boolean,
+      default: false,
+    },
   },
   emits: ['remove', 'imgUpload'],
-  setup() {
+  setup(props) {
     const campaign = useCampaign();
     const config = useConfig();
+
+    const plainPreview = computed(() => {
+      const html = campaign.data.journal[props.index]?.content || '';
+      return html.replace(/<[^>]+>/g, ' ').trim();
+    });
 
     const pinIcon = (index: number): string => {
       return campaign.data.journal[index].pinned ? 'mdi-pin' : 'mdi-pin-off';
@@ -75,6 +86,7 @@ export default defineComponent({
     return {
       campaign,
       config,
+      plainPreview,
       pinIcon,
       pin,
     };

@@ -6,6 +6,7 @@
     :clearable="clearable"
     dense
     standout="bg-blue-grey text-white"
+    :input-class="inputClass"
     :input-style="{ color: '#ECEFF4' }"
     debounce="500"
   >
@@ -33,6 +34,10 @@ export default defineComponent({
     },
     label: {
       type: String,
+    },
+    inputClass: {
+      type: String,
+      default: '',
     },
   },
   emits: ['update:modelValue'],

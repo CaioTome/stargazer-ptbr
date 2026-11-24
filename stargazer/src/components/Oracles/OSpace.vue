@@ -25,11 +25,13 @@
 
 <script lang="ts">
 import { computed, defineComponent, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 import { ERegion } from '../models';
+import { useConfig } from 'src/store/config';
 
 import * as oracle from 'src/lib/oracles';
-import { enumOptions } from 'src/i18n';
+import { getRegionOptions, resolveBaseRegion } from 'src/lib/config';
 
 import OBtns from './OBtns.vue';
 import OInput from './OInput.vue';
@@ -46,12 +48,15 @@ export default defineComponent({
       opportunity: '',
     });
 
-    const regionSelect = ref(ERegion.Terminus);
-    const regionOpts = computed(() => enumOptions(Object.values(ERegion), 'enums.region'));
+    const config = useConfig();
+    const { t } = useI18n();
+    const regionSelect = ref<string>(ERegion.Terminus);
+    const regionOpts = computed(() => getRegionOptions(config.data, t));
 
     const roll = {
       Sight: () => {
-        data.value.sighting = oracle.roll(`Starforged/Oracles/Space/Sighting/${regionSelect.value}`);
+        const base = resolveBaseRegion(config.data, regionSelect.value);
+        data.value.sighting = oracle.roll(`Starforged/Oracles/Space/Sighting/${base}`);
       },
       Obj: () => {
         data.value.obj = oracle.roll('Starforged/Oracles/Space/Stellar_Object');

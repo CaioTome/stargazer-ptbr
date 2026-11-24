@@ -268,6 +268,8 @@ export default defineComponent({
     const renderLabels = () => {
       map.find('.labels').forEach((i) => i.remove());
 
+      if (config.data.map.showLabels === false) return;
+
       // Create a new group
       const labels = SVG().group().addClass('labels');
 
@@ -393,6 +395,11 @@ export default defineComponent({
       () => config.data.map,
       () => renderStarfield(),
       { deep: true }
+    );
+
+    watch(
+      () => config.data.map.showLabels,
+      () => renderLabels()
     );
 
     watch(
