@@ -37,7 +37,7 @@
           :stats="ui.campaign.data.character.stats"
           :has-objectives="ui.combat.value.objectives.length > 0"
           :target-objective-name="ui.combat.value.objectives[ui.targetObjectiveIdx.value]?.name || ''"
-          @roll="ui.rollCombatMove"
+          @roll="onRollCombatMove"
         />
 
         <div ref="sufferSectionRef">
@@ -50,7 +50,7 @@
             :selected-vehicle-idx="ui.selectedVehicleIdx.value"
             :selected-companion-idx="ui.selectedCompanionIdx.value"
             :active-suffer-alert="ui.activeSufferAlert.value"
-            @suffer="ui.triggerSufferMove"
+            @suffer="onTriggerSufferMove"
             @update:selected-vehicle-idx="(v) => (ui.selectedVehicleIdx.value = v)"
             @update:selected-companion-idx="(v) => (ui.selectedCompanionIdx.value = v)"
           />
@@ -68,8 +68,8 @@
           @remove="ui.removeObjective"
           @select-target="ui.setTargetObjective"
           @update-objective="ui.updateObjective"
-          @decisive-action="ui.takeDecisiveAction"
-          @face-defeat="ui.faceDefeat"
+          @decisive-action="onTakeDecisiveAction"
+          @face-defeat="onFaceDefeat"
         />
       </div>
     </div>
@@ -88,9 +88,10 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref } from 'vue';
+import { defineComponent, nextTick, ref } from 'vue';
 import { useConfig } from 'src/store/config';
 import { showRoller } from 'src/lib/ui';
+import { CombatMoveId, Severity, StatKey, SufferMoveId } from './types';
 import { useCombatUi } from './useCombatUi';
 
 import CombatHeader from './CombatHeader.vue';
@@ -119,12 +120,42 @@ export default defineComponent({
       sufferSectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
 
+    const scrollToTop = (): void => {
+      void nextTick(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    };
+
+    const onRollCombatMove = (moveId: CombatMoveId, stat: StatKey): void => {
+      ui.rollCombatMove(moveId, stat);
+      scrollToTop();
+    };
+
+    const onTriggerSufferMove = (moveId: SufferMoveId, severity: Severity, assetIdx?: number): void => {
+      ui.triggerSufferMove(moveId, severity, assetIdx);
+      scrollToTop();
+    };
+
+    const onTakeDecisiveAction = (idx: number): void => {
+      ui.takeDecisiveAction(idx);
+      scrollToTop();
+    };
+
+    const onFaceDefeat = (idx: number): void => {
+      ui.faceDefeat(idx);
+      scrollToTop();
+    };
+
     return {
       config,
       ui,
       showRoller,
       sufferSectionRef,
       scrollToSuffer,
+      onRollCombatMove,
+      onTriggerSufferMove,
+      onTakeDecisiveAction,
+      onFaceDefeat,
     };
   },
 });
