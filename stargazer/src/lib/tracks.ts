@@ -1,4 +1,4 @@
-import { IDiff, ILegacyBox, ILegacyTrack, IProgressTrack, IClock, EAtO } from 'src/components/models';
+import { IDiff, ILegacyBox, ILegacyTrack, IProgressTrack, IClock, EAtO, ICharacter } from 'src/components/models';
 import { v4 as uuid } from 'uuid';
 import { clockRoll } from './roll';
 
@@ -67,4 +67,29 @@ export const RollClock = (clock: IClock): IClock => {
   if (yn && clock.filled < clock.segments) clock.filled++;
   if (yn && match && clock.filled < clock.segments) clock.filled++;
   return clock;
+};
+
+/**
+ * Recalculates momentum `max` and `reset` from all marked impacts on the character sheet.
+ */
+export const recalculateMomentumLimits = (character: ICharacter): void => {
+  let marked = 0;
+  Object.values(character.impacts).forEach((set) => {
+    set.forEach((impact) => {
+      if (impact.marked) marked++;
+    });
+  });
+
+  if (marked === 1) {
+    character.tracks.momentum.reset = 1;
+  } else if (marked > 1) {
+    character.tracks.momentum.reset = 0;
+  } else {
+    character.tracks.momentum.reset = 2;
+  }
+
+  character.tracks.momentum.max = Math.max(character.tracks.momentum.min, 10 - marked);
+  if (character.tracks.momentum.value > character.tracks.momentum.max) {
+    character.tracks.momentum.value = character.tracks.momentum.max;
+  }
 };

@@ -12,7 +12,7 @@ import {
   IStarship,
   IVault,
 } from 'components/models';
-import { NewCampaign, NewCombatState, NewWealthTrack } from 'src/lib/campaign';
+import { NewCampaign, NewCombatState, NewMechState, NewWealthTrack } from 'src/lib/campaign';
 import { useConfig } from './config';
 import { exportFile } from 'quasar';
 import { db } from 'src/lib/db';
@@ -190,6 +190,9 @@ export const useCampaign = defineStore({
           // Load campaign data
           if (!campaign.character.wealth) {
             campaign.character.wealth = NewWealthTrack();
+          }
+          if (!campaign.character.mech) {
+            campaign.character.mech = NewMechState();
           }
           if (!campaign.combat) {
             campaign.combat = NewCombatState();

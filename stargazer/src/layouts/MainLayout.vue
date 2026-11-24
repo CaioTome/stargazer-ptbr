@@ -276,6 +276,23 @@
           </q-item-section>
         </q-item>
 
+        <q-expansion-item icon="mdi-wrench" :label="$t('nav.homebrew')">
+          <q-item>
+            <q-item-section>
+              <q-toggle
+                :model-value="Boolean(config.data.homebrew?.mechas)"
+                @update:model-value="
+                  (v) => {
+                    if (!config.data.homebrew) config.data.homebrew = { mechas: false };
+                    config.data.homebrew.mechas = Boolean(v);
+                  }
+                "
+                :label="$t('nav.homebrewMechas')"
+              />
+            </q-item-section>
+          </q-item>
+        </q-expansion-item>
+
         <q-item>
           <q-item-section avatar>
             <q-icon name="translate" />

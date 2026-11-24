@@ -115,6 +115,7 @@ import { convertDFAsset } from 'src/lib/assets';
 import { currentStarforged, starforgedEN } from 'src/lib/dataforged';
 import { icon } from 'src/lib/icons';
 import { translateKey } from 'src/i18n';
+import { getMechaAssets } from 'src/data/mechaMercs';
 
 import AssetEditor from './AssetEditor.vue';
 import Hexbox from '../Widgets/Hexbox.vue';
@@ -218,6 +219,12 @@ export default defineComponent({
           if (show(sgAsset)) out[a.$id] = sgAsset;
         });
       });
+
+      if (config.data.homebrew?.mechas) {
+        getMechaAssets().forEach((a) => {
+          if (show(a) && a.dfId) out[a.dfId] = a;
+        });
+      }
 
       return out;
     });

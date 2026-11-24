@@ -1,6 +1,8 @@
 <template>
   <q-page padding>
-    <!-- Name, pronouns, callsign etc -->
+    <div :class="config.data.homebrew?.mechas ? 'row q-col-gutter-md' : ''">
+      <div :class="config.data.homebrew?.mechas ? 'col-12 col-lg-6' : ''">
+        <!-- Name, pronouns, callsign etc -->
     <div class="row full-width items-center" id="top">
       <q-input class="col-grow" :label="$t('common.name')" v-model="campaign.data.character.name" dense />
       <q-input class="col-4" :label="$t('character.pronouns')" v-model="campaign.data.character.pronouns" dense />
@@ -186,6 +188,11 @@
     </div>
 
     <assets v-model="showAssetSelect" />
+      </div>
+      <div v-if="config.data.homebrew?.mechas" class="col-12 col-lg-6">
+        <mech-sheet />
+      </div>
+    </div>
   </q-page>
 </template>
 
@@ -194,6 +201,7 @@ import { defineComponent, ref } from 'vue';
 
 import { useCampaign } from 'src/store/campaign';
 import { useConfig } from 'src/store/config';
+import { recalculateMomentumLimits } from 'src/lib/tracks';
 
 import Stats from 'src/components/Stats/Stats.vue';
 import Asset from 'src/components/Assets/Asset.vue';
@@ -201,6 +209,7 @@ import Assets from 'src/components/Assets/Assets.vue';
 import ResourceTrack from 'src/components/Tracks/ResourceTrack.vue';
 import LegacyTrack from 'src/components/Tracks/LegacyTrack.vue';
 import WealthTrack from 'src/components/Tracks/WealthTrack.vue';
+import MechSheet from 'src/components/Character/MechSheet.vue';
 import IInput from 'src/components/Widgets/IInput.vue';
 
 export default defineComponent({
@@ -209,6 +218,7 @@ export default defineComponent({
     LegacyTrack,
     ResourceTrack,
     WealthTrack,
+    MechSheet,
     Stats,
     Asset,
     Assets,
@@ -221,24 +231,7 @@ export default defineComponent({
     const showAssetSelect = ref(false);
 
     const markImpact = () => {
-      let marked = 0;
-      Object.values(campaign.data.character.impacts).forEach((set) => {
-        set.forEach((impact) => {
-          if (impact.marked) {
-            marked++;
-          }
-        });
-      });
-
-      if (marked === 1) {
-        campaign.data.character.tracks.momentum.reset = 1;
-      } else if (marked > 1) {
-        campaign.data.character.tracks.momentum.reset = 0;
-      } else {
-        campaign.data.character.tracks.momentum.reset = 2;
-      }
-
-      campaign.data.character.tracks.momentum.max = 10 - marked;
+      recalculateMomentumLimits(campaign.data.character);
     };
 
     const burnMomentum = () => {

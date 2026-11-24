@@ -82,6 +82,10 @@ export interface IRegionConfig {
   locked?: boolean;
 }
 
+export interface IHomebrewConfig {
+  mechas: boolean;
+}
+
 export interface IConfig {
   id: number;
   current: string;
@@ -92,6 +96,7 @@ export interface IConfig {
   journalTab?: boolean;
   skipBoot?: boolean;
   wealthTrack?: boolean;
+  homebrew?: IHomebrewConfig;
   locale?: AppLocale;
   theme?: IThemeConfig;
   regions?: IRegionConfig[];
@@ -226,6 +231,46 @@ export interface ISGAsset {
   battered?: boolean;
 }
 
+export type MechChassisId = 'zephyr' | 'gladiator' | 'predator' | 'medusa';
+export type MechStatMode = 'pilot' | 'favored' | 'mech';
+export type MechPlayStyle = 'gritty' | 'adventurous' | 'heroic';
+export type MechModuleCategory = 'weapon' | 'armor' | 'sensor' | 'utility';
+
+export interface IMechModule {
+  id: string;
+  name: string;
+  category: MechModuleCategory;
+  description: string;
+  installed: boolean;
+  broken: boolean;
+  charges?: {
+    label: string;
+    value: number;
+    max: number;
+  };
+}
+
+export interface IMechState {
+  name: string;
+  chassis: MechChassisId;
+  statMode: MechStatMode;
+  useLowerWits: boolean;
+  playStyle: MechPlayStyle;
+  components: string[];
+  integrity: ITrack;
+  battered: boolean;
+  characteristics: {
+    weapons: string;
+    armor: string;
+    sensors: string;
+    appearance: string;
+    notes: string;
+  };
+  progressTracks: IProgressTrack[];
+  modules: IMechModule[];
+  useMechInRoller: boolean;
+}
+
 // Character
 export interface ICharacter {
   name: string;
@@ -243,6 +288,7 @@ export interface ICharacter {
   };
   vows: IProgressTrack[];
   wealth?: IWealthTrack;
+  mech?: IMechState;
   clocks: IClock[];
   gear: string;
   assets: ISGAsset[];

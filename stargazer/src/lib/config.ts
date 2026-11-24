@@ -35,6 +35,9 @@ export function NewConfig(): IConfig {
     saving: false,
     skipBoot: false,
     wealthTrack: true,
+    homebrew: {
+      mechas: false,
+    },
     locale: 'en-US',
     theme: defaultTheme(),
     regions: defaultRegions(),
