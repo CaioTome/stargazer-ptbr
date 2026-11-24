@@ -66,6 +66,22 @@ export interface IIndexItem {
   id: string;
 }
 
+export interface IThemeConfig {
+  preset: string;
+  primary: string;
+  secondary: string;
+  dark: string;
+  card: string;
+  text: string;
+}
+
+export interface IRegionConfig {
+  id: string;
+  name: string;
+  baseRegion: ERegion;
+  locked?: boolean;
+}
+
 export interface IConfig {
   id: number;
   current: string;
@@ -74,13 +90,18 @@ export interface IConfig {
   edit: boolean;
   saving: boolean;
   journalTab?: boolean;
+  skipBoot?: boolean;
+  wealthTrack?: boolean;
   locale?: AppLocale;
+  theme?: IThemeConfig;
+  regions?: IRegionConfig[];
   map: {
     height: number;
     width: number;
     hexSize: number;
     animations: boolean;
     starfield: boolean;
+    showLabels?: boolean;
     defaultPassage?: boolean;
     filters?: ESectorOpts[];
   };
@@ -170,6 +191,14 @@ export interface ILegacyTrack {
   boxes: ILegacyBox[];
 }
 
+export interface IWealthTrack {
+  difficulty: number;
+  boxes: number[];
+  plus10: boolean;
+  extraBoxes: number[];
+  notes?: string;
+}
+
 // Assets
 export interface ISGAssetInput {
   label: string;
@@ -213,6 +242,7 @@ export interface ICharacter {
     discoveries: ILegacyTrack;
   };
   vows: IProgressTrack[];
+  wealth?: IWealthTrack;
   clocks: IClock[];
   gear: string;
   assets: ISGAsset[];
@@ -303,7 +333,7 @@ export interface ISectorCell {
 
 export interface ISector {
   name: string;
-  region: ERegion;
+  region: ERegion | string;
   control: string;
   cells: { [index: string]: ISectorCell };
   notes: string;
@@ -326,6 +356,11 @@ export interface IFaction {
 }
 
 // Campaign
+export interface ICombatState {
+  inControl: boolean;
+  objectives: IProgressTrack[];
+}
+
 export interface ICampaign {
   id: string;
   name: string;
@@ -335,6 +370,7 @@ export interface ICampaign {
   truths: ITruths;
   sectors: ISector[];
   factions: IFaction[];
+  combat?: ICombatState;
 }
 
 // NPCs

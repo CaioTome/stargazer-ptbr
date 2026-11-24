@@ -122,7 +122,7 @@
     <div class="column q-mt-md">
       <!--Raw: {{ results }}-->
       <div v-if="results">
-        <q-expansion-item class="q-mb-lg" v-for="(sector, sID) in results" :key="sID" default-opened>
+        <q-expansion-item class="q-mb-lg" v-for="(sector, sID) in results" :key="sID">
           <template v-slot:header>
             <div class="text-h4 sf-header col-grow">
               {{ $t('sector.sectorHeader', { name: campaign.data.sectors[+sID].name }) }}
@@ -136,7 +136,6 @@
             flat
             v-for="(cell, cID) in sector"
             :key="cID"
-            default-opened
           >
             <template v-slot:header>
               <div class="card-bg sf-header text-h5 q-pa-none col-grow">
@@ -227,6 +226,7 @@
         <q-card-section>
           <q-toggle :label="$t('sector.stars')" v-model="config.data.map.starfield" />
           <q-toggle :label="$t('sector.animations')" v-model="config.data.map.animations" />
+          <q-toggle :label="$t('sector.showLabels')" v-model="config.data.map.showLabels" />
           <!--q-toggle label="Set passage as default" v-model="config.data.map.defaultPassage" /-->
         </q-card-section>
       </q-card>
@@ -236,6 +236,7 @@
 
 <script lang="ts">
 import { defineComponent, computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 import {
   ERegion,
@@ -258,6 +259,7 @@ import { useCampaign } from 'src/store/campaign';
 import { useConfig } from 'src/store/config';
 
 import { NewSector, CellLabel } from 'src/lib/sector';
+import { getRegionOptions } from 'src/lib/config';
 import { enumOptions, translateKey } from 'src/i18n';
 
 import IInput from 'src/components/Widgets/IInput.vue';
@@ -278,8 +280,9 @@ export default defineComponent({
   setup() {
     const campaign = useCampaign();
     const config = useConfig();
+    const { t: i18nT } = useI18n();
     const showMapConfig = ref(false);
-    const regionOpts = computed(() => enumOptions(Object.values(ERegion), 'enums.region'));
+    const regionOpts = computed(() => getRegionOptions(config.data, i18nT));
     const filterOpts = computed(() => enumOptions(Object.values(ESectorOpts), 'enums.sectorOpts'));
 
     const sectorOpts = computed(() => {

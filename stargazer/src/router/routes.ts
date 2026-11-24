@@ -31,6 +31,12 @@ const routes: RouteRecordRaw[] = [
     children: [{ path: '', component: () => import('pages/Challenges.vue') }],
   },
 
+  {
+    path: '/combat',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [{ path: '', component: () => import('pages/Combat.vue') }],
+  },
+
   // Always leave this as last one,
   // but you can also remove it
   {

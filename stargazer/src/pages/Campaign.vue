@@ -3,7 +3,7 @@
     <!-- content -->
     <i-input class="q-mb-md" :label="$t('campaign.name')" v-model="campaign.data.name" />
 
-    <q-expansion-item default-opened>
+    <q-expansion-item>
       <template v-slot:header>
         <div class="col sf-header text-h4 rounded-borders">
           {{ $t('campaign.factions') }}<q-btn icon="add_circle" flat dense @click="addFaction" />
@@ -17,7 +17,7 @@
       />
     </q-expansion-item>
 
-    <q-expansion-item default-opened>
+    <q-expansion-item>
       <template v-slot:header>
         <div class="col sf-header text-h4 rounded-borders">{{ $t('campaign.truths') }}</div>
       </template>

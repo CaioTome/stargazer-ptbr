@@ -62,6 +62,17 @@ body {
   height: 100%;
 }
 
+:root {
+  --sf-card-bg: #3b4252;
+  --sf-text-color: #eceff4;
+  --sf-dark-bg: #2e3440;
+}
+
+body.body--dark {
+  color: var(--sf-text-color);
+  background: var(--sf-dark-bg);
+}
+
 #q-app {
   height: 100%;
 }

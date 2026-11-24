@@ -4,11 +4,19 @@
       <q-toolbar :class="{ crt: crt }">
         <q-btn dense flat icon="menu" @click="toggleLeftDrawer" />
 
-        <q-toolbar-title class="sf-header text-h6">
-          IRON JOURNAL <span class="title-pipe">|</span> STARFORGED
+        <q-toolbar-title class="sf-header text-h6" :class="{ ellipsis: $q.screen.lt.sm }">
+          <template v-if="activeLocale === 'en-US'">
+            IRON JOURNAL <span class="title-pipe">|</span> STARFORGED
+          </template>
+          <template v-else>
+            {{ $t('nav.appTitle') }}
+          </template>
         </q-toolbar-title>
 
         <q-btn v-if="config.data.saving" icon="save" flat dense disable />
+        <q-btn icon="search" flat dense @click="showQuickSearch = true">
+          <q-tooltip>{{ $t('quickSearch.tooltip') }}</q-tooltip>
+        </q-btn>
         <q-btn icon="mdi-dice-6" flat dense @click="showRoller = !showRoller">
           <q-tooltip>{{ $t('nav.toggleRoller') }}</q-tooltip>
         </q-btn>
@@ -39,6 +47,7 @@
         <q-route-tab v-if="config.data.journalTab" to="/journal" :label="$t('nav.journal')" />
         <q-route-tab to="/" :label="campaign.data.character.name" />
         <q-route-tab to="/challenges" :label="$t('nav.challenges')" />
+        <q-route-tab to="/combat" :label="$t('nav.combat')" />
         <q-route-tab to="/sector" :label="$t('nav.sector')" />
       </q-tabs>
     </q-header>
@@ -76,87 +85,194 @@
       <q-separator size="lg" />
 
       <q-list class="text-primary">
-        <q-item clickable v-ripple @click="campaign.exportData">
-          <q-item-section avatar>
-            <q-icon name="download" />
-          </q-item-section>
-          <q-item-section>
-            {{ $t('nav.exportCampaign') }}
-            <q-tooltip>{{ $t('nav.exportCampaignTip') }}</q-tooltip>
-          </q-item-section>
-        </q-item>
+        <q-expansion-item icon="import_export" :label="$t('nav.dataBackup')">
+          <q-item clickable v-ripple @click="campaign.exportData">
+            <q-item-section avatar>
+              <q-icon name="download" />
+            </q-item-section>
+            <q-item-section>
+              {{ $t('nav.exportCampaign') }}
+              <q-tooltip>{{ $t('nav.exportCampaignTip') }}</q-tooltip>
+            </q-item-section>
+          </q-item>
 
-        <q-item clickable v-ripple @click="showDataLoad = true">
-          <q-item-section avatar>
-            <q-icon name="upload" />
-          </q-item-section>
-          <q-item-section>
-            {{ $t('nav.loadCampaign') }}
-            <q-tooltip>{{ $t('nav.loadCampaignTip') }}</q-tooltip>
-          </q-item-section>
-        </q-item>
+          <q-item clickable v-ripple @click="showDataLoad = true">
+            <q-item-section avatar>
+              <q-icon name="upload" />
+            </q-item-section>
+            <q-item-section>
+              {{ $t('nav.loadCampaign') }}
+              <q-tooltip>{{ $t('nav.loadCampaignTip') }}</q-tooltip>
+            </q-item-section>
+          </q-item>
 
-        <q-separator size="lg" />
+          <q-separator />
 
-        <q-item clickable v-ripple @click="customAssets.exportData">
-          <q-item-section avatar>
-            <q-icon name="download" />
-          </q-item-section>
-          <q-item-section>
-            {{ $t('nav.exportCustomAssets') }}
-            <q-tooltip>{{ $t('nav.exportCustomAssetsTip') }}</q-tooltip>
-          </q-item-section>
-        </q-item>
+          <q-item clickable v-ripple @click="customAssets.exportData">
+            <q-item-section avatar>
+              <q-icon name="download" />
+            </q-item-section>
+            <q-item-section>
+              {{ $t('nav.exportCustomAssets') }}
+              <q-tooltip>{{ $t('nav.exportCustomAssetsTip') }}</q-tooltip>
+            </q-item-section>
+          </q-item>
 
-        <q-item clickable v-ripple @click="showAssetLoad = true">
-          <q-item-section avatar>
-            <q-icon name="upload" />
-          </q-item-section>
-          <q-item-section>
-            {{ $t('nav.loadCustomAssets') }}
-            <q-tooltip>{{ $t('nav.loadCustomAssetsTip') }}</q-tooltip>
-          </q-item-section>
-        </q-item>
+          <q-item clickable v-ripple @click="showAssetLoad = true">
+            <q-item-section avatar>
+              <q-icon name="upload" />
+            </q-item-section>
+            <q-item-section>
+              {{ $t('nav.loadCustomAssets') }}
+              <q-tooltip>{{ $t('nav.loadCustomAssetsTip') }}</q-tooltip>
+            </q-item-section>
+          </q-item>
 
-        <q-separator size="lg" />
+          <q-separator />
 
-        <q-item clickable v-ripple @click="customOracles.exportData">
-          <q-item-section avatar>
-            <q-icon name="download" />
-          </q-item-section>
-          <q-item-section>
-            {{ $t('nav.exportCustomOracles') }}
-            <q-tooltip>{{ $t('nav.exportCustomOraclesTip') }}</q-tooltip>
-          </q-item-section>
-        </q-item>
+          <q-item clickable v-ripple @click="customOracles.exportData">
+            <q-item-section avatar>
+              <q-icon name="download" />
+            </q-item-section>
+            <q-item-section>
+              {{ $t('nav.exportCustomOracles') }}
+              <q-tooltip>{{ $t('nav.exportCustomOraclesTip') }}</q-tooltip>
+            </q-item-section>
+          </q-item>
 
-        <q-item clickable v-ripple @click="showOracleLoad = true">
-          <q-item-section avatar>
-            <q-icon name="upload" />
-          </q-item-section>
-          <q-item-section>
-            {{ $t('nav.loadCustomOracles') }}
-            <q-tooltip>{{ $t('nav.loadCustomOraclesTip') }}</q-tooltip>
-          </q-item-section>
-        </q-item>
+          <q-item clickable v-ripple @click="showOracleLoad = true">
+            <q-item-section avatar>
+              <q-icon name="upload" />
+            </q-item-section>
+            <q-item-section>
+              {{ $t('nav.loadCustomOracles') }}
+              <q-tooltip>{{ $t('nav.loadCustomOraclesTip') }}</q-tooltip>
+            </q-item-section>
+          </q-item>
 
-        <q-separator size="lg" />
+          <q-separator />
 
-        <q-item clickable v-ripple @click="campaign.exportJournal">
-          <q-item-section avatar>
-            <q-icon name="download" />
-          </q-item-section>
-          <q-item-section>
-            {{ $t('nav.exportJournal') }}
-            <q-tooltip>{{ $t('nav.exportJournalTip') }}</q-tooltip>
-          </q-item-section>
-        </q-item>
+          <q-item clickable v-ripple @click="campaign.exportJournal">
+            <q-item-section avatar>
+              <q-icon name="download" />
+            </q-item-section>
+            <q-item-section>
+              {{ $t('nav.exportJournal') }}
+              <q-tooltip>{{ $t('nav.exportJournalTip') }}</q-tooltip>
+            </q-item-section>
+          </q-item>
+        </q-expansion-item>
+
+        <q-expansion-item icon="palette" :label="$t('nav.appearance')" v-if="config.data.theme">
+          <div class="q-pa-sm q-gutter-sm">
+            <q-select
+              dense
+              outlined
+              :label="$t('nav.themePreset')"
+              :model-value="config.data.theme.preset"
+              @update:model-value="selectThemePreset"
+              :options="themePresetOptions"
+              map-options
+              emit-value
+            />
+
+            <div class="row q-col-gutter-xs">
+              <div class="col-12 col-sm-6" v-for="field in themeColorFields" :key="field.key">
+                <q-input
+                  dense
+                  outlined
+                  :label="$t(field.labelKey)"
+                  :model-value="config.data.theme[field.key]"
+                  @update:model-value="(val) => updateThemeColor(field.key, String(val || ''))"
+                >
+                  <template v-slot:append>
+                    <q-icon name="colorize" class="cursor-pointer" :style="{ color: config.data.theme[field.key] }">
+                      <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                        <q-color
+                          :model-value="config.data.theme[field.key]"
+                          @update:model-value="(val) => updateThemeColor(field.key, String(val || ''))"
+                        />
+                      </q-popup-proxy>
+                    </q-icon>
+                  </template>
+                </q-input>
+              </div>
+            </div>
+
+            <q-btn
+              flat
+              dense
+              size="sm"
+              icon="restart_alt"
+              :label="$t('nav.restoreDefaultTheme')"
+              class="full-width"
+              @click="restoreDefaultTheme"
+            />
+          </div>
+        </q-expansion-item>
+
+        <q-expansion-item icon="mdi-map-marker-radius" :label="$t('nav.regions')">
+          <div class="q-pa-sm q-gutter-sm">
+            <div v-for="(reg, idx) in config.data.regions || []" :key="reg.id" class="row items-center q-gutter-xs no-wrap">
+              <q-input
+                dense
+                outlined
+                class="col"
+                v-model="reg.name"
+                :hint="$t(`enums.region.${reg.baseRegion}`)"
+              />
+              <q-btn
+                v-if="!reg.locked"
+                flat
+                dense
+                icon="delete"
+                color="negative"
+                @click="removeRegion(idx)"
+              />
+            </div>
+
+            <q-separator />
+
+            <div class="text-caption text-grey-4">{{ $t('nav.addRegion') }}</div>
+            <q-input dense outlined v-model="newRegionName" :label="$t('common.name')" />
+            <q-select
+              dense
+              outlined
+              v-model="newRegionBase"
+              :options="baseRegionOptions"
+              :label="$t('nav.baseOracleTable')"
+              map-options
+              emit-value
+            />
+            <q-btn
+              flat
+              dense
+              icon="add"
+              :label="$t('common.add')"
+              class="full-width"
+              :disable="!newRegionName.trim()"
+              @click="addRegion"
+            />
+          </div>
+        </q-expansion-item>
 
         <q-separator size="lg" />
 
         <q-item>
           <q-item-section avatar>
             <q-toggle v-model="config.data.journalTab" :label="$t('nav.useJournalTab')" />
+          </q-item-section>
+        </q-item>
+
+        <q-item>
+          <q-item-section avatar>
+            <q-toggle v-model="config.data.skipBoot" :label="$t('nav.skipBoot')" />
+          </q-item-section>
+        </q-item>
+
+        <q-item>
+          <q-item-section avatar>
+            <q-toggle v-model="config.data.wealthTrack" :label="$t('nav.wealthTrack')" />
           </q-item-section>
         </q-item>
 
@@ -222,6 +338,15 @@
         </q-expansion-item>
       </div>
 
+      <div class="row">
+        <q-expansion-item class="col-12" id="reference">
+          <template v-slot:header>
+            <div class="text-h4 sf-header col-grow">{{ $t('nav.referenceHeader') }}</div>
+          </template>
+          <reference-dictionary class="q-pl-sm q-pr-sm" />
+        </q-expansion-item>
+      </div>
+
       <div id="journal" />
       <journal v-if="!config.data.journalTab" />
 
@@ -232,6 +357,9 @@
         <q-fab-action color="primary" @click="scrollTo('moves')" icon="mdi-file-document-multiple">
           <q-tooltip>{{ $t('nav.scrollToMoves') }}</q-tooltip>
         </q-fab-action>
+        <q-fab-action color="primary" @click="scrollTo('reference')" icon="mdi-book-open-variant">
+          <q-tooltip>{{ $t('nav.scrollToReference') }}</q-tooltip>
+        </q-fab-action>
         <q-fab-action v-if="!config.data.journalTab" color="primary" @click="scrollTo('journal')" icon="mdi-notebook">
           <q-tooltip>{{ $t('nav.scrollToJournal') }}</q-tooltip>
         </q-fab-action>
@@ -239,7 +367,11 @@
     </q-drawer>
 
     <q-page-container>
-      <router-view />
+      <router-view v-slot="{ Component }">
+        <keep-alive>
+          <component :is="Component" />
+        </keep-alive>
+      </router-view>
     </q-page-container>
 
     <q-dialog v-model="showDataLoad" :maximized="$q.platform.is.mobile">
@@ -360,8 +492,16 @@
           </div>
 
           <div class="q-my-sm">
-            {{ $t('nav.aboutCoffeePrefix') }}
-            <a href="https://ko-fi.com/tiberianpun">{{ $t('nav.aboutCoffeeLink') }}</a>
+            {{ $t('nav.aboutAdaptationPrefix') }}
+            <a href="https://github.com/CaioTome/starforged" target="_blank" rel="noopener noreferrer">Caio Tome</a>.
+          </div>
+
+          <div class="q-my-sm">
+            {{ $t('nav.aboutOriginalRepoPrefix') }}
+            <a href="https://github.com/nboughton/stargazer" target="_blank" rel="noopener noreferrer">{{
+              $t('nav.aboutOriginalRepoLink')
+            }}</a
+            >.
           </div>
         </q-card-section>
       </q-card>
@@ -394,15 +534,19 @@
     </q-dialog>
 
     <roller v-model="showRoller" :btnSize="btnSize" />
+    <quick-search-modal v-model="showQuickSearch" />
   </q-layout>
 </template>
 
 <script lang="ts">
-import { ref, defineComponent, computed } from 'vue';
+import { ref, defineComponent, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { AppLocale, isAppLocale } from 'src/components/models';
+import { AppLocale, ERegion, IThemeConfig, isAppLocale } from 'src/components/models';
 import { setLocale } from 'src/lib/locale';
+import { defaultTheme, THEME_PRESETS } from 'src/lib/theme';
+import { showRoller } from 'src/lib/ui';
+import { enumOptions } from 'src/i18n';
 import { useCampaign } from 'src/store/campaign';
 import { useConfig } from 'src/store/config';
 import { useAssets } from 'src/store/assets';
@@ -412,10 +556,12 @@ import Oracles from 'src/components/Oracles/Oracles.vue';
 import Moves from 'src/components/Moves/Moves.vue';
 import Roller from 'src/components/Widgets/Roller.vue';
 import Journal from 'src/components/Journal/Journal.vue';
+import ReferenceDictionary from 'src/components/Reference/ReferenceDictionary.vue';
+import QuickSearchModal from 'src/components/Widgets/QuickSearchModal.vue';
 import { useOracles } from 'src/store/oracles';
 
 export default defineComponent({
-  components: { Oracles, Moves, Roller, Journal },
+  components: { Oracles, Moves, Roller, Journal, ReferenceDictionary, QuickSearchModal },
   setup() {
     const leftDrawerOpen = ref(false);
     const rightDrawerOpen = ref(false);
@@ -465,8 +611,22 @@ export default defineComponent({
       return $q.screen.lt.sm ? 'sm' : 'md';
     });
 
-    const showRoller = ref(false);
+    const showQuickSearch = ref(false);
     const showAbout = ref(false);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        showQuickSearch.value = !showQuickSearch.value;
+      }
+    };
+
+    onMounted(() => {
+      window.addEventListener('keydown', onKeyDown);
+    });
+    onUnmounted(() => {
+      window.removeEventListener('keydown', onKeyDown);
+    });
     const crt = computed((): boolean => {
       return /bebop/i.test(campaign.data.sectors[config.data.sector].name);
     });
@@ -505,6 +665,63 @@ export default defineComponent({
       }
     };
 
+    const themePresetOptions = computed(() => [
+      { label: t('nav.themePresets.nord'), value: 'nord' },
+      { label: t('nav.themePresets.amber'), value: 'amber' },
+      { label: t('nav.themePresets.emerald'), value: 'emerald' },
+      { label: t('nav.themePresets.highContrast'), value: 'highContrast' },
+      { label: t('nav.themePresets.custom'), value: 'custom' },
+    ]);
+
+    const themeColorFields: Array<{ key: keyof Omit<IThemeConfig, 'preset'>; labelKey: string }> = [
+      { key: 'primary', labelKey: 'nav.themePrimary' },
+      { key: 'secondary', labelKey: 'nav.themeSecondary' },
+      { key: 'dark', labelKey: 'nav.themeDark' },
+      { key: 'card', labelKey: 'nav.themeCard' },
+      { key: 'text', labelKey: 'nav.themeText' },
+    ];
+
+    const selectThemePreset = (presetKey: string) => {
+      const preset = THEME_PRESETS[presetKey];
+      if (preset) {
+        config.data.theme = { preset: presetKey, ...preset };
+      }
+    };
+
+    const updateThemeColor = (key: keyof Omit<IThemeConfig, 'preset'>, value: string) => {
+      if (!config.data.theme) config.data.theme = defaultTheme();
+      config.data.theme[key] = value;
+      config.data.theme.preset = 'custom';
+    };
+
+    const restoreDefaultTheme = () => {
+      config.data.theme = defaultTheme();
+    };
+
+    const newRegionName = ref('');
+    const newRegionBase = ref<ERegion>(ERegion.Terminus);
+    const baseRegionOptions = computed(() => enumOptions(Object.values(ERegion), 'enums.region'));
+
+    const addRegion = () => {
+      const name = newRegionName.value.trim();
+      if (!name) return;
+      if (!config.data.regions) config.data.regions = [];
+      config.data.regions.push({
+        id: `custom-${Date.now()}`,
+        name,
+        baseRegion: newRegionBase.value,
+        locked: false,
+      });
+      newRegionName.value = '';
+    };
+
+    const removeRegion = (index: number) => {
+      if (!config.data.regions) return;
+      const target = config.data.regions[index];
+      if (!target || target.locked) return;
+      config.data.regions.splice(index, 1);
+    };
+
     return {
       leftDrawerOpen,
       toggleLeftDrawer() {
@@ -541,6 +758,7 @@ export default defineComponent({
       loadOracleData,
 
       showRoller,
+      showQuickSearch,
       showAbout,
       btnSize,
       crt,
@@ -550,6 +768,16 @@ export default defineComponent({
       activeLocale,
       onLocaleChange,
       formatCampaignIndexName,
+      themePresetOptions,
+      themeColorFields,
+      selectThemePreset,
+      updateThemeColor,
+      restoreDefaultTheme,
+      newRegionName,
+      newRegionBase,
+      baseRegionOptions,
+      addRegion,
+      removeRegion,
     };
   },
 });

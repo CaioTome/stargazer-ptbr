@@ -18,6 +18,8 @@ import { useI18n } from 'vue-i18n';
 
 import { AppLocale, isAppLocale } from './components/models';
 import { applyRuntimeLocale } from './i18n';
+import { getCurrentStarforged } from './lib/dataforged';
+import { applyTheme } from './lib/theme';
 import { useConfig } from './store/config';
 import { useCampaign } from './store/campaign';
 import { useAssets } from './store/assets';
@@ -69,17 +71,22 @@ export default defineComponent({
       const assets = useAssets();
       const oracles = useOracles();
 
+      getCurrentStarforged();
       await campaign.populateStore().catch((err) => console.log(err));
       await assets.populateStore().catch((err) => console.log(err));
       await oracles.populateStore().catch((err) => console.log(err));
     };
 
+    const config = useConfig();
+
     onMounted(async () => {
-      await Promise.all([initialiseData(), renderIntro()]);
+      if (config.data.skipBoot) {
+        await initialiseData();
+      } else {
+        await Promise.all([initialiseData(), renderIntro()]);
+      }
       loaded.value = true;
     });
-
-    const config = useConfig();
 
     watch(
       () => config.$state.data.locale,
@@ -88,6 +95,14 @@ export default defineComponent({
         applyRuntimeLocale(target);
       },
       { immediate: true }
+    );
+
+    watch(
+      () => config.$state.data.theme,
+      (newTheme) => {
+        applyTheme(newTheme);
+      },
+      { deep: true, immediate: true }
     );
 
     watch(
@@ -127,10 +142,10 @@ export default defineComponent({
 
 <style lang="sass">
 .card-bg
-  background: $bg-card
+  background: var(--sf-card-bg, $bg-card)
 
 .asset-bg
-  background-color: $dark-page
+  background-color: var(--sf-dark-bg, $dark-page)
 
 .asset-card
   width: 350px

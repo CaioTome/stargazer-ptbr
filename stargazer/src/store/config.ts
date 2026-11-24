@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { IConfig, isAppLocale } from 'components/models';
-import { NewConfig } from 'src/lib/config';
+import { defaultRegions, NewConfig } from 'src/lib/config';
+import { defaultTheme } from 'src/lib/theme';
 import { db } from 'src/lib/db';
 
 export const useConfig = defineStore({
@@ -30,8 +31,20 @@ export const useConfig = defineStore({
               starfield: true,
             };
           }
+          if (this.data.map.showLabels === undefined) {
+            this.data.map.showLabels = true;
+          }
+          if (this.data.wealthTrack === undefined) {
+            this.data.wealthTrack = true;
+          }
           if (!isAppLocale(this.data.locale)) {
             this.data.locale = 'en-US';
+          }
+          if (!this.data.theme) {
+            this.data.theme = defaultTheme();
+          }
+          if (!this.data.regions || this.data.regions.length === 0) {
+            this.data.regions = defaultRegions();
           }
         } catch (err) {
           console.log(err);

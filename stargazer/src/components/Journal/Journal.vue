@@ -22,6 +22,24 @@
       </template>
 
       <template v-slot:after>
+        <q-btn
+          :icon="pinnedOnly ? 'mdi-pin' : 'mdi-pin-off'"
+          :color="pinnedOnly ? 'primary' : undefined"
+          flat
+          dense
+          @click="pinnedOnly = !pinnedOnly"
+        >
+          <q-tooltip>{{ $t('journal.pinnedOnlyTip') }}</q-tooltip>
+        </q-btn>
+        <q-btn
+          :icon="compactMode ? 'view_headline' : 'view_agenda'"
+          :color="compactMode ? 'primary' : undefined"
+          flat
+          dense
+          @click="compactMode = !compactMode"
+        >
+          <q-tooltip>{{ $t('journal.compactModeTip') }}</q-tooltip>
+        </q-btn>
         <q-btn icon="sort" flat dense @click="journalSortByTitle">
           <q-tooltip>{{ $t('journal.sortByTitleTip') }}</q-tooltip>
         </q-btn>
@@ -32,9 +50,10 @@
   <!-- Pinned -->
   <div v-for="(journal, index) in campaign.data.journal" :key="index">
     <journal-entry
-      v-if="journal.pinned"
+      v-if="journal.pinned && showJournal(journal)"
       :index="index"
-      open
+      :open="!compactMode"
+      :compact="compactMode"
       @imgUpload="
         journalEntryID = index;
         imageToLoad = null;
@@ -47,9 +66,10 @@
   <!-- Not pinned -->
   <div v-for="(journal, index) in campaign.data.journal" :key="index">
     <journal-entry
-      v-if="showJournal(journal) && !journal.pinned"
+      v-if="!pinnedOnly && showJournal(journal) && !journal.pinned"
       :index="index"
-      :open="index === 0"
+      :open="!compactMode && index === 0"
+      :compact="compactMode"
       @imgUpload="
         journalEntryID = index;
         imageToLoad = null;
@@ -123,6 +143,8 @@ export default defineComponent({
     };
 
     const filter = ref('');
+    const compactMode = ref(false);
+    const pinnedOnly = ref(false);
     const showJournal = (journal: IJournalEntry): boolean => {
       if (filter.value === '' || filter.value === null) {
         return true;
@@ -192,6 +214,8 @@ export default defineComponent({
       imageFloatSelect,
       journalEntryID,
       filter,
+      compactMode,
+      pinnedOnly,
       config,
       campaign,
     };

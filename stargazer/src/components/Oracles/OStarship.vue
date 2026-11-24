@@ -30,14 +30,16 @@
 
 <script lang="ts">
 import { computed, defineComponent, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 import { ERegion, IStarship } from 'src/components/models';
 
 import { useCampaign } from 'src/store/campaign';
+import { useConfig } from 'src/store/config';
 
 import * as oracle from 'src/lib/oracles';
+import { getRegionOptions, resolveBaseRegion } from 'src/lib/config';
 import { NewShip } from 'src/lib/sector';
-import { enumOptions } from 'src/i18n';
 
 import OInput from './OInput.vue';
 import OBtns from './OBtns.vue';
@@ -47,8 +49,10 @@ export default defineComponent({
   name: 'OStarship',
   setup() {
     const data = ref(NewShip());
-    const regionSelect = ref(ERegion.Terminus);
-    const regionOpts = computed(() => enumOptions(Object.values(ERegion), 'enums.region'));
+    const config = useConfig();
+    const { t } = useI18n();
+    const regionSelect = ref<string>(ERegion.Terminus);
+    const regionOpts = computed(() => getRegionOptions(config.data, t));
 
     const rollFleetValue = (): string => {
       const fleetRes = oracle.rollDetailed('Starforged/Oracles/Starships/Fleet');
@@ -57,7 +61,8 @@ export default defineComponent({
         /Starship Mission/i.test(fleetRes.canonical)
       ) {
         const missionName = oracle.name('Starforged/Oracles/Starships/Mission');
-        return `${missionName}: ${oracle.roll(`Starforged/Oracles/Starships/Mission/${regionSelect.value}`)}`;
+        const base = resolveBaseRegion(config.data, regionSelect.value);
+        return `${missionName}: ${oracle.roll(`Starforged/Oracles/Starships/Mission/${base}`)}`;
       }
       return fleetRes.result;
     };
@@ -86,7 +91,8 @@ export default defineComponent({
         data.value.firstLook ? (data.value.firstLook += ', ' + f) : (data.value.firstLook = f);
       },
       Mission: () => {
-        data.value.mission = oracle.roll(`Starforged/Oracles/Starships/Mission/${regionSelect.value}`);
+        const base = resolveBaseRegion(config.data, regionSelect.value);
+        data.value.mission = oracle.roll(`Starforged/Oracles/Starships/Mission/${base}`);
       },
     };
 

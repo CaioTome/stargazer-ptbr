@@ -106,6 +106,12 @@
     <stats class="q-mt-md" v-model="campaign.data.character.stats" />
     <i-input class="q-mt-md q-mb-md" :label="$t('character.gearNotes')" v-model="campaign.data.character.gear" autogrow />
 
+    <wealth-track
+      v-if="config.data.wealthTrack && campaign.data.character.wealth"
+      class="q-mb-md"
+      v-model="campaign.data.character.wealth"
+    />
+
     <q-separator />
 
     <!-- Assets -->
@@ -194,6 +200,7 @@ import Asset from 'src/components/Assets/Asset.vue';
 import Assets from 'src/components/Assets/Assets.vue';
 import ResourceTrack from 'src/components/Tracks/ResourceTrack.vue';
 import LegacyTrack from 'src/components/Tracks/LegacyTrack.vue';
+import WealthTrack from 'src/components/Tracks/WealthTrack.vue';
 import IInput from 'src/components/Widgets/IInput.vue';
 
 export default defineComponent({
@@ -201,6 +208,7 @@ export default defineComponent({
   components: {
     LegacyTrack,
     ResourceTrack,
+    WealthTrack,
     Stats,
     Asset,
     Assets,

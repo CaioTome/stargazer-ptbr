@@ -14,13 +14,29 @@
         <i-input class="col-grow" :label="$t('common.name')" v-model="data.name" />
         <q-btn class="col-shrink" v-if="config.data.edit" icon="delete" flat dense @click="$emit('delete')" />
       </div>
-      <i-input class="q-mb-sm" :label="$t('common.description')" v-model="data.description" autogrow />
+      <q-select
+        class="q-mb-sm"
+        :label="$t('common.description')"
+        v-model="data.description"
+        :options="filteredStarOpts"
+        use-input
+        fill-input
+        hide-selected
+        new-value-mode="add-unique"
+        input-debounce="0"
+        dense
+        standout="bg-blue-grey text-white"
+        :input-style="{ color: '#ECEFF4' }"
+        @filter="filterStars"
+        @input-value="onStarInput"
+      />
     </q-expansion-item>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType, ref, watch } from 'vue';
+import { computed, defineComponent, PropType, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 import { IStar } from '../models';
 
@@ -30,6 +46,22 @@ import { icon } from 'src/lib/icons';
 
 import IInput from '../Widgets/IInput.vue';
 import Controls from './Controls.vue';
+
+const STAR_TYPE_KEYS = [
+  'red',
+  'orange',
+  'yellow',
+  'blue',
+  'young',
+  'white',
+  'corrupted',
+  'neutron',
+  'binary',
+  'blackHole',
+  'artificial',
+  'unstable',
+  'hypergiant',
+] as const;
 
 export default defineComponent({
   components: { IInput, Controls },
@@ -58,8 +90,24 @@ export default defineComponent({
     );
 
     const config = useConfig();
+    const { t } = useI18n();
+    const starTypeOpts = computed(() => STAR_TYPE_KEYS.map((k) => t(`sector.starTypes.${k}`)));
+    const filteredStarOpts = ref<string[]>(starTypeOpts.value);
 
-    return { data, config, icon };
+    const filterStars = (val: string, update: (fn: () => void) => void) => {
+      update(() => {
+        const needle = (val || '').toLowerCase();
+        filteredStarOpts.value = needle
+          ? starTypeOpts.value.filter((v) => v.toLowerCase().includes(needle))
+          : starTypeOpts.value;
+      });
+    };
+
+    const onStarInput = (val: string) => {
+      data.value.description = val;
+    };
+
+    return { data, config, icon, filteredStarOpts, filterStars, onStarInput };
   },
 });
 </script>
