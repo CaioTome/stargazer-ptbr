@@ -37,9 +37,6 @@ export const useConfig = defineStore({
           if (this.data.wealthTrack === undefined) {
             this.data.wealthTrack = true;
           }
-          if (!this.data.homebrew) {
-            this.data.homebrew = { mechas: false };
-          }
           if (!isAppLocale(this.data.locale)) {
             this.data.locale = 'en-US';
           }

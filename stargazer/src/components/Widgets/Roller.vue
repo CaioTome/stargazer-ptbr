@@ -58,17 +58,6 @@
       </q-card-section>
 
       <q-card-section class="q-pa-sm q-mb-none">
-        <div
-          v-if="config.data.homebrew?.mechas && campaign.data.character.mech?.statMode === 'mech'"
-          class="row items-center justify-end q-mb-xs"
-        >
-          <q-toggle
-            v-model="campaign.data.character.mech.useMechInRoller"
-            :label="campaign.data.character.mech.useMechInRoller ? $t('mech.mechMode') : $t('mech.pilotMode')"
-            dense
-            color="primary"
-          />
-        </div>
         <div class="row items-center justify-evenly no-wrap">
           <q-btn-toggle
             class="col-grow"
@@ -150,8 +139,6 @@ import { useI18n } from 'vue-i18n';
 import { ISelectOpt } from '../models';
 
 import { useCampaign } from 'src/store/campaign';
-import { useConfig } from 'src/store/config';
-import { resolveEffectiveRollStats } from 'src/data/mechaMercs';
 
 import { d, moveRoll, NewRollData, updateResults } from 'src/lib/roll';
 import { icon } from 'src/lib/icons';
@@ -189,28 +176,24 @@ export default defineComponent({
     };
 
     const campaign = useCampaign();
-    const config = useConfig();
     const attribute = ref(0);
     const otherAttr = ref(0);
 
     const adds = ref(0);
     const { t } = useI18n();
     const opts = computed((): ISelectOpt[] => {
-      const effectiveStats = config.data.homebrew?.mechas
-        ? resolveEffectiveRollStats(campaign.data.character)
-        : campaign.data.character.stats;
       return [
-        { label: t('stats.edge'), value: `edge:${effectiveStats.edge}` },
+        { label: t('stats.edge'), value: `edge:${campaign.data.character.stats.edge}` },
         {
           label: t('stats.heart'),
-          value: `heart:${effectiveStats.heart}`,
+          value: `heart:${campaign.data.character.stats.heart}`,
         },
-        { label: t('stats.iron'), value: `iron:${effectiveStats.iron}` },
+        { label: t('stats.iron'), value: `iron:${campaign.data.character.stats.iron}` },
         {
           label: t('stats.shadow'),
-          value: `shadow:${effectiveStats.shadow}`,
+          value: `shadow:${campaign.data.character.stats.shadow}`,
         },
-        { label: t('stats.wits'), value: `wits:${effectiveStats.wits}` },
+        { label: t('stats.wits'), value: `wits:${campaign.data.character.stats.wits}` },
         { label: t('stats.other'), value: 'other' },
       ];
     });
@@ -300,7 +283,6 @@ export default defineComponent({
     };
 
     return {
-      config,
       show,
       close,
       campaign,

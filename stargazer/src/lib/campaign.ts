@@ -1,12 +1,4 @@
-import {
-  ICampaign,
-  ICharacter,
-  ICombatState,
-  IJournalEntry,
-  IFaction,
-  IWealthTrack,
-  IMechState,
-} from 'src/components/models';
+import { ICampaign, ICharacter, ICombatState, IJournalEntry, IFaction, IWealthTrack } from 'src/components/models';
 
 import { v4 as uuid } from 'uuid';
 import * as oracle from 'src/lib/oracles';
@@ -104,42 +96,10 @@ export const NewCharacter = (): ICharacter => {
     },
     vows: [NewProgressTrack()],
     wealth: NewWealthTrack(),
-    mech: NewMechState(),
     gear: '',
     assets: [],
   };
 };
-
-export const NewMechState = (): IMechState => ({
-  name: 'Unit-01',
-  chassis: 'zephyr',
-  statMode: 'pilot',
-  useLowerWits: false,
-  playStyle: 'adventurous',
-  components: [],
-  integrity: { value: 5, max: 5, min: 0 },
-  battered: false,
-  characteristics: {
-    weapons: '',
-    armor: '',
-    sensors: '',
-    appearance: '',
-    notes: '',
-  },
-  progressTracks: [],
-  modules: [
-    {
-      id: 'flight-system',
-      name: 'Flight System',
-      category: 'utility',
-      description:
-        'Your mech can hover mid-air, take flight in the atmosphere, travel at sub-light speeds in space, make thrust-assisted leaps, and drop from altitude. When you burn fuel to overcome a critical obstacle (decide after rolling), you may reroll any dice; if you do, Sacrifice Resources (-1).',
-      installed: true,
-      broken: false,
-    },
-  ],
-  useMechInRoller: false,
-});
 
 export const NewJournal = (): IJournalEntry => {
   return {
