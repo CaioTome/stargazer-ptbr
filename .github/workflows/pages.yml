@@ -23,7 +23,7 @@ jobs:
       - run: yarn install && npx quasar build -m pwa
         working-directory: stargazer
         env:
-          PUBLIC_PATH: /starforged/
+          PUBLIC_PATH: /stargazer-ptbr/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: stargazer/dist/pwa
