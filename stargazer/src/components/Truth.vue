@@ -25,11 +25,29 @@
     </div>
 
     <q-input :label="$t('common.text')" v-model="campaign.data.truths[id]" dense outlined autogrow />
+
+    <div v-if="selectedQuestStarter" class="row items-start q-gutter-xs q-mt-xs text-caption text-grey-4">
+      <div class="col">
+        <span class="text-weight-bold text-primary">{{ $t('campaign.questStarter') }}:</span>
+        {{ selectedQuestStarter }}
+      </div>
+      <q-btn
+        class="col-shrink"
+        icon="content_copy"
+        flat
+        dense
+        size="sm"
+        @click="copyQuestStarter"
+      >
+        <q-tooltip>{{ $t('campaign.copyQuestStarter') }}</q-tooltip>
+      </q-btn>
+    </div>
   </div>
 </template>
 
 <script lang="ts">
 import { computed, defineComponent, ref, watch } from 'vue';
+import { copyToClipboard, useQuasar } from 'quasar';
 
 import { ISelectOpt } from 'src/components/models';
 
@@ -58,6 +76,7 @@ export default defineComponent({
   },
   setup(props) {
     const campaign = useCampaign();
+    const $q = useQuasar();
 
     const enTruth = starforgedEN['Setting Truths'].find((t) =>
       props.truthId ? t.$id === props.truthId : t.Name === props.label
@@ -74,11 +93,12 @@ export default defineComponent({
 
     const subOptSelect = ref('');
     const subOpts = ref([] as string[]);
+    const baseTruthText = ref('');
 
     const truncate = (s: string): string => s.substring(0, 30) + '...';
 
     const optSelect = ref('');
-    const optID = ref(0);
+    const optID = ref(-1);
     const opts = computed((): ISelectOpt[] => {
       const out: ISelectOpt[] = [];
       truth.value?.Table.forEach((t) => {
@@ -87,16 +107,24 @@ export default defineComponent({
       return out;
     });
 
+    const selectedQuestStarter = computed((): string => {
+      if (optID.value < 0) return '';
+      return truth.value?.Table?.[optID.value]?.['Quest Starter'] || '';
+    });
+
     watch(
       () => optSelect.value,
       () => {
         subOpts.value = [];
+        subOptSelect.value = '';
+        optID.value = -1;
         truth.value?.Table.forEach((t, i) => {
           const fullValue = `${t.Result} ${t.Description || ''}`.trim();
           if (optSelect.value === fullValue || optSelect.value === truncate(t.Result)) {
+            optID.value = i;
+            baseTruthText.value = fullValue;
             campaign.data.truths[props.id] = fullValue;
             if (t.Subtable) {
-              optID.value = i;
               t.Subtable.forEach((sub) => {
                 subOpts.value.push(sub.Result);
               });
@@ -108,10 +136,18 @@ export default defineComponent({
 
     watch(
       () => subOptSelect.value,
-      () => {
-        if (subOptSelect.value) {
-          campaign.data.truths[props.id] += '\n\n' + subOptSelect.value;
+      (val) => {
+        if (!val) return;
+        let base = baseTruthText.value || campaign.data.truths[props.id] || '';
+        for (const opt of subOpts.value) {
+          const suffix = `\n\n${opt}`;
+          if (base.endsWith(suffix)) {
+            base = base.slice(0, -suffix.length);
+            break;
+          }
         }
+        baseTruthText.value = base;
+        campaign.data.truths[props.id] = base ? `${base}\n\n${val}` : val;
       }
     );
 
@@ -129,6 +165,13 @@ export default defineComponent({
       }
     };
 
+    const copyQuestStarter = () => {
+      if (!selectedQuestStarter.value) return;
+      void copyToClipboard(selectedQuestStarter.value).then(() => {
+        $q.notify({ message: translateKey('common.copied'), color: 'positive', timeout: 1500 });
+      });
+    };
+
     return {
       campaign,
       enTruth,
@@ -138,6 +181,8 @@ export default defineComponent({
       optID,
       subOptSelect,
       subOpts,
+      selectedQuestStarter,
+      copyQuestStarter,
       rollSub,
       rollMain,
       icon,

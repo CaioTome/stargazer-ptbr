@@ -37,7 +37,31 @@
                 :caption="m.category"
                 header-class="text-weight-bold"
               >
-                <div class="q-pa-sm text-body2" v-html="m.text" />
+                <div class="q-pa-sm text-body2 quick-search-md" v-html="mdToHtml(m.text)" />
+                <div v-if="m.oracles.length > 0" class="q-px-sm q-pb-sm row items-center q-gutter-xs">
+                  <q-btn
+                    v-for="oracleId in m.oracles"
+                    :key="oracleId"
+                    outline
+                    dense
+                    size="sm"
+                    icon="mdi-dice-6"
+                    color="primary"
+                    :label="oracleName(oracleId)"
+                    @click="rollOracle(oracleId)"
+                  />
+                  <span v-for="oracleId in m.oracles" :key="`res-${oracleId}`">
+                    <q-chip
+                      v-if="rolledResults[oracleId]"
+                      dense
+                      color="positive"
+                      text-color="dark"
+                      icon="mdi-star-four-points"
+                    >
+                      {{ oracleName(oracleId) }}: {{ rolledResults[oracleId] }}
+                    </q-chip>
+                  </span>
+                </div>
               </q-expansion-item>
             </q-list>
           </div>
@@ -70,8 +94,8 @@
               <q-item v-for="(r, idx) in referenceResults" :key="idx">
                 <q-item-section>
                   <q-item-label class="text-weight-bold">{{ r.title }}</q-item-label>
-                  <q-item-label caption class="text-grey-3">{{ r.summary }}</q-item-label>
-                  <q-item-label v-if="r.details" caption class="text-grey-5 q-mt-xs">{{ r.details }}</q-item-label>
+                  <q-item-label caption class="text-grey-4 quick-search-wrap">{{ r.summary }}</q-item-label>
+                  <q-item-label v-if="r.details" caption class="text-grey-5 q-mt-xs quick-search-wrap">{{ r.details }}</q-item-label>
                 </q-item-section>
               </q-item>
             </q-list>
@@ -88,6 +112,7 @@ import { AppLocale, isAppLocale } from 'src/components/models';
 import { getReferenceSections } from 'src/data/reference';
 import { currentStarforged } from 'src/lib/dataforged';
 import * as oracle from 'src/lib/oracles';
+import { mdToHtml } from 'src/lib/util';
 import { useConfig } from 'src/store/config';
 import { IOracleCategory } from 'dataforged';
 
@@ -121,7 +146,7 @@ export default defineComponent({
     const moveResults = computed(() => {
       const q = trimmedQuery.value;
       if (!q) return [];
-      const out: Array<{ id: string; name: string; category: string; text: string }> = [];
+      const out: Array<{ id: string; name: string; category: string; text: string; oracles: string[] }> = [];
       for (const cat of currentStarforged.value['Move Categories'] || []) {
         for (const m of cat.Moves || []) {
           const match =
@@ -135,6 +160,7 @@ export default defineComponent({
               name: m.Name,
               category: cat.Name,
               text: m.Text || '',
+              oracles: m.Oracles || [],
             });
           }
           if (out.length >= 20) return out;
@@ -197,6 +223,8 @@ export default defineComponent({
       rolledResults.value[id] = oracle.roll(id);
     };
 
+    const oracleName = (id: string) => oracle.name(id);
+
     return {
       open,
       query,
@@ -207,8 +235,61 @@ export default defineComponent({
       totalResults,
       rolledResults,
       rollOracle,
+      oracleName,
+      mdToHtml,
     };
   },
 });
 </script>
+
+<style lang="scss">
+.quick-search-wrap {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.quick-search-md {
+  word-break: break-word;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  ul,
+  ol {
+    margin: 0.25rem 0 0.5rem;
+    padding-left: 1.25rem;
+  }
+
+  li {
+    margin: 0.15rem 0;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+    border-collapse: collapse;
+    margin: 0.5rem 0;
+    font-size: 0.85em;
+  }
+
+  th,
+  td {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 4px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background-color: rgba(255, 255, 255, 0.08);
+    font-weight: 700;
+  }
+}
+</style>
 

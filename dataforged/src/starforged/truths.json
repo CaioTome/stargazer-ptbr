@@ -429,6 +429,38 @@
         "Floor": 68,
         "Ceiling": 100,
         "Result": "Unnatural energies flow through the Forge. Magic and science are two sides of the same coin.",
+        "Subtable": [
+          {
+            "$id": "Starforged/Setting_Truths/Magic/68-100/Subtable/1-20",
+            "Floor": 1,
+            "Ceiling": 20,
+            "Result": "Genetic engineering"
+          },
+          {
+            "$id": "Starforged/Setting_Truths/Magic/68-100/Subtable/21-40",
+            "Floor": 21,
+            "Ceiling": 40,
+            "Result": "Psychic experimentation"
+          },
+          {
+            "$id": "Starforged/Setting_Truths/Magic/68-100/Subtable/41-60",
+            "Floor": 41,
+            "Ceiling": 60,
+            "Result": "Evolutionary mutations"
+          },
+          {
+            "$id": "Starforged/Setting_Truths/Magic/68-100/Subtable/61-80",
+            "Floor": 61,
+            "Ceiling": 80,
+            "Result": "Magitech augmentations"
+          },
+          {
+            "$id": "Starforged/Setting_Truths/Magic/68-100/Subtable/81-100",
+            "Floor": 81,
+            "Ceiling": 100,
+            "Result": "Ancient knowledge held by secretive orders"
+          }
+        ],
         "Description": "Soon after our arrival, some displayed the ability to harness the Forge's energies. Today, mystics invoke this power to manipulate matter or see beyond the veils of our own universe. But this can be a corrupting force, and the most powerful mystics are respected and feared in equal measure.",
         "Quest Starter": "Someone you love has been corrupted by the powers of the Forge. Why did they fall into darkness? Where are they now? Do you seek to save them or defeat them?"
       }

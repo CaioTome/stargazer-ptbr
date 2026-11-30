@@ -67872,6 +67872,38 @@
           "Floor": 68,
           "Ceiling": 100,
           "Result": "Energias sobrenaturais fluem pela Forja. Magia e ciência são dois lados da mesma moeda.",
+          "Subtable": [
+            {
+              "$id": "Starforged/Setting_Truths/Magic/68-100/Subtable/1-20",
+              "Floor": 1,
+              "Ceiling": 20,
+              "Result": "Engenharia genética"
+            },
+            {
+              "$id": "Starforged/Setting_Truths/Magic/68-100/Subtable/21-40",
+              "Floor": 21,
+              "Ceiling": 40,
+              "Result": "Experimentação psíquica"
+            },
+            {
+              "$id": "Starforged/Setting_Truths/Magic/68-100/Subtable/41-60",
+              "Floor": 41,
+              "Ceiling": 60,
+              "Result": "Mutações evolutivas"
+            },
+            {
+              "$id": "Starforged/Setting_Truths/Magic/68-100/Subtable/61-80",
+              "Floor": 61,
+              "Ceiling": 80,
+              "Result": "Implantes tecnomágicos"
+            },
+            {
+              "$id": "Starforged/Setting_Truths/Magic/68-100/Subtable/81-100",
+              "Floor": 81,
+              "Ceiling": 100,
+              "Result": "Conhecimento antigo mantido por ordens secretas"
+            }
+          ],
           "Description": "Logo após nossa chegada, alguns demonstraram a capacidade de canalizar as energias da Forja. Hoje, místicos invocam esse poder para manipular a matéria ou enxergar além dos véus de nosso próprio universo. Mas essa pode ser uma força corruptora, e os místicos mais poderosos são respeitados e temidos em igual medida.",
           "Quest Starter": "Alguém que você ama foi corrompido pelos poderes da Forja. Por que caiu na escuridão? Onde está agora? Você busca salvá-lo ou derrotá-lo?"
         }

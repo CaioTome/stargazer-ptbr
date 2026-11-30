@@ -418,6 +418,8 @@ const enUS = {
     truths: 'Truths',
     selectTruth: 'Select one, write your own, or roll...',
     noTruthFound: 'No truth found for {label}',
+    questStarter: 'Quest Starter',
+    copyQuestStarter: 'Copy Quest Starter',
     defaults: {
       newJournal: 'New journal entry',
       newCampaignPrefix: 'New Campaign',

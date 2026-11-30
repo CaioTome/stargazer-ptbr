@@ -1,7 +1,7 @@
 import sanitize from 'sanitize-html';
 import Showdown from 'showdown';
 
-export const validTags = ['p', 'br', 'b', 'i', 'table', 'tr', 'td', 'th', 'ul', 'ol', 'li'];
+export const validTags = ['p', 'br', 'b', 'i', 'strong', 'em', 'table', 'tr', 'td', 'th', 'thead', 'tbody', 'ul', 'ol', 'li'];
 
 const converter = new Showdown.Converter({
   tables: true,
@@ -12,7 +12,7 @@ const clean = (text: string, stripAll?: boolean): string => {
   return sanitize(text, {
     allowedTags: stripAll ? [] : validTags,
     transformTags: {
-      a: 'i',
+      a: 'em',
     },
   });
 };

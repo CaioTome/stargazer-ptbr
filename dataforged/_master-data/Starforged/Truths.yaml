@@ -303,6 +303,22 @@ Setting Truths:
         Result: Unnatural energies flow through the Forge. Magic and science are two sides of the same coin.
         Description: |-
           Soon after our arrival, some displayed the ability to harness the Forge's energies. Today, mystics invoke this power to manipulate matter or see beyond the veils of our own universe. But this can be a corrupting force, and the most powerful mystics are respected and feared in equal measure.
+        Subtable:
+          - Floor: 1
+            Ceiling: 20
+            Result: Genetic engineering
+          - Floor: 21
+            Ceiling: 40
+            Result: Psychic experimentation
+          - Floor: 41
+            Ceiling: 60
+            Result: Evolutionary mutations
+          - Floor: 61
+            Ceiling: 80
+            Result: Magitech augmentations
+          - Floor: 81
+            Ceiling: 100
+            Result: Ancient knowledge held by secretive orders
         Quest Starter: |-
           Someone you love has been corrupted by the powers of the Forge. Why did they fall into darkness? Where are they now? Do you seek to save them or defeat them?
     Character: |-

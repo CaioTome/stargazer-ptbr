@@ -421,6 +421,8 @@ const ptBR: MessageSchema = {
     truths: 'Verdades',
     selectTruth: 'Selecione uma, escreva a sua própria ou role...',
     noTruthFound: 'Nenhuma verdade encontrada para {label}',
+    questStarter: 'Gancho de Missão',
+    copyQuestStarter: 'Copiar Gancho de Missão',
     defaults: {
       newJournal: 'Nova entrada de diário',
       newCampaignPrefix: 'Nova Campanha',
