@@ -1,28 +1,120 @@
 <template>
-  <div class="row q-mb-sm text-h6">
-    {{ data.name }} <q-btn v-if="config.data.edit" flat dense icon="delete" @click="$emit('delete')" />
-  </div>
-  <div class="row q-gutter-sm q-mb-sm">
-    <i-input class="col" :label="$t('common.name')" v-model="data.name" />
-    <i-input class="col" :label="$t('common.type')" v-model="data.type" />
-  </div>
-  <div class="row q-gutter-sm q-mb-sm" v-if="$q.screen.gt.sm">
-    <i-input class="col" v-if="isDominion" :label="$t('faction.leadership')" v-model="data.leadership" />
-    <i-input class="col" :label="$t('faction.influence')" v-model="data.influence" />
-    <i-input class="col" :label="$t('faction.sphere')" v-model="data.sphere" />
-  </div>
-  <div v-else>
-    <i-input class="row q-mb-sm" v-if="isDominion" :label="$t('faction.leadership')" v-model="data.leadership" />
-    <i-input class="row q-mb-sm" :label="$t('faction.influence')" v-model="data.influence" />
-    <i-input class="row q-mb-sm" :label="$t('faction.sphere')" v-model="data.sphere" />
-  </div>
+  <q-card class="card-bg q-mb-md" flat bordered>
+    <q-card-section class="row items-center justify-between bg-secondary q-py-xs q-px-sm">
+      <div class="row items-center q-gutter-xs col">
+        <span class="text-h6 sf-header ellipsis">{{ data.name || $t('faction.unnamed') }}</span>
+        <q-badge v-if="data.type" outline color="primary" :label="data.type" />
+      </div>
+      <div class="row items-center q-gutter-xs col-shrink">
+        <q-btn flat dense icon="mdi-dice-6" color="primary" @click="rerollAll">
+          <q-tooltip>{{ $t('faction.rerollAll') }}</q-tooltip>
+        </q-btn>
+        <q-btn v-if="config.data.edit" flat dense icon="delete" @click="$emit('delete')" />
+      </div>
+    </q-card-section>
 
-  <i-input class="row q-mb-sm" :label="$t('faction.projects')" v-model="data.projects" />
-  <i-input class="row q-mb-sm" :label="$t('faction.relationships')" v-model="data.relationships" />
+    <q-card-section class="q-pa-sm q-gutter-y-sm">
+      <div class="row q-col-gutter-sm">
+        <div class="col-12 col-md-6">
+          <i-input :label="$t('common.name')" v-model="data.name">
+            <template v-slot:append>
+              <q-btn flat dense icon="mdi-dice-6" @click="reroll('name')">
+                <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+              </q-btn>
+            </template>
+          </i-input>
+        </div>
+        <div class="col-12 col-md-6">
+          <i-input :label="$t('common.type')" v-model="data.type">
+            <template v-slot:append>
+              <q-btn flat dense icon="mdi-dice-6" @click="reroll('type')">
+                <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+              </q-btn>
+            </template>
+          </i-input>
+        </div>
+      </div>
 
-  <i-input class="row q-mb-sm" :label="$t('faction.quirks')" v-model="data.quirks" />
-  <i-input class="row q-mb-sm" :label="$t('faction.rumors')" v-model="data.rumors" />
-  <i-input class="row q-mb-lg" :label="$t('common.notes')" v-model="data.notes" autogrow />
+      <div class="row q-col-gutter-sm">
+        <div class="col-12 col-md" v-if="isDominion">
+          <i-input :label="$t('faction.leadership')" v-model="data.leadership">
+            <template v-slot:append>
+              <q-btn flat dense icon="mdi-dice-6" @click="reroll('leadership')">
+                <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+              </q-btn>
+            </template>
+          </i-input>
+        </div>
+        <div class="col-12 col-md">
+          <i-input :label="$t('faction.influence')" v-model="data.influence">
+            <template v-slot:append>
+              <q-btn flat dense icon="mdi-dice-6" @click="reroll('influence')">
+                <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+              </q-btn>
+            </template>
+          </i-input>
+        </div>
+        <div class="col-12 col-md">
+          <i-input :label="$t('faction.sphere')" v-model="data.sphere">
+            <template v-slot:append>
+              <q-btn flat dense icon="mdi-dice-6" @click="reroll('sphere')">
+                <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+              </q-btn>
+              <q-btn flat dense icon="add" @click="reroll('sphere', true)">
+                <q-tooltip>{{ $t('faction.appendTip') }}</q-tooltip>
+              </q-btn>
+            </template>
+          </i-input>
+        </div>
+      </div>
+
+      <i-input :label="$t('faction.projects')" v-model="data.projects">
+        <template v-slot:append>
+          <q-btn flat dense icon="mdi-dice-6" @click="reroll('projects')">
+            <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+          </q-btn>
+          <q-btn flat dense icon="add" @click="reroll('projects', true)">
+            <q-tooltip>{{ $t('faction.appendTip') }}</q-tooltip>
+          </q-btn>
+        </template>
+      </i-input>
+
+      <i-input :label="$t('faction.relationships')" v-model="data.relationships">
+        <template v-slot:append>
+          <q-btn flat dense icon="mdi-dice-6" @click="reroll('relationships')">
+            <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+          </q-btn>
+          <q-btn flat dense icon="add" @click="reroll('relationships', true)">
+            <q-tooltip>{{ $t('faction.appendTip') }}</q-tooltip>
+          </q-btn>
+        </template>
+      </i-input>
+
+      <i-input :label="$t('faction.quirks')" v-model="data.quirks">
+        <template v-slot:append>
+          <q-btn flat dense icon="mdi-dice-6" @click="reroll('quirks')">
+            <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+          </q-btn>
+          <q-btn flat dense icon="add" @click="reroll('quirks', true)">
+            <q-tooltip>{{ $t('faction.appendTip') }}</q-tooltip>
+          </q-btn>
+        </template>
+      </i-input>
+
+      <i-input :label="$t('faction.rumors')" v-model="data.rumors">
+        <template v-slot:append>
+          <q-btn flat dense icon="mdi-dice-6" @click="reroll('rumors')">
+            <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+          </q-btn>
+          <q-btn flat dense icon="add" @click="reroll('rumors', true)">
+            <q-tooltip>{{ $t('faction.appendTip') }}</q-tooltip>
+          </q-btn>
+        </template>
+      </i-input>
+
+      <i-input :label="$t('common.notes')" v-model="data.notes" autogrow />
+    </q-card-section>
+  </q-card>
 </template>
 
 <script lang="ts">
@@ -31,7 +123,12 @@ import { defineComponent, ref, watch, PropType, computed } from 'vue';
 import { IFaction } from './models';
 
 import { useConfig } from 'src/store/config';
-import * as oracle from 'src/lib/oracles';
+import {
+  FactionFieldKey,
+  generateFaction,
+  isDominionType,
+  rerollFactionField,
+} from 'src/lib/generators';
 
 import IInput from 'src/components/Widgets/IInput.vue';
 
@@ -58,23 +155,31 @@ export default defineComponent({
       { deep: true }
     );
 
-    const isDominion = computed((): boolean => {
-      const normalized = data.value.type.trim().toLowerCase();
-      if (!normalized) return false;
-      const opts = oracle.valuesDetailed('Starforged/Oracles/Factions/Type');
-      const match = opts.find(
-        (o) => o.label.toLowerCase() === normalized || o.canonical.toLowerCase() === normalized
-      );
-      if (match) {
-        return match.linkTarget.split('/').pop() === 'Dominion' || match.canonical === 'Dominion';
-      }
-      return normalized === 'dominion';
-    });
+    const isDominion = computed((): boolean => isDominionType(data.value.type));
+
+    const reroll = (field: FactionFieldKey, append = false) => {
+      rerollFactionField(data.value, field, append);
+    };
+
+    const rerollAll = () => {
+      const generated = generateFaction(data.value.colour || 'red');
+      data.value.name = generated.name;
+      data.value.type = generated.type;
+      data.value.influence = generated.influence;
+      data.value.leadership = generated.leadership;
+      data.value.sphere = generated.sphere;
+      data.value.projects = generated.projects;
+      data.value.relationships = generated.relationships;
+      data.value.quirks = generated.quirks;
+      data.value.rumors = generated.rumors;
+    };
 
     const config = useConfig();
     return {
       data,
       isDominion,
+      reroll,
+      rerollAll,
       config,
     };
   },

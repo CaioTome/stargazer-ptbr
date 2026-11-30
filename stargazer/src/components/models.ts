@@ -357,6 +357,24 @@ export interface IFaction {
   colour: string;
 }
 
+// Relationships (Connections & Specialists)
+export interface IRelationship {
+  id: string;
+  name: string;
+  location: string;
+  role: string;
+  role2: string;
+  bond: boolean;
+  specialist: boolean;
+  track: IProgressTrack;
+  notes: string;
+  sourceNpcRef?: {
+    sector: number;
+    cell: string;
+    npcIndex?: number;
+  };
+}
+
 // Campaign
 export interface ICombatState {
   inControl: boolean;
@@ -372,6 +390,7 @@ export interface ICampaign {
   truths: ITruths;
   sectors: ISector[];
   factions: IFaction[];
+  relationships?: IRelationship[];
   combat?: ICombatState;
 }
 

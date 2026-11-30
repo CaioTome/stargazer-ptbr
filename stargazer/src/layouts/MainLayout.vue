@@ -46,6 +46,7 @@
         <q-route-tab to="/campaign" :label="$t('nav.campaign')" />
         <q-route-tab v-if="config.data.journalTab" to="/journal" :label="$t('nav.journal')" />
         <q-route-tab to="/" :label="campaign.data.character.name" />
+        <q-route-tab to="/assets" :label="$t('character.assets')" />
         <q-route-tab to="/challenges" :label="$t('nav.challenges')" />
         <q-route-tab to="/combat" :label="$t('nav.combat')" />
         <q-route-tab to="/sector" :label="$t('nav.sector')" />

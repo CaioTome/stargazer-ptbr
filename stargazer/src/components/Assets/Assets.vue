@@ -28,9 +28,33 @@
           </q-toolbar>
         </q-header>
 
-        <q-drawer side="left" v-model="showList" bordered :breakpoint="400" persistent :width="220">
+        <q-drawer side="left" v-model="showList" bordered :breakpoint="400" persistent :width="250">
+          <div class="q-pa-xs q-gutter-y-xs">
+            <q-select
+              v-model="selectedCategory"
+              :options="categoryOptions"
+              map-options
+              emit-value
+              dense
+              outlined
+              :label="$t('common.type')"
+            />
+            <q-btn-toggle
+              v-model="selectedSource"
+              :options="sourceOptions"
+              dense
+              spread
+              no-caps
+              size="sm"
+              toggle-color="primary"
+            />
+          </div>
+
           <q-list separator padding>
-            <q-item clickable v-ripple @click="showEditor = true">
+            <q-item clickable v-ripple @click="openNewCustom">
+              <q-item-section avatar>
+                <q-icon name="add_circle_outline" />
+              </q-item-section>
               <q-item-section>
                 <q-item-label>{{ $t('assets.addCustom') }}</q-item-label>
               </q-item-section>
@@ -107,7 +131,7 @@
             </div>
             <div v-else>
               <!-- asset editor here -->
-              <asset-editor :id="editID" v-model="showEditor" />
+              <asset-editor :id="editID" :default-category="editorDefaultCategory" v-model="showEditor" />
             </div>
           </q-page>
         </q-page-container>
@@ -118,6 +142,7 @@
 
 <script lang="ts">
 import { defineComponent, ref, computed, watch } from 'vue';
+import { useQuasar } from 'quasar';
 
 import { ISGAsset } from 'src/components/models';
 
@@ -125,13 +150,15 @@ import { useConfig } from 'src/store/config';
 import { useAssets } from 'src/store/assets';
 import { useCampaign } from 'src/store/campaign';
 
-import { convertDFAsset } from 'src/lib/assets';
+import { ASSET_CATEGORIES, AssetCategoryKey, convertDFAsset, getAssetCategory } from 'src/lib/assets';
 import { currentStarforged, starforgedEN } from 'src/lib/dataforged';
 import { icon } from 'src/lib/icons';
 import { translateKey } from 'src/i18n';
 
 import AssetEditor from './AssetEditor.vue';
 import Hexbox from '../Widgets/Hexbox.vue';
+
+type SourceFilter = 'all' | 'starforged' | 'sundered' | 'custom';
 
 export default defineComponent({
   name: 'Assets',
@@ -141,15 +168,42 @@ export default defineComponent({
       type: Boolean,
       required: true,
     },
+    initialCategory: {
+      type: String,
+      default: 'All',
+    },
   },
   emits: ['update:modelValue'],
   setup(props, ctx) {
+    const $q = useQuasar();
     const campaign = useCampaign();
     const config = useConfig();
     const showDialog = ref(props.modelValue);
+    const selectedCategory = ref<string>(props.initialCategory || 'All');
+    const selectedSource = ref<SourceFilter>('all');
+
     watch(
       () => props.modelValue,
-      () => (showDialog.value = props.modelValue)
+      (open) => {
+        showDialog.value = open;
+        if (open) {
+          selectedCategory.value = props.initialCategory || 'All';
+          selectedSource.value = 'all';
+          showEditor.value = false;
+          const first = Object.values(cards.value)[0];
+          if (first) ca.value = first;
+        }
+      }
+    );
+    watch(
+      () => props.initialCategory,
+      (cat) => {
+        if (showDialog.value) {
+          selectedCategory.value = cat || 'All';
+          const first = Object.values(cards.value)[0];
+          if (first) ca.value = first;
+        }
+      }
     );
     watch(
       () => showDialog.value,
@@ -162,6 +216,23 @@ export default defineComponent({
     };
 
     const customAssets = useAssets();
+
+    const categoryOptions = computed(() => [
+      { label: translateKey('assets.filters.all'), value: 'All' },
+      ...ASSET_CATEGORIES.map((c) => ({ label: translateKey(`assets.categories.${c}`), value: c })),
+    ]);
+
+    const sourceOptions = computed(() => [
+      { label: translateKey('assets.filters.all'), value: 'all' },
+      { label: 'SF', value: 'starforged' },
+      { label: 'SI', value: 'sundered' },
+      { label: translateKey('assets.filters.customShort'), value: 'custom' },
+    ]);
+
+    const editorDefaultCategory = computed((): AssetCategoryKey => {
+      const cat = selectedCategory.value;
+      return ASSET_CATEGORIES.includes(cat as AssetCategoryKey) ? (cat as AssetCategoryKey) : 'Other';
+    });
 
     const enNameByDfId = (dfId?: string): string | undefined => {
       if (!dfId) return undefined;
@@ -193,6 +264,14 @@ export default defineComponent({
 
     const filter = ref('');
     const show = (asset: ISGAsset): boolean => {
+      if (selectedCategory.value !== 'All' && getAssetCategory(asset) !== selectedCategory.value) {
+        return false;
+      }
+
+      if (selectedSource.value === 'custom' && !asset.id) return false;
+      if (selectedSource.value === 'sundered' && !isSunderedIsles(asset)) return false;
+      if (selectedSource.value === 'starforged' && (Boolean(asset.id) || isSunderedIsles(asset))) return false;
+
       if (filter.value === '' || filter.value === null) {
         return true;
       }
@@ -249,11 +328,21 @@ export default defineComponent({
       ca.value = cards.value[id];
     };
 
+    const openNewCustom = () => {
+      editID.value = 'new';
+      showEditor.value = true;
+    };
+
     const addAsset = (id: string) => {
       const target = cards.value[id];
       if (!target) return;
       const dataCopy = JSON.parse(JSON.stringify(target)) as ISGAsset;
       campaign.data.character.assets.push(dataCopy);
+      $q.notify({
+        message: translateKey('assets.addedNotify', { name: target.title }),
+        color: 'positive',
+        timeout: 1200,
+      });
     };
 
     const showEditor = ref(false);
@@ -295,6 +384,12 @@ export default defineComponent({
       assetIcon,
       displayAssetType,
       isSunderedIsles,
+      selectedCategory,
+      selectedSource,
+      categoryOptions,
+      sourceOptions,
+      editorDefaultCategory,
+      openNewCustom,
     };
   },
 });

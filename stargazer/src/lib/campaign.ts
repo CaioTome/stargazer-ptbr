@@ -1,4 +1,12 @@
-import { ICampaign, ICharacter, ICombatState, IJournalEntry, IFaction, IWealthTrack } from 'src/components/models';
+import {
+  ICampaign,
+  ICharacter,
+  ICombatState,
+  IJournalEntry,
+  IFaction,
+  IRelationship,
+  IWealthTrack,
+} from 'src/components/models';
 
 import { v4 as uuid } from 'uuid';
 import * as oracle from 'src/lib/oracles';
@@ -125,6 +133,20 @@ export const NewFaction = (): IFaction => {
   };
 };
 
+export const NewRelationship = (): IRelationship => {
+  return {
+    id: uuid(),
+    name: '',
+    location: '',
+    role: '',
+    role2: '',
+    bond: false,
+    specialist: false,
+    track: NewProgressTrack(),
+    notes: '',
+  };
+};
+
 export const NewCombatState = (): ICombatState => {
   return {
     inControl: true,
@@ -144,6 +166,7 @@ export const NewCampaign = (): ICampaign => {
     journal: [NewJournal()],
     sectors: [NewSector()],
     factions: [NewFaction()],
+    relationships: [],
     combat: NewCombatState(),
   };
 };

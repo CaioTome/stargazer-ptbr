@@ -8,6 +8,12 @@ const routes: RouteRecordRaw[] = [
   },
 
   {
+    path: '/assets',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [{ path: '', component: () => import('pages/Assets.vue') }],
+  },
+
+  {
     path: '/campaign',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('src/pages/Campaign.vue') }],

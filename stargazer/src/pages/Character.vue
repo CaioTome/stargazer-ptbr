@@ -114,50 +114,6 @@
 
     <q-separator />
 
-    <!-- Assets -->
-    <div class="text-h4 sf-header text-center q-mt-md q-mb-sm" id="assets">
-      {{ $t('character.assets') }}<q-btn icon="add_circle" flat dense @click="showAssetSelect = true" />
-    </div>
-
-    <div class="row assets-container" v-if="$q.screen.gt.sm">
-      <div class="col left-assets q-mr-xs">
-        <div v-for="(a, i) in campaign.data.character.assets" :key="i">
-          <asset class="q-mb-sm" v-if="i % 2 == 0" v-model="campaign.data.character.assets[i]">
-            <template v-slot:append>
-              <q-btn icon="delete" flat dense @click="removeAsset(i)" v-if="config.data.edit">
-                <q-tooltip>{{ $t('character.removeAsset') }}</q-tooltip>
-              </q-btn>
-            </template>
-          </asset>
-        </div>
-      </div>
-
-      <div class="col right-assets q-ml-xs">
-        <div v-for="(a, i) in campaign.data.character.assets" :key="i">
-          <asset class="q-mb-sm" v-if="i % 2 != 0" v-model="campaign.data.character.assets[i]">
-            <template v-slot:append>
-              <q-btn icon="delete" flat dense @click="removeAsset(i)" v-if="config.data.edit">
-                <q-tooltip>{{ $t('character.removeAsset') }}</q-tooltip>
-              </q-btn>
-            </template>
-          </asset>
-        </div>
-      </div>
-    </div>
-    <div class="column assets-container" v-else>
-      <div v-for="(a, i) in campaign.data.character.assets" :key="i">
-        <asset class="q-mb-sm" v-model="campaign.data.character.assets[i]">
-          <template v-slot:append>
-            <q-btn icon="delete" flat dense @click="removeAsset(i)" v-if="config.data.edit">
-              <q-tooltip>{{ $t('character.removeAsset') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </asset>
-      </div>
-    </div>
-
-    <q-separator />
-
     <!-- Legacy tracks -->
     <div class="text-h4 sf-header text-center q-mt-md q-mb-sm" id="legacies">{{ $t('character.legacyTracks') }}</div>
     <legacy-track :name="$t('character.quests')" v-model="campaign.data.character.legacies.quests" />
@@ -184,21 +140,17 @@
         </q-checkbox>
       </div>
     </div>
-
-    <assets v-model="showAssetSelect" />
   </q-page>
 </template>
 
 <script lang="ts">
-import { defineComponent, ref } from 'vue';
+import { defineComponent } from 'vue';
 
 import { useCampaign } from 'src/store/campaign';
 import { useConfig } from 'src/store/config';
 import { recalculateMomentumLimits } from 'src/lib/tracks';
 
 import Stats from 'src/components/Stats/Stats.vue';
-import Asset from 'src/components/Assets/Asset.vue';
-import Assets from 'src/components/Assets/Assets.vue';
 import ResourceTrack from 'src/components/Tracks/ResourceTrack.vue';
 import LegacyTrack from 'src/components/Tracks/LegacyTrack.vue';
 import WealthTrack from 'src/components/Tracks/WealthTrack.vue';
@@ -211,15 +163,10 @@ export default defineComponent({
     ResourceTrack,
     WealthTrack,
     Stats,
-    Asset,
-    Assets,
     IInput,
   },
   setup() {
     const campaign = useCampaign();
-
-    const removeAsset = (index: number) => campaign.data.character.assets.splice(index, 1);
-    const showAssetSelect = ref(false);
 
     const markImpact = () => {
       recalculateMomentumLimits(campaign.data.character);
@@ -234,9 +181,6 @@ export default defineComponent({
 
     return {
       campaign,
-
-      removeAsset,
-      showAssetSelect,
 
       markImpact,
 

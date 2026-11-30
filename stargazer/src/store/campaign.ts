@@ -194,6 +194,9 @@ export const useCampaign = defineStore({
           if (!campaign.combat) {
             campaign.combat = NewCombatState();
           }
+          if (!campaign.relationships) {
+            campaign.relationships = [];
+          }
           this.data = campaign;
         } else {
           // we've entered bad state, rectify

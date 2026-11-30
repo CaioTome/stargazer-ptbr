@@ -4,11 +4,48 @@ import { v4 as uuid } from 'uuid';
 import { translateKey } from 'src/i18n';
 import { mdToHtml } from './util';
 
-export const NewAsset = (): ISGAsset => {
+export type AssetCategoryKey =
+  | 'Command Vehicle'
+  | 'Module'
+  | 'Support Vehicle'
+  | 'Path'
+  | 'Companion'
+  | 'Deed'
+  | 'Other';
+
+export const ASSET_CATEGORIES: readonly AssetCategoryKey[] = [
+  'Command Vehicle',
+  'Module',
+  'Support Vehicle',
+  'Path',
+  'Companion',
+  'Deed',
+  'Other',
+];
+
+const ASSET_TYPE_ID_TO_CATEGORY: Record<string, AssetCategoryKey> = {
+  'Starforged/Assets/Command_Vehicle': 'Command Vehicle',
+  'Starforged/Assets/Module': 'Module',
+  'Starforged/Assets/Support_Vehicle': 'Support Vehicle',
+  'Starforged/Assets/Path': 'Path',
+  'Starforged/Assets/Companion': 'Companion',
+  'Starforged/Assets/Deed': 'Deed',
+};
+
+export const getAssetCategory = (asset: ISGAsset): AssetCategoryKey => {
+  if (asset.assetTypeId && ASSET_TYPE_ID_TO_CATEGORY[asset.assetTypeId]) {
+    return ASSET_TYPE_ID_TO_CATEGORY[asset.assetTypeId];
+  }
+  const normalized = (asset.type || '').trim().toLowerCase();
+  const matched = ASSET_CATEGORIES.find((c) => c.toLowerCase() === normalized);
+  return matched || 'Other';
+};
+
+export const NewAsset = (category: AssetCategoryKey = 'Other'): ISGAsset => {
   return {
     id: uuid(),
     title: translateKey('assets.customTitle'),
-    type: 'Custom',
+    type: category === 'Other' ? 'Custom' : category,
     items: [
       {
         text: translateKey('assets.itemPlaceholder', { n: 1 }),

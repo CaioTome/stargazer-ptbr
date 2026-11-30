@@ -3,6 +3,14 @@
     <!-- editor column -->
     <div class="col-12">
       <q-input :label="$t('common.title')" v-model="data.title" dense />
+      <q-select
+        v-model="selectedCategory"
+        :options="categoryOptions"
+        map-options
+        emit-value
+        dense
+        :label="$t('common.type')"
+      />
       <q-input :label="$t('assets.editor.subtitle')" v-model="subtitle" dense />
 
       <div class="row items-center q-mb-lg">
@@ -72,13 +80,14 @@
 
 <script lang="ts">
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { defineComponent, ref, watch } from 'vue';
+import { computed, defineComponent, PropType, ref, watch } from 'vue';
 
 import { ISGAsset } from 'src/components/models';
 
 import { useAssets } from 'src/store/assets';
 
-import { NewAsset } from 'src/lib/assets';
+import { ASSET_CATEGORIES, AssetCategoryKey, getAssetCategory, NewAsset } from 'src/lib/assets';
+import { translateKey } from 'src/i18n';
 import { validTags } from 'src/lib/util';
 import { db } from 'src/lib/db';
 
@@ -96,10 +105,23 @@ export default defineComponent({
       type: String,
       default: 'new',
     },
+    defaultCategory: {
+      type: String as PropType<AssetCategoryKey>,
+      default: 'Other',
+    },
   },
   emits: ['update:modelValue'],
   setup(props, ctx) {
-    const data = ref(NewAsset());
+    const selectedCategory = ref<AssetCategoryKey>(props.defaultCategory);
+    const data = ref(NewAsset(props.defaultCategory));
+
+    const categoryOptions = computed(() =>
+      ASSET_CATEGORIES.map((c) => ({ label: translateKey(`assets.categories.${c}`), value: c }))
+    );
+
+    watch(selectedCategory, (cat) => {
+      data.value.type = cat === 'Other' ? 'Custom' : cat;
+    });
 
     const assets = useAssets();
     const close = () => {
@@ -153,6 +175,7 @@ export default defineComponent({
     void (async () => {
       if (props.id !== 'new') {
         data.value = (await db.assets.get(props.id)) as ISGAsset;
+        selectedCategory.value = getAssetCategory(data.value);
 
         if (data.value.subtitle) subtitle.value = data.value.subtitle;
 
@@ -166,6 +189,8 @@ export default defineComponent({
 
     return {
       data,
+      selectedCategory,
+      categoryOptions,
       validTags,
 
       subtitle,
