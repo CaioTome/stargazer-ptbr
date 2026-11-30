@@ -1,13 +1,21 @@
 <template>
   <q-page padding>
     <!-- Name, pronouns, callsign etc -->
-    <div class="row full-width items-center" id="top">
-      <q-input class="col-grow" :label="$t('common.name')" v-model="campaign.data.character.name" dense />
-      <q-input class="col-4" :label="$t('character.pronouns')" v-model="campaign.data.character.pronouns" dense />
+    <div class="row full-width items-center q-col-gutter-xs" id="top">
+      <div class="col-grow">
+        <name-input kind="character" :label="$t('common.name')" v-model="campaign.data.character.name" />
+      </div>
+      <div class="col-4">
+        <q-input :label="$t('character.pronouns')" v-model="campaign.data.character.pronouns" dense />
+      </div>
     </div>
-    <div class="row full-width items-center">
-      <q-input class="col-xs-4 col-sm-3 col-2" :label="$t('character.callsign')" v-model="campaign.data.character.callsign" dense />
-      <q-input class="col-grow" :label="$t('character.characteristics')" v-model="campaign.data.character.characteristics" dense />
+    <div class="row full-width items-center q-col-gutter-xs q-mt-xs">
+      <div class="col-xs-5 col-sm-4 col-3">
+        <name-input kind="callsign" :label="$t('character.callsign')" v-model="campaign.data.character.callsign" />
+      </div>
+      <div class="col-grow">
+        <q-input :label="$t('character.characteristics')" v-model="campaign.data.character.characteristics" dense />
+      </div>
     </div>
 
     <!-- Momentum -->
@@ -155,6 +163,7 @@ import ResourceTrack from 'src/components/Tracks/ResourceTrack.vue';
 import LegacyTrack from 'src/components/Tracks/LegacyTrack.vue';
 import WealthTrack from 'src/components/Tracks/WealthTrack.vue';
 import IInput from 'src/components/Widgets/IInput.vue';
+import NameInput from 'src/components/Widgets/NameInput.vue';
 
 export default defineComponent({
   name: 'Character',
@@ -164,6 +173,7 @@ export default defineComponent({
     WealthTrack,
     Stats,
     IInput,
+    NameInput,
   },
   setup() {
     const campaign = useCampaign();

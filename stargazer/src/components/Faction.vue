@@ -16,13 +16,7 @@
     <q-card-section class="q-pa-sm q-gutter-y-sm">
       <div class="row q-col-gutter-sm">
         <div class="col-12 col-md-6">
-          <i-input :label="$t('common.name')" v-model="data.name">
-            <template v-slot:append>
-              <q-btn flat dense icon="mdi-dice-6" @click="reroll('name')">
-                <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-              </q-btn>
-            </template>
-          </i-input>
+          <name-input kind="faction" :label="$t('common.name')" v-model="data.name" />
         </div>
         <div class="col-12 col-md-6">
           <i-input :label="$t('common.type')" v-model="data.type">
@@ -131,10 +125,11 @@ import {
 } from 'src/lib/generators';
 
 import IInput from 'src/components/Widgets/IInput.vue';
+import NameInput from 'src/components/Widgets/NameInput.vue';
 
 export default defineComponent({
   name: 'Faction',
-  components: { IInput },
+  components: { IInput, NameInput },
   props: {
     modelValue: {
       type: Object as PropType<IFaction>,

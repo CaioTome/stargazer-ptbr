@@ -316,6 +316,13 @@ export enum ESectorOpts { // values need to match the keys in ISectorCell
   Sightings = 'sightings',
 }
 
+export interface ICellHook {
+  id: string;
+  title: string;
+  description: string;
+  convertedToVow?: boolean;
+}
+
 export interface ISectorCell {
   id: string;
   stat: ECellStatus;
@@ -331,6 +338,7 @@ export interface ISectorCell {
   creatures: ICreature[];
   vaults: IVault[];
   sightings: ISighting[];
+  hooks?: ICellHook[];
 }
 
 export interface ISector {

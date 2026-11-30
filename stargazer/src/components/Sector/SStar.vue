@@ -10,26 +10,34 @@
         <controls class="col" @move="$emit('move', $event)" />
       </div>
 
-      <div class="row q-gutter-sm q-mb-sm">
-        <i-input class="col-grow" :label="$t('common.name')" v-model="data.name" />
+      <div class="row q-gutter-sm q-mb-sm items-center">
+        <name-input kind="star" class="col-grow" :label="$t('common.name')" v-model="data.name" />
+        <q-btn class="col-shrink" icon="mdi-dice-6" color="primary" flat dense @click="rerollCard">
+          <q-tooltip>{{ $t('sector.rerollCard') }}</q-tooltip>
+        </q-btn>
         <q-btn class="col-shrink" v-if="config.data.edit" icon="delete" flat dense @click="$emit('delete')" />
       </div>
-      <q-select
-        class="q-mb-sm"
-        :label="$t('common.description')"
-        v-model="data.description"
-        :options="filteredStarOpts"
-        use-input
-        fill-input
-        hide-selected
-        new-value-mode="add-unique"
-        input-debounce="0"
-        dense
-        standout="bg-blue-grey text-white"
-        :input-style="{ color: '#ECEFF4' }"
-        @filter="filterStars"
-        @input-value="onStarInput"
-      />
+      <div class="row q-gutter-sm items-center q-mb-sm">
+        <q-select
+          class="col-grow"
+          :label="$t('common.description')"
+          v-model="data.description"
+          :options="filteredStarOpts"
+          use-input
+          fill-input
+          hide-selected
+          new-value-mode="add-unique"
+          input-debounce="0"
+          dense
+          standout="bg-blue-grey text-white"
+          :input-style="{ color: '#ECEFF4' }"
+          @filter="filterStars"
+          @input-value="onStarInput"
+        />
+        <q-btn class="col-shrink" icon="mdi-dice-6" flat dense @click="rerollDescription">
+          <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+        </q-btn>
+      </div>
     </q-expansion-item>
   </div>
 </template>
@@ -43,8 +51,10 @@ import { IStar } from '../models';
 import { useConfig } from 'src/store/config';
 
 import { icon } from 'src/lib/icons';
+import { generateStar } from 'src/lib/generators';
+import * as oracle from 'src/lib/oracles';
 
-import IInput from '../Widgets/IInput.vue';
+import NameInput from '../Widgets/NameInput.vue';
 import Controls from './Controls.vue';
 
 const STAR_TYPE_KEYS = [
@@ -64,7 +74,7 @@ const STAR_TYPE_KEYS = [
 ] as const;
 
 export default defineComponent({
-  components: { IInput, Controls },
+  components: { NameInput, Controls },
   name: 'SStar',
   props: {
     modelValue: {
@@ -107,7 +117,26 @@ export default defineComponent({
       data.value.description = val;
     };
 
-    return { data, config, icon, filteredStarOpts, filterStars, onStarInput };
+    const rerollDescription = () => {
+      data.value.description = oracle.roll('Starforged/Oracles/Space/Stellar_Object');
+    };
+
+    const rerollCard = () => {
+      const next = generateStar();
+      data.value.name = next.name;
+      data.value.description = next.description;
+    };
+
+    return {
+      data,
+      config,
+      icon,
+      filteredStarOpts,
+      filterStars,
+      onStarInput,
+      rerollDescription,
+      rerollCard,
+    };
   },
 });
 </script>

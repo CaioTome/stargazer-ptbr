@@ -7,42 +7,82 @@
       :caption="$t('enums.sectorItem.Person')"
     >
       <controls v-if="controls" @move="$emit('move', $event)" />
-      <div class="row q-gutter-sm q-mb-sm no-wrap" v-if="$q.screen.gt.xs">
-        <i-input class="col" :label="$t('common.name')" v-model="data.name" />
+      <div class="row q-gutter-sm q-mb-sm items-center no-wrap" v-if="$q.screen.gt.xs">
+        <name-input kind="character" class="col" :label="$t('common.name')" v-model="data.name" />
         <i-input class="col" :label="$t('character.pronouns')" v-model="data.pronouns" />
-        <i-input class="col" :label="$t('oracles.fields.role')" v-model="data.role" />
+        <i-input class="col" :label="$t('oracles.fields.role')" v-model="data.role">
+          <template v-slot:append>
+            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('role')">
+              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+            </q-btn>
+          </template>
+        </i-input>
         <q-checkbox class="col-shrink" dense :label="$t('sector.connection')" v-model="data.connection" />
         <q-checkbox v-if="data.connection" class="col-shrink" dense :label="$t('sector.bond')" v-model="data.bond" />
         <q-btn flat dense icon="mdi-account-heart" color="primary" @click="sendToRelationships">
           <q-tooltip>{{ $t('relationships.sendFromSector') }}</q-tooltip>
         </q-btn>
+        <q-btn flat dense icon="mdi-dice-6" color="primary" @click="rerollCard">
+          <q-tooltip>{{ $t('sector.rerollCard') }}</q-tooltip>
+        </q-btn>
         <q-btn v-if="config.data.edit" icon="delete" flat dense @click="$emit('delete')" />
       </div>
       <div v-else>
-        <div class="row q-gutter-sm q-mb-sm no-wrap">
-          <i-input class="col" :label="$t('common.name')" v-model="data.name" />
+        <div class="row q-gutter-sm q-mb-sm items-center no-wrap">
+          <name-input kind="character" class="col" :label="$t('common.name')" v-model="data.name" />
           <q-checkbox class="col-shrink" dense :label="$t('sector.connection')" v-model="data.connection" />
           <q-checkbox v-if="data.connection" class="col-shrink" dense :label="$t('sector.bond')" v-model="data.bond" />
           <q-btn flat dense icon="mdi-account-heart" color="primary" @click="sendToRelationships">
             <q-tooltip>{{ $t('relationships.sendFromSector') }}</q-tooltip>
+          </q-btn>
+          <q-btn flat dense icon="mdi-dice-6" color="primary" @click="rerollCard">
+            <q-tooltip>{{ $t('sector.rerollCard') }}</q-tooltip>
           </q-btn>
           <q-btn v-if="config.data.edit" icon="delete" flat dense @click="$emit('delete')" />
         </div>
 
         <div class="row q-gutter-sm q-mb-sm">
           <i-input class="col" :label="$t('character.pronouns')" v-model="data.pronouns" />
-          <i-input class="col" :label="$t('oracles.fields.role')" v-model="data.role" />
+          <i-input class="col" :label="$t('oracles.fields.role')" v-model="data.role">
+            <template v-slot:append>
+              <q-btn flat dense icon="mdi-dice-6" @click="rerollField('role')" />
+            </template>
+          </i-input>
         </div>
       </div>
 
       <div class="row q-gutter-sm q-mb-sm">
-        <i-input class="col" :label="$t('character.callsign')" v-model="data.callsign" />
-        <i-input class="col" :label="$t('oracles.fields.disposition')" v-model="data.disposition" />
-        <i-input class="col" :label="$t('oracles.fields.goal')" v-model="data.goal" />
+        <name-input kind="callsign" class="col" :label="$t('character.callsign')" v-model="data.callsign" />
+        <i-input class="col" :label="$t('oracles.fields.disposition')" v-model="data.disposition">
+          <template v-slot:append>
+            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('disposition')">
+              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+            </q-btn>
+          </template>
+        </i-input>
+        <i-input class="col" :label="$t('oracles.fields.goal')" v-model="data.goal">
+          <template v-slot:append>
+            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('goal')">
+              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+            </q-btn>
+          </template>
+        </i-input>
       </div>
 
-      <i-input class="q-mb-sm" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook" />
-      <i-input class="q-mb-sm" :label="$t('oracles.fields.revealedAspect')" v-model="data.aspect" />
+      <i-input class="q-mb-sm" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook">
+        <template v-slot:append>
+          <q-btn flat dense icon="mdi-dice-6" @click="rerollField('firstLook')">
+            <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+          </q-btn>
+        </template>
+      </i-input>
+      <i-input class="q-mb-sm" :label="$t('oracles.fields.revealedAspect')" v-model="data.aspect">
+        <template v-slot:append>
+          <q-btn flat dense icon="mdi-dice-6" @click="rerollField('aspect')">
+            <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+          </q-btn>
+        </template>
+      </i-input>
 
       <i-input class="q-mb-sm" :label="$t('common.notes')" v-model="data.notes" autogrow />
 
@@ -66,13 +106,18 @@ import { useCampaign } from 'src/store/campaign';
 import { icon } from 'src/lib/icons';
 import { deepCopy } from 'src/lib/util';
 import { translateKey } from 'src/i18n';
+import * as oracle from 'src/lib/oracles';
+import { generateNPC } from 'src/lib/generators';
 
 import ProgressTrack from '../Tracks/ProgressTrack.vue';
 import Controls from './Controls.vue';
 import IInput from '../Widgets/IInput.vue';
+import NameInput from '../Widgets/NameInput.vue';
+
+type NpcField = 'role' | 'disposition' | 'goal' | 'firstLook' | 'aspect';
 
 export default defineComponent({
-  components: { IInput, ProgressTrack, Controls },
+  components: { IInput, NameInput, ProgressTrack, Controls },
   name: 'SNPC',
   props: {
     modelValue: {
@@ -122,26 +167,51 @@ export default defineComponent({
 
     const updateChallengeTracksVisibility = () => {
       if (challenge_tracks.value !== undefined) {
-        // Check if the user has given the npc progress track a name.
         const nameOfTrackNotEmpty = data.value.track.name.trim() != '';
-
-        // Check if the user has filled any of the boxes on this npcs progress track.
         const anyBoxesFilled = data.value.track.boxes.filter((x) => x > 0).length > 0;
 
         if (data.value.connection || anyBoxesFilled || nameOfTrackNotEmpty) {
-          // Open the NPCs challenge tracks expansion item, if the NPC is a connection, the progress track has any boxes filled or has a name assigned.
-          // This will do nothing, if the user has already expanded the challenge tracks expansion item.
           challenge_tracks.value.show();
         }
       }
     };
 
     onMounted(() => {
-      // Update the NPCs challenge tracks expansion item visibility at the start.
       updateChallengeTracksVisibility();
     });
 
     const config = useConfig();
+
+    const rerollField = (field: NpcField) => {
+      switch (field) {
+        case 'role':
+          data.value.role = oracle.roll('Starforged/Oracles/Characters/Role');
+          break;
+        case 'disposition':
+          data.value.disposition = oracle.roll('Starforged/Oracles/Characters/Disposition');
+          break;
+        case 'goal':
+          data.value.goal = oracle.roll('Starforged/Oracles/Characters/Goal');
+          break;
+        case 'firstLook':
+          data.value.firstLook = oracle.roll('Starforged/Oracles/Characters/First_Look');
+          break;
+        case 'aspect':
+          data.value.aspect = oracle.roll('Starforged/Oracles/Characters/Revealed_Aspect');
+          break;
+      }
+    };
+
+    const rerollCard = () => {
+      const next = generateNPC();
+      data.value.name = next.name;
+      data.value.callsign = next.callsign;
+      data.value.firstLook = next.firstLook;
+      data.value.disposition = next.disposition;
+      data.value.role = next.role;
+      data.value.goal = next.goal;
+      data.value.aspect = next.aspect;
+    };
 
     const sendToRelationships = () => {
       if (!campaign.data.relationships) {
@@ -203,8 +273,6 @@ export default defineComponent({
       });
     };
 
-    // Older saves may not have a value for connection stored. In this case it will be undefined.
-    // New NPCs and existing ones, where this flag isn't set explicitly, will be treated as connections.
     if (data.value.connection === undefined) {
       data.value.connection = true;
     }
@@ -215,6 +283,8 @@ export default defineComponent({
       icon,
       pronouns,
       challenge_tracks,
+      rerollField,
+      rerollCard,
       sendToRelationships,
     };
   },

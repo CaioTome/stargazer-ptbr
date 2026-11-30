@@ -115,6 +115,7 @@ export const NewCell = (id: string, name?: string): ISectorCell => {
     creatures: [],
     vaults: [],
     sightings: [],
+    hooks: [],
   };
 };
 

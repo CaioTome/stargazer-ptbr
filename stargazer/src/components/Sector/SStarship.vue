@@ -7,10 +7,22 @@
       :caption="$t('oracles.categories.starship')"
     >
       <controls v-if="controls" @move="$emit('move', $event)" />
-      <div class="row q-gutter-sm q-mb-sm no-wrap items-baseline">
-        <i-input class="col" :label="$t('common.name')" v-model="data.name" />
-        <i-input class="col" :label="$t('oracles.fields.class')" v-model="data.class" />
-        <i-input class="col" :label="$t('oracles.fields.fleet')" v-model="data.fleet" />
+      <div class="row q-gutter-sm q-mb-sm no-wrap items-center">
+        <name-input kind="starship" class="col" :label="$t('common.name')" v-model="data.name" />
+        <i-input class="col" :label="$t('oracles.fields.class')" v-model="data.class">
+          <template v-slot:append>
+            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('class')">
+              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+            </q-btn>
+          </template>
+        </i-input>
+        <i-input class="col" :label="$t('oracles.fields.fleet')" v-model="data.fleet">
+          <template v-slot:append>
+            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('fleet')">
+              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+            </q-btn>
+          </template>
+        </i-input>
         <q-select
           v-if="$q.screen.gt.sm"
           class="col"
@@ -22,20 +34,45 @@
           dense
           standout
         />
+        <q-btn class="col-shrink" icon="mdi-dice-6" color="primary" flat dense @click="rerollCard">
+          <q-tooltip>{{ $t('sector.rerollCard') }}</q-tooltip>
+        </q-btn>
         <q-btn v-if="config.data.edit" icon="delete" flat dense @click="$emit('delete')" />
       </div>
 
-      <div class="row q-gutter-sm q-mb items-baseline" v-if="$q.screen.lt.md">
-        <i-input class="col q-mb-sm" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook" />
+      <div class="row q-gutter-sm q-mb-sm items-baseline" v-if="$q.screen.lt.md">
+        <i-input class="col" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook">
+          <template v-slot:append>
+            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('firstLook')" />
+          </template>
+        </i-input>
         <q-select class="col" :label="$t('oracles.categories.faction')" v-model="faction" :options="campaignFactionOpts" map-options emit-value dense standout />
       </div>
       <div v-else>
-        <i-input class="q-mb-sm" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook" />
+        <i-input class="q-mb-sm" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook">
+          <template v-slot:append>
+            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('firstLook')">
+              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+            </q-btn>
+          </template>
+        </i-input>
       </div>
 
       <div class="row q-gutter-sm q-mb-sm">
-        <i-input class="col" :label="$t('oracles.fields.initialContact')" v-model="data.initialContact" />
-        <i-input class="col" :label="$t('oracles.fields.mission')" v-model="data.mission" />
+        <i-input class="col" :label="$t('oracles.fields.initialContact')" v-model="data.initialContact">
+          <template v-slot:append>
+            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('initialContact')">
+              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+            </q-btn>
+          </template>
+        </i-input>
+        <i-input class="col" :label="$t('oracles.fields.mission')" v-model="data.mission">
+          <template v-slot:append>
+            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('mission')">
+              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
+            </q-btn>
+          </template>
+        </i-input>
       </div>
 
       <i-input class="q-mb-sm" :label="$t('common.notes')" v-model="data.notes" autogrow />
@@ -47,18 +84,23 @@
 import { defineComponent, PropType, ref, watch, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { IStarship } from '../models';
+import { ERegion, IStarship } from '../models';
 
 import { useCampaign } from 'src/store/campaign';
 import { useConfig } from 'src/store/config';
 
 import { icon } from 'src/lib/icons';
+import * as oracle from 'src/lib/oracles';
+import { generateStarship } from 'src/lib/generators';
 
 import Controls from './Controls.vue';
 import IInput from '../Widgets/IInput.vue';
+import NameInput from '../Widgets/NameInput.vue';
+
+type StarshipField = 'class' | 'fleet' | 'firstLook' | 'initialContact' | 'mission';
 
 export default defineComponent({
-  components: { IInput, Controls },
+  components: { IInput, NameInput, Controls },
   name: 'SStarship',
   props: {
     modelValue: {
@@ -67,6 +109,10 @@ export default defineComponent({
     },
     controls: {
       type: Boolean,
+    },
+    region: {
+      type: String,
+      default: ERegion.Terminus,
     },
   },
   emits: ['update:modelValue', 'delete', 'move'],
@@ -105,8 +151,36 @@ export default defineComponent({
       ...useCampaign().data.factions.map((x) => ({ label: x.name, value: x.id })),
     ]);
 
-    // Older saves may not have this value set. Set it to a default, if it is undefined.
     if (data.value.factionId === undefined) data.value.factionId = '';
+
+    const rerollField = (field: StarshipField) => {
+      const reg = props.region || ERegion.Terminus;
+      switch (field) {
+        case 'class':
+          data.value.class = oracle.roll('Starforged/Oracles/Starships/Type');
+          break;
+        case 'fleet':
+          data.value.fleet = oracle.roll('Starforged/Oracles/Starships/Fleet');
+          break;
+        case 'firstLook':
+          data.value.firstLook = oracle.roll('Starforged/Oracles/Starships/First_Look');
+          break;
+        case 'initialContact':
+          data.value.initialContact = oracle.roll('Starforged/Oracles/Starships/Initial_Contact');
+          break;
+        case 'mission':
+          data.value.mission = oracle.roll(`Starforged/Oracles/Starships/Mission/${reg}`);
+          break;
+      }
+    };
+
+    const rerollCard = () => {
+      const next = generateStarship(props.region);
+      Object.assign(data.value, next, {
+        factionId: data.value.factionId,
+        notes: data.value.notes,
+      });
+    };
 
     const config = useConfig();
     return {
@@ -115,6 +189,8 @@ export default defineComponent({
       icon,
       faction,
       campaignFactionOpts,
+      rerollField,
+      rerollCard,
     };
   },
 });

@@ -23,7 +23,7 @@
 
       <div class="row q-col-gutter-sm">
         <div class="col-12 col-sm-6">
-          <i-input :label="$t('common.name')" v-model="data.name" />
+          <name-input kind="character" :label="$t('common.name')" v-model="data.name" />
         </div>
         <div class="col-12 col-sm-6">
           <i-input :label="$t('common.location')" v-model="data.location" />
@@ -62,11 +62,12 @@ import { IRelationship } from 'src/components/models';
 import { useConfig } from 'src/store/config';
 
 import IInput from 'src/components/Widgets/IInput.vue';
+import NameInput from 'src/components/Widgets/NameInput.vue';
 import ProgressTrack from 'src/components/Tracks/ProgressTrack.vue';
 
 export default defineComponent({
   name: 'Relationship',
-  components: { IInput, ProgressTrack },
+  components: { IInput, NameInput, ProgressTrack },
   props: {
     modelValue: {
       type: Object as PropType<IRelationship>,

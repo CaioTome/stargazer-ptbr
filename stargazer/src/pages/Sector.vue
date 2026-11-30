@@ -79,7 +79,7 @@
     </div>
 
     <div class="row q-gutter-sm q-mb-sm" v-if="$q.screen.gt.xs">
-      <i-input class="col" :label="$t('sector.sectorName')" v-model="campaign.data.sectors[config.data.sector].name" />
+      <name-input kind="sector" class="col" :label="$t('sector.sectorName')" v-model="campaign.data.sectors[config.data.sector].name" />
       <i-input class="col" :label="$t('common.search')" v-model="searchText" clearable />
       <q-select
         class="col"
@@ -98,7 +98,7 @@
     </div>
     <div v-else>
       <div class="row q-gutter-sm q-mb-sm">
-        <i-input class="col" :label="$t('sector.sectorName')" v-model="campaign.data.sectors[config.data.sector].name" />
+        <name-input kind="sector" class="col" :label="$t('sector.sectorName')" v-model="campaign.data.sectors[config.data.sector].name" />
         <q-btn class="col-shrink" flat dense icon="mdi-cog" @click="showMapConfig = true" />
       </div>
       <div class="row q-gutter-sm q-mb-sm">
@@ -149,6 +149,7 @@
                 <div v-if="oType === ESectorOpts.Settlements">
                   <s-settlement
                     v-model="campaign.data.sectors[+sID].cells[cID][oType][+oID]"
+                    :region="sectorRegion(+sID)"
                     @delete="campaign.removeObject(ESectorOpts.Settlements, sID, cID as string, oID)"
                   />
                 </div>
@@ -156,6 +157,9 @@
                 <div v-if="oType === ESectorOpts.NPCs">
                   <s-NPC
                     v-model="campaign.data.sectors[+sID].cells[cID][oType][+oID]"
+                    :sector-id="+sID"
+                    :cell-id="cID as string"
+                    :npc-index="+oID"
                     @delete="campaign.removeObject(ESectorOpts.NPCs, sID, cID as string, oID)"
                   />
                 </div>
@@ -170,6 +174,7 @@
                 <div v-if="oType === ESectorOpts.Planets">
                   <s-planet
                     v-model="campaign.data.sectors[+sID].cells[cID][oType][+oID]"
+                    :region="sectorRegion(+sID)"
                     @delete="campaign.removeObject(ESectorOpts.Planets, sID, cID as string, oID)"
                   />
                 </div>
@@ -177,6 +182,7 @@
                 <div v-if="oType === ESectorOpts.Ships">
                   <s-starship
                     v-model="campaign.data.sectors[+sID].cells[cID][oType][+oID]"
+                    :region="sectorRegion(+sID)"
                     @delete="campaign.removeObject(ESectorOpts.Ships, sID, cID as string, oID)"
                   />
                 </div>
@@ -205,6 +211,7 @@
                 <div v-if="oType === ESectorOpts.Sightings">
                   <s-sighting
                     v-model="campaign.data.sectors[+sID].cells[cID][oType][+oID]"
+                    :region="sectorRegion(+sID)"
                     @delete="campaign.removeObject(ESectorOpts.Sightings, sID, cID as string, oID)"
                   />
                 </div>
@@ -259,10 +266,11 @@ import { useCampaign } from 'src/store/campaign';
 import { useConfig } from 'src/store/config';
 
 import { NewSector, CellLabel } from 'src/lib/sector';
-import { getRegionOptions } from 'src/lib/config';
+import { getRegionOptions, resolveBaseRegion } from 'src/lib/config';
 import { enumOptions, translateKey } from 'src/i18n';
 
 import IInput from 'src/components/Widgets/IInput.vue';
+import NameInput from 'src/components/Widgets/NameInput.vue';
 import SSettlement from 'src/components/Sector/SSettlement.vue';
 import SNPC from 'src/components/Sector/SNPC.vue';
 import SStar from 'src/components/Sector/SStar.vue';
@@ -275,7 +283,7 @@ import SSighting from 'src/components/Sector/SSighting.vue';
 import HexMap from 'src/components/Sector/HexMap.vue';
 
 export default defineComponent({
-  components: { IInput, HexMap, SSettlement, SNPC, SStar, SPlanet, SStarship, SDerelict, SCreature, SVault, SSighting },
+  components: { IInput, NameInput, HexMap, SSettlement, SNPC, SStar, SPlanet, SStarship, SDerelict, SCreature, SVault, SSighting },
   name: 'Sector',
   setup() {
     const campaign = useCampaign();
@@ -283,6 +291,8 @@ export default defineComponent({
     const { t: i18nT } = useI18n();
     const showMapConfig = ref(false);
     const regionOpts = computed(() => getRegionOptions(config.data, i18nT));
+    const sectorRegion = (sectorIdx: number) =>
+      resolveBaseRegion(config.data, campaign.data.sectors[sectorIdx]?.region || ERegion.Terminus);
     const filterOpts = computed(() => enumOptions(Object.values(ESectorOpts), 'enums.sectorOpts'));
 
     const sectorOpts = computed(() => {
@@ -468,6 +478,7 @@ export default defineComponent({
       config,
       showMapConfig,
       regionOpts,
+      sectorRegion,
       filterOpts,
       ERegion,
       ECellStatus,
