@@ -79,7 +79,7 @@
     />
   </div>
 
-  <q-dialog v-model="showImageLoad" :maximized="$q.platform.is.mobile">
+  <q-dialog v-model="showImageLoad" :maximized="$q.screen.lt.sm || $q.platform.is.mobile">
     <q-card class="card-bg">
       <q-card-section class="text-center text-bold bg-secondary">{{ $t('journal.uploadImage') }}</q-card-section>
 

@@ -223,7 +223,7 @@
       </div>
     </div>
 
-    <q-dialog v-model="showMapConfig">
+    <q-dialog v-model="showMapConfig" :maximized="$q.screen.lt.sm || $q.platform.is.mobile">
       <q-card>
         <q-card-section class="card-bg row justify-between items-center text-h5 sf-header">
           <div class="sf-header col-grow">{{ $t('common.options') }}</div>

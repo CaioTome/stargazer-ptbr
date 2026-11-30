@@ -70,6 +70,8 @@ const ptBR: MessageSchema = {
     scrollToReference: 'Rolar para Referência',
     toggleRoller: 'Alternar Rolador de Dados',
     toggleDelete: 'Alternar botões de exclusão',
+    toggleRightDrawer: 'Alternar Barra de Oráculos e Movimentos',
+    mobileCharacter: 'Ficha',
     newCampaign: 'Nova Campanha',
     unnamedCampaign: 'campanha sem nome',
     exportCampaign: 'Exportar Dados da Campanha',
@@ -432,6 +434,9 @@ const ptBR: MessageSchema = {
     stars: 'Estrelas',
     animations: 'Animações',
     showLabels: 'Mostrar Nomes das Células',
+    zoomIn: 'Aproximar Zoom',
+    zoomOut: 'Afastar Zoom',
+    zoomReset: 'Resetar Zoom',
     starTypes: {
       red: 'Estrela Vermelha',
       orange: 'Estrela Laranja',

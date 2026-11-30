@@ -13,12 +13,12 @@
         </div>
       </div>
 
-      <div class="col-4 sf-header text-h5 q-mx-xs text-center">
+      <div class="col-4 sf-header q-mx-xs text-center" :class="$q.screen.lt.sm ? 'text-subtitle1' : 'text-h5'">
         {{ data.title }}
         <slot name="append" v-if="config.data.edit" />
       </div>
 
-      <div class="col-3 text-h6 sf-header q-mr-sm text-right">
+      <div class="col-3 sf-header q-mr-sm text-right" :class="$q.screen.lt.sm ? 'text-subtitle2' : 'text-h6'">
         {{ displayType }}
       </div>
     </q-card-section>

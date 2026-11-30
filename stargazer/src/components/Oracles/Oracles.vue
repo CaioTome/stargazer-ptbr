@@ -117,7 +117,7 @@
       <o-custom @new="addOracle" @edit="editOracle" />
     </q-expansion-item>
 
-    <q-dialog v-model="showEditor" :maximized="$q.platform.is.mobile">
+    <q-dialog v-model="showEditor" :maximized="$q.screen.lt.sm || $q.platform.is.mobile">
       <o-editor @close="showEditor = false" :oracle="editorData" />
     </q-dialog>
   </div>

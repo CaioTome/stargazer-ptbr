@@ -68,6 +68,8 @@ const enUS = {
     scrollToReference: 'Scroll to Reference',
     toggleRoller: 'Toggle Dice Roller',
     toggleDelete: 'Toggle Delete buttons',
+    toggleRightDrawer: 'Toggle Oracles & Moves Sidebar',
+    mobileCharacter: 'Char',
     newCampaign: 'New Campaign',
     unnamedCampaign: 'unnamed campaign',
     exportCampaign: 'Export Campaign Data',
@@ -429,6 +431,9 @@ const enUS = {
     stars: 'Stars',
     animations: 'Animations',
     showLabels: 'Show Cell Names',
+    zoomIn: 'Zoom In',
+    zoomOut: 'Zoom Out',
+    zoomReset: 'Reset Zoom',
     starTypes: {
       red: 'Red Star',
       orange: 'Orange Star',

@@ -21,11 +21,12 @@
           <q-tooltip>{{ $t('nav.toggleRoller') }}</q-tooltip>
         </q-btn>
 
-        <q-toggle icon="delete" v-model="config.data.edit">
+        <q-toggle v-if="$q.screen.gt.xs" icon="delete" v-model="config.data.edit">
           <q-tooltip>{{ $t('nav.toggleDelete') }}</q-tooltip>
         </q-toggle>
 
         <q-btn-toggle
+          v-if="$q.screen.gt.xs"
           :model-value="activeLocale"
           @update:model-value="onLocaleChange"
           :options="localeToggleOptions"
@@ -39,10 +40,24 @@
           <q-tooltip>{{ $t('language.tooltip') }}</q-tooltip>
         </q-btn-toggle>
 
-        <q-btn dense flat icon="edit_note" @click="toggleRightDrawer" />
+        <template v-if="$q.screen.gt.xs">
+          <q-btn dense flat icon="mdi-dice-multiple" @click="jumpToRightSection('oracles')">
+            <q-tooltip>{{ $t('nav.oraclesHeader') }} (Alt+O)</q-tooltip>
+          </q-btn>
+          <q-btn dense flat icon="mdi-file-document-multiple" @click="jumpToRightSection('moves')">
+            <q-tooltip>{{ $t('nav.movesHeader') }} (Alt+M)</q-tooltip>
+          </q-btn>
+          <q-btn dense flat icon="mdi-book-open-variant" @click="jumpToRightSection('reference')">
+            <q-tooltip>{{ $t('nav.referenceHeader') }} (Alt+R)</q-tooltip>
+          </q-btn>
+        </template>
+
+        <q-btn dense flat icon="edit_note" @click="toggleRightDrawer">
+          <q-tooltip>{{ $t('nav.toggleRightDrawer') }} (Ctrl+B)</q-tooltip>
+        </q-btn>
       </q-toolbar>
 
-      <q-tabs align="center" dense :class="{ crt: crt }">
+      <q-tabs v-if="$q.screen.gt.xs" align="center" dense :class="{ crt: crt }">
         <q-route-tab to="/campaign" :label="$t('nav.campaign')" />
         <q-route-tab v-if="config.data.journalTab" to="/journal" :label="$t('nav.journal')" />
         <q-route-tab to="/" :label="campaign.data.character.name" />
@@ -54,6 +69,27 @@
     </q-header>
 
     <q-drawer elevated overlay v-model="leftDrawerOpen" side="left" bordered>
+      <!-- Mobile-only extra routes & Delete toggle -->
+      <template v-if="$q.screen.lt.sm">
+        <q-list dense>
+          <q-item clickable v-ripple to="/campaign" @click="leftDrawerOpen = false">
+            <q-item-section avatar><q-icon name="mdi-book-account" /></q-item-section>
+            <q-item-section>{{ $t('nav.campaign') }}</q-item-section>
+          </q-item>
+          <q-item v-if="config.data.journalTab" clickable v-ripple to="/journal" @click="leftDrawerOpen = false">
+            <q-item-section avatar><q-icon name="mdi-notebook" /></q-item-section>
+            <q-item-section>{{ $t('nav.journal') }}</q-item-section>
+          </q-item>
+          <q-item>
+            <q-item-section avatar><q-icon name="delete" /></q-item-section>
+            <q-item-section>
+              <q-toggle v-model="config.data.edit" :label="$t('nav.toggleDelete')" />
+            </q-item-section>
+          </q-item>
+        </q-list>
+        <q-separator />
+      </template>
+
       <!-- left drawer content -->
       <q-btn class="full-width" :label="$t('nav.newCampaign')" flat @click="addCampaign" icon-right="add" />
       <q-list>
@@ -320,9 +356,54 @@
       bordered
       :class="{ crt: crt }"
     >
+      <!-- right drawer sticky quick switcher -->
+      <div class="right-drawer-nav bg-secondary row items-center justify-around q-pa-xs q-gutter-xs">
+        <q-btn
+          dense
+          flat
+          no-caps
+          size="sm"
+          icon="mdi-dice-multiple"
+          :label="$t('nav.oraclesHeader')"
+          :color="activeRightSection === 'oracles' ? 'primary' : 'white'"
+          @click="jumpToRightSection('oracles')"
+        />
+        <q-btn
+          dense
+          flat
+          no-caps
+          size="sm"
+          icon="mdi-file-document-multiple"
+          :label="$t('nav.movesHeader')"
+          :color="activeRightSection === 'moves' ? 'primary' : 'white'"
+          @click="jumpToRightSection('moves')"
+        />
+        <q-btn
+          dense
+          flat
+          no-caps
+          size="sm"
+          icon="mdi-book-open-variant"
+          :label="$t('nav.referenceHeader')"
+          :color="activeRightSection === 'reference' ? 'primary' : 'white'"
+          @click="jumpToRightSection('reference')"
+        />
+        <q-btn
+          v-if="!config.data.journalTab"
+          dense
+          flat
+          no-caps
+          size="sm"
+          icon="mdi-notebook"
+          :label="$t('nav.journal')"
+          :color="activeRightSection === 'journal' ? 'primary' : 'white'"
+          @click="jumpToRightSection('journal')"
+        />
+      </div>
+
       <!-- right drawer content -->
       <div class="row">
-        <q-expansion-item class="col-12" id="oracles">
+        <q-expansion-item v-model="oraclesOpen" class="col-12" id="oracles">
           <template v-slot:header>
             <div class="text-h4 sf-header col-grow">{{ $t('nav.oraclesHeader') }}</div>
           </template>
@@ -331,7 +412,7 @@
       </div>
 
       <div class="row">
-        <q-expansion-item class="col-12" id="moves">
+        <q-expansion-item v-model="movesOpen" class="col-12" id="moves">
           <template v-slot:header>
             <div class="text-h4 sf-header col-grow">{{ $t('nav.movesHeader') }}</div>
           </template>
@@ -340,7 +421,7 @@
       </div>
 
       <div class="row">
-        <q-expansion-item class="col-12" id="reference">
+        <q-expansion-item v-model="referenceOpen" class="col-12" id="reference">
           <template v-slot:header>
             <div class="text-h4 sf-header col-grow">{{ $t('nav.referenceHeader') }}</div>
           </template>
@@ -352,20 +433,34 @@
       <journal v-if="!config.data.journalTab" />
 
       <q-fab color="primary" icon="keyboard_arrow_left" direction="left" class="journal-to-top">
-        <q-fab-action color="primary" @click="scrollTo('oracles')" icon="mdi-dice-multiple">
+        <q-fab-action color="primary" @click="jumpToRightSection('oracles')" icon="mdi-dice-multiple">
           <q-tooltip>{{ $t('nav.scrollToOracles') }}</q-tooltip>
         </q-fab-action>
-        <q-fab-action color="primary" @click="scrollTo('moves')" icon="mdi-file-document-multiple">
+        <q-fab-action color="primary" @click="jumpToRightSection('moves')" icon="mdi-file-document-multiple">
           <q-tooltip>{{ $t('nav.scrollToMoves') }}</q-tooltip>
         </q-fab-action>
-        <q-fab-action color="primary" @click="scrollTo('reference')" icon="mdi-book-open-variant">
+        <q-fab-action color="primary" @click="jumpToRightSection('reference')" icon="mdi-book-open-variant">
           <q-tooltip>{{ $t('nav.scrollToReference') }}</q-tooltip>
         </q-fab-action>
-        <q-fab-action v-if="!config.data.journalTab" color="primary" @click="scrollTo('journal')" icon="mdi-notebook">
+        <q-fab-action v-if="!config.data.journalTab" color="primary" @click="jumpToRightSection('journal')" icon="mdi-notebook">
           <q-tooltip>{{ $t('nav.scrollToJournal') }}</q-tooltip>
         </q-fab-action>
       </q-fab>
     </q-drawer>
+
+    <!-- Desktop Right-Edge Quick Tab -->
+    <div v-if="!rightDrawerOpen && $q.screen.gt.xs" class="right-edge-tab">
+      <q-btn
+        dense
+        unelevated
+        color="secondary"
+        icon="mdi-dock-right"
+        class="right-edge-tab__btn"
+        @click="toggleRightDrawer"
+      >
+        <q-tooltip>{{ $t('nav.toggleRightDrawer') }} (Ctrl+B)</q-tooltip>
+      </q-btn>
+    </div>
 
     <q-page-container>
       <router-view v-slot="{ Component }">
@@ -375,7 +470,18 @@
       </router-view>
     </q-page-container>
 
-    <q-dialog v-model="showDataLoad" :maximized="$q.platform.is.mobile">
+    <!-- Mobile Bottom Navigation (< 600px) -->
+    <q-footer v-if="$q.screen.lt.sm" elevated class="bg-secondary text-white mobile-bottom-nav">
+      <q-tabs dense no-caps align="justify" indicator-color="primary" active-color="primary" class="mobile-bottom-tabs">
+        <q-route-tab to="/" icon="mdi-account" :label="$t('nav.mobileCharacter')" />
+        <q-route-tab to="/assets" icon="mdi-cards" :label="$t('character.assets')" />
+        <q-route-tab to="/challenges" icon="mdi-compass-outline" :label="$t('nav.challenges')" />
+        <q-route-tab to="/combat" icon="mdi-sword-cross" :label="$t('nav.combat')" />
+        <q-route-tab to="/sector" icon="mdi-hexagon-multiple-outline" :label="$t('nav.sector')" />
+      </q-tabs>
+    </q-footer>
+
+    <q-dialog v-model="showDataLoad" :maximized="$q.screen.lt.sm || $q.platform.is.mobile">
       <q-card>
         <q-card-section class="text-center text-bold bg-secondary"> {{ $t('nav.loadCharDbTitle') }} </q-card-section>
 
@@ -400,7 +506,7 @@
       </q-card>
     </q-dialog>
 
-    <q-dialog v-model="showAssetLoad" :maximized="$q.platform.is.mobile">
+    <q-dialog v-model="showAssetLoad" :maximized="$q.screen.lt.sm || $q.platform.is.mobile">
       <q-card>
         <q-card-section class="text-center text-bold bg-secondary"> {{ $t('nav.loadCustomAssets') }} </q-card-section>
 
@@ -428,7 +534,7 @@
       </q-card>
     </q-dialog>
 
-    <q-dialog v-model="showOracleLoad" :maximized="$q.platform.is.mobile">
+    <q-dialog v-model="showOracleLoad" :maximized="$q.screen.lt.sm || $q.platform.is.mobile">
       <q-card>
         <q-card-section class="text-center text-bold bg-secondary"> {{ $t('nav.loadCustomOracles') }} </q-card-section>
 
@@ -456,7 +562,7 @@
       </q-card>
     </q-dialog>
 
-    <q-dialog v-model="showAbout" :maximized="$q.platform.is.mobile">
+    <q-dialog v-model="showAbout" :maximized="$q.screen.lt.sm || $q.platform.is.mobile">
       <q-card class="card-bg">
         <q-card-section class="row bg-secondary text-h5 justify-between">
           <div class="col-grow sf-header">{{ $t('nav.about') }}</div>
@@ -508,7 +614,7 @@
       </q-card>
     </q-dialog>
 
-    <q-dialog v-model="showCampaignDelete" :maximized="$q.platform.is.mobile">
+    <q-dialog v-model="showCampaignDelete" :maximized="$q.screen.lt.sm || $q.platform.is.mobile">
       <q-card>
         <q-card-section class="text-center text-bold bg-secondary"> {{ $t('nav.deleteCampaignTitle') }} </q-card-section>
         <q-card-section class="text-h6 text-center"> {{ $t('common.warning') }}</q-card-section>
@@ -540,13 +646,20 @@
 </template>
 
 <script lang="ts">
-import { ref, defineComponent, computed, onMounted, onUnmounted } from 'vue';
+import { ref, defineComponent, computed, nextTick, onMounted, onUnmounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { AppLocale, ERegion, IThemeConfig, isAppLocale } from 'src/components/models';
 import { setLocale } from 'src/lib/locale';
 import { defaultTheme, THEME_PRESETS } from 'src/lib/theme';
-import { showRoller } from 'src/lib/ui';
+import {
+  activeRightSection,
+  openRightDrawer,
+  rightDrawerOpen,
+  rightSectionTrigger,
+  RightDrawerSection,
+  showRoller,
+} from 'src/lib/ui';
 import { enumOptions } from 'src/i18n';
 import { useCampaign } from 'src/store/campaign';
 import { useConfig } from 'src/store/config';
@@ -565,7 +678,9 @@ export default defineComponent({
   components: { Oracles, Moves, Roller, Journal, ReferenceDictionary, QuickSearchModal },
   setup() {
     const leftDrawerOpen = ref(false);
-    const rightDrawerOpen = ref(false);
+    const oraclesOpen = ref(false);
+    const movesOpen = ref(false);
+    const referenceOpen = ref(false);
 
     const campaign = useCampaign();
     const config = useConfig();
@@ -615,10 +730,48 @@ export default defineComponent({
     const showQuickSearch = ref(false);
     const showAbout = ref(false);
 
+    const jumpToRightSection = (section: RightDrawerSection) => {
+      openRightDrawer(section);
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      const target = e.target as HTMLElement | null;
+      const isEditing =
+        Boolean(target) &&
+        (target?.tagName === 'INPUT' ||
+          target?.tagName === 'TEXTAREA' ||
+          target?.tagName === 'SELECT' ||
+          target?.isContentEditable);
+
+      const lower = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && lower === 'k') {
         e.preventDefault();
         showQuickSearch.value = !showQuickSearch.value;
+        return;
+      }
+
+      if (isEditing) return;
+
+      if ((e.ctrlKey || e.metaKey) && lower === 'b') {
+        e.preventDefault();
+        rightDrawerOpen.value = !rightDrawerOpen.value;
+        return;
+      }
+
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        if (lower === 'o') {
+          e.preventDefault();
+          jumpToRightSection('oracles');
+        } else if (lower === 'm') {
+          e.preventDefault();
+          jumpToRightSection('moves');
+        } else if (lower === 'r') {
+          e.preventDefault();
+          jumpToRightSection('reference');
+        } else if (lower === 'j') {
+          e.preventDefault();
+          jumpToRightSection('journal');
+        }
       }
     };
 
@@ -665,6 +818,16 @@ export default defineComponent({
         setVerticalScrollPosition(target, offset, duration);
       }
     };
+
+    watch(rightSectionTrigger, () => {
+      const sec = activeRightSection.value;
+      if (sec === 'oracles') oraclesOpen.value = true;
+      if (sec === 'moves') movesOpen.value = true;
+      if (sec === 'reference') referenceOpen.value = true;
+      void nextTick(() => {
+        setTimeout(() => scrollTo(sec), 80);
+      });
+    });
 
     const themePresetOptions = computed(() => [
       { label: t('nav.themePresets.nord'), value: 'nord' },
@@ -730,6 +893,11 @@ export default defineComponent({
       },
 
       rightDrawerOpen,
+      activeRightSection,
+      oraclesOpen,
+      movesOpen,
+      referenceOpen,
+      jumpToRightSection,
       toggleRightDrawer() {
         rightDrawerOpen.value = !rightDrawerOpen.value;
       },
@@ -806,4 +974,34 @@ export default defineComponent({
   margin-right: 10px
   text-shadow: 1px 1px 1px $dark
   color: darkgrey
+
+.right-drawer-nav
+  position: sticky
+  top: 0
+  z-index: 10
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14)
+
+.right-edge-tab
+  position: fixed
+  right: 0
+  top: 50%
+  transform: translateY(-50%)
+  z-index: 1000
+
+.right-edge-tab__btn
+  border-radius: 6px 0 0 6px
+  opacity: 0.78
+  &:hover
+    opacity: 1
+
+.mobile-bottom-nav
+  padding-bottom: env(safe-area-inset-bottom)
+
+.mobile-bottom-tabs .q-tab
+  padding: 0 4px
+  min-width: 0
+
+.mobile-bottom-tabs .q-tab__label
+  font-size: 0.65rem
+  line-height: 1.1
 </style>

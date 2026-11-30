@@ -27,7 +27,7 @@
       </div>
     </div>
 
-    <div class="row justify-evenly">
+    <div class="row justify-evenly items-center q-gutter-xs" style="flex-wrap: wrap">
       <q-btn :label="$t('challenges.mark')" dense :size="btnSize" flat @click="mark" />
       <q-btn
         v-for="(value, index) in data.boxes"
@@ -43,10 +43,12 @@
       </q-btn>
     </div>
 
-    <div class="row justify-center items-center" v-if="showDifficulty">
+    <div class="row justify-center items-center q-gutter-xs q-mt-xs" style="flex-wrap: wrap" v-if="showDifficulty">
       <q-btn-toggle
         dense
         flat
+        no-caps
+        class="progress-diff-toggle"
         :size="btnSize"
         v-model="data.difficulty"
         :options="diffOpts"

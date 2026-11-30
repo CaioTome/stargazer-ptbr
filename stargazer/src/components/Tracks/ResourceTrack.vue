@@ -1,8 +1,8 @@
 <template>
-  <div class="row q-gutter-sm">
+  <div class="row q-gutter-xs items-center no-wrap" style="max-width: 100%">
     <q-btn class="col-shrink c-btn" v-if="variable" icon="mdi-numeric-negative-1" @click="decrement" dense />
     <q-btn-toggle
-      class="col-grow"
+      class="col-grow resource-track-toggle"
       spread
       unelevated
       dense
@@ -75,8 +75,23 @@ export default defineComponent({
 });
 </script>
 
-<style lang="sass">
-.c-btn
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)
-  background-color: $primary
+<style lang="scss" scoped>
+.c-btn {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background-color: $primary;
+}
+
+.resource-track-toggle {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+
+  @media (max-width: 599px) {
+    :deep(.q-btn) {
+      min-width: 0;
+      padding: 2px 3px;
+      font-size: 0.72rem;
+    }
+  }
+}
 </style>

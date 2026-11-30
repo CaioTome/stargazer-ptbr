@@ -1,22 +1,35 @@
 <template>
-  <q-layout
-    view="hHh lpR fFf"
-    container
-    :style="{ width: `${config.data.map.width}px`, 'min-height': `${config.data.map.height + 20}px` }"
-  >
-    <q-page-container>
-      <q-page>
-        <div
-          class="hexmap"
-          ref="hexmap"
-          :style="{ width: `${config.data.map.width}px`, height: `${config.data.map.height}px` }"
-          @click="click($event)"
-        ></div>
-      </q-page>
-    </q-page-container>
-  </q-layout>
+  <div class="hexmap-shell q-mx-auto" :style="{ width: '100%', maxWidth: `${config.data.map.width}px` }">
+    <div class="hexmap-controls row items-center q-gutter-xs">
+      <q-btn round dense size="xs" color="secondary" icon="mdi-minus" :disable="zoom <= 1" @click="adjustZoom(-0.25)">
+        <q-tooltip>{{ $t('sector.zoomOut') }}</q-tooltip>
+      </q-btn>
+      <q-badge color="dark" text-color="white" class="text-caption">{{ Math.round(zoom * 100) }}%</q-badge>
+      <q-btn round dense size="xs" color="secondary" icon="mdi-plus" :disable="zoom >= 3" @click="adjustZoom(0.25)">
+        <q-tooltip>{{ $t('sector.zoomIn') }}</q-tooltip>
+      </q-btn>
+      <q-btn v-if="zoom > 1 || panX !== 0 || panY !== 0" round dense size="xs" color="secondary" icon="mdi-restore" @click="resetView">
+        <q-tooltip>{{ $t('sector.zoomReset') }}</q-tooltip>
+      </q-btn>
+    </div>
 
-  <q-dialog v-model="showDialog" transition-show="fade" transition-hide="fade" :maximized="$q.platform.is.mobile">
+    <div
+      class="hexmap"
+      ref="hexmap"
+      :style="{
+        width: '100%',
+        aspectRatio: `${config.data.map.width} / ${config.data.map.height}`,
+        touchAction: zoom > 1 ? 'none' : 'pan-y',
+      }"
+      @pointerdown="onPointerDown"
+      @pointermove="onPointerMove"
+      @pointerup="onPointerUp"
+      @pointercancel="onPointerCancel"
+      @click="click($event)"
+    ></div>
+  </div>
+
+  <q-dialog v-model="showDialog" transition-show="fade" transition-hide="fade" :maximized="$q.screen.lt.sm || $q.platform.is.mobile">
     <q-card class="card-bg" style="min-width: 40%">
       <q-card-section class="row justify-between items-center bg-secondary text-h5">
         <q-input
@@ -109,11 +122,52 @@ export default defineComponent({
     const points = corners.map((p) => `${p.x},${p.y}`).join(' ');
 
     let map: Svg;
+    const zoom = ref(1);
+    const panX = ref(0);
+    const panY = ref(0);
+
+    const clampPan = () => {
+      const w = config.data.map.width;
+      const hVal = config.data.map.height;
+      const vbW = w / zoom.value;
+      const vbH = hVal / zoom.value;
+      panX.value = Math.max(0, Math.min(w - vbW, panX.value));
+      panY.value = Math.max(0, Math.min(hVal - vbH, panY.value));
+    };
+
+    const syncViewBox = () => {
+      if (!map) return;
+      clampPan();
+      const vbW = config.data.map.width / zoom.value;
+      const vbH = config.data.map.height / zoom.value;
+      map.viewbox(panX.value, panY.value, vbW, vbH);
+    };
+
+    const adjustZoom = (delta: number) => {
+      const next = Math.max(1, Math.min(3, Number((zoom.value + delta).toFixed(2))));
+      if (next === zoom.value) return;
+      const oldW = config.data.map.width / zoom.value;
+      const oldH = config.data.map.height / zoom.value;
+      const newW = config.data.map.width / next;
+      const newH = config.data.map.height / next;
+      panX.value += (oldW - newW) / 2;
+      panY.value += (oldH - newH) / 2;
+      zoom.value = next;
+      syncViewBox();
+    };
+
+    const resetView = () => {
+      zoom.value = 1;
+      panX.value = 0;
+      panY.value = 0;
+      syncViewBox();
+    };
+
     onMounted(() => {
       map = SVG()
         .addTo(hexmap.value as unknown as HTMLElement)
-        .size('100%', '100%');
-      console.log('initial map render');
+        .size('100%', '100%')
+        .viewbox(0, 0, config.data.map.width, config.data.map.height);
       fullRender();
       renderPlayer();
     });
@@ -359,14 +413,87 @@ export default defineComponent({
       });
     };
 
+    let dragging = false;
+    let pointerMoved = false;
+    let startClientX = 0;
+    let startClientY = 0;
+    let startPanX = 0;
+    let startPanY = 0;
+
+    const onPointerDown = (ev: PointerEvent) => {
+      if (zoom.value <= 1) return;
+      dragging = true;
+      pointerMoved = false;
+      startClientX = ev.clientX;
+      startClientY = ev.clientY;
+      startPanX = panX.value;
+      startPanY = panY.value;
+    };
+
+    const onPointerMove = (ev: PointerEvent) => {
+      if (!dragging || zoom.value <= 1) return;
+      const dx = ev.clientX - startClientX;
+      const dy = ev.clientY - startClientY;
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+        pointerMoved = true;
+      }
+      if (!pointerMoved) return;
+      const el = hexmap.value as HTMLElement | null;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const vbW = config.data.map.width / zoom.value;
+      const vbH = config.data.map.height / zoom.value;
+      panX.value = startPanX - (dx / rect.width) * vbW;
+      panY.value = startPanY - (dy / rect.height) * vbH;
+      syncViewBox();
+    };
+
+    const onPointerUp = () => {
+      dragging = false;
+    };
+
+    const onPointerCancel = () => {
+      dragging = false;
+      pointerMoved = false;
+    };
+
+    const toSvgPoint = (ev: MouseEvent): { x: number; y: number } => {
+      const svgEl = (hexmap.value as HTMLElement | null)?.querySelector('svg');
+      if (svgEl) {
+        const ctm = svgEl.getScreenCTM();
+        if (ctm) {
+          const pt = svgEl.createSVGPoint();
+          pt.x = ev.clientX;
+          pt.y = ev.clientY;
+          const transformed = pt.matrixTransform(ctm.inverse());
+          return { x: transformed.x, y: transformed.y };
+        }
+        const rect = svgEl.getBoundingClientRect();
+        if (rect.width && rect.height) {
+          const vbW = config.data.map.width / zoom.value;
+          const vbH = config.data.map.height / zoom.value;
+          return {
+            x: panX.value + ((ev.clientX - rect.left) / rect.width) * vbW,
+            y: panY.value + ((ev.clientY - rect.top) / rect.height) * vbH,
+          };
+        }
+      }
+      return { x: ev.offsetX, y: ev.offsetY };
+    };
+
     // PRIMARY CLICK EVENT
-    const click = (ev: { offsetX: number; offsetY: number }) => {
-      // Get the SVG hex that was clicked on
-      const hex = grid.get(Grid.pointToHex(ev.offsetX, ev.offsetY));
+    const click = (ev: MouseEvent) => {
+      if (pointerMoved) {
+        pointerMoved = false;
+        return;
+      }
+      const { x, y } = toSvgPoint(ev);
+      const hex = grid.get(Grid.pointToHex(x, y));
+      if (!hex) return;
 
       // Derive its ID
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      const id = h(hex!.x, hex!.y);
+      const id = h(hex.x, hex.y);
 
       // If no data exists for the cell then create it initially and make it a passage
       // Note that all changes to cell data should happen in the renderMap function as
@@ -442,6 +569,15 @@ export default defineComponent({
       campaign,
       config,
       hexmap,
+      zoom,
+      panX,
+      panY,
+      adjustZoom,
+      resetView,
+      onPointerDown,
+      onPointerMove,
+      onPointerUp,
+      onPointerCancel,
 
       click,
       showDialog,
@@ -454,6 +590,19 @@ export default defineComponent({
 </script>
 
 <style lang="sass">
+.hexmap-shell
+  position: relative
+  overflow: hidden
+
+.hexmap-controls
+  position: absolute
+  top: 6px
+  right: 6px
+  z-index: 5
+  background: rgba(30, 34, 42, 0.72)
+  padding: 3px 6px
+  border-radius: 6px
+
 svg polygon.hex
   stroke: $secondary
   stroke-width: 1pt

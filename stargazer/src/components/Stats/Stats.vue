@@ -1,10 +1,10 @@
 <template>
-  <div class="row justify-evenly q-gutter-xs">
-    <stat class="col-2" v-model.number="data.edge" :label="$t('stats.edge')" />
-    <stat class="col-2" v-model.number="data.heart" :label="$t('stats.heart')" />
-    <stat class="col-2" v-model.number="data.iron" :label="$t('stats.iron')" />
-    <stat class="col-2" v-model.number="data.shadow" :label="$t('stats.shadow')" />
-    <stat class="col-2" v-model.number="data.wits" :label="$t('stats.wits')" />
+  <div class="row justify-evenly q-col-gutter-xs">
+    <div class="col" style="min-width: 56px"><stat v-model.number="data.edge" :label="$t('stats.edge')" /></div>
+    <div class="col" style="min-width: 56px"><stat v-model.number="data.heart" :label="$t('stats.heart')" /></div>
+    <div class="col" style="min-width: 56px"><stat v-model.number="data.iron" :label="$t('stats.iron')" /></div>
+    <div class="col" style="min-width: 56px"><stat v-model.number="data.shadow" :label="$t('stats.shadow')" /></div>
+    <div class="col" style="min-width: 56px"><stat v-model.number="data.wits" :label="$t('stats.wits')" /></div>
   </div>
 </template>
 
