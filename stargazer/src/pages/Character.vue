@@ -82,29 +82,119 @@
     <div class="row justify-between items-center" v-if="$q.screen.gt.xs">
       <span class="col-shrink text-bold q-mx-sm">{{ $t('character.health') }}</span>
       <resource-track class="col-grow" v-model="campaign.data.character.tracks.health" />
+      <q-btn
+        v-if="campaign.data.character.tracks.health.value === 0"
+        flat
+        dense
+        round
+        size="sm"
+        color="negative"
+        icon="mdi-heart-broken"
+        @click="openSuffer('endureHarm')"
+      >
+        <q-tooltip>{{ $t('combat.moveTitles.endureHarm') }}</q-tooltip>
+      </q-btn>
       <q-separator vertical />
 
       <span class="col-shrink text-bold q-mx-sm">{{ $t('character.spirit') }}</span>
       <resource-track class="col-grow" v-model="campaign.data.character.tracks.spirit" />
+      <q-btn
+        v-if="campaign.data.character.tracks.spirit.value === 0"
+        flat
+        dense
+        round
+        size="sm"
+        color="negative"
+        icon="mdi-head-flash"
+        @click="openSuffer('endureStress')"
+      >
+        <q-tooltip>{{ $t('combat.moveTitles.endureStress') }}</q-tooltip>
+      </q-btn>
       <q-separator vertical />
 
       <span class="col-shrink text-bold q-mx-sm">{{ $t('character.supply') }}</span>
       <resource-track class="col-grow" v-model="campaign.data.character.tracks.supply" />
+      <q-btn
+        v-if="campaign.data.character.tracks.supply.value === 0"
+        flat
+        dense
+        round
+        size="sm"
+        color="negative"
+        icon="mdi-package-down"
+        @click="openSuffer('sacrificeResources')"
+      >
+        <q-tooltip>{{ $t('combat.moveTitles.sacrificeResources') }}</q-tooltip>
+      </q-btn>
+      <q-btn
+        flat
+        dense
+        no-caps
+        size="sm"
+        color="negative"
+        icon="mdi-alert-outline"
+        class="q-ml-xs"
+        :label="$t('combat.suffer.openDialogBtn')"
+        @click="openSuffer()"
+      />
     </div>
     <div v-else>
       <div class="row justify-between items-center">
         <span class="col-2 text-bold">{{ $t('character.health') }}</span>
         <resource-track class="col-grow" v-model="campaign.data.character.tracks.health" />
+        <q-btn
+          v-if="campaign.data.character.tracks.health.value === 0"
+          flat
+          dense
+          round
+          size="sm"
+          color="negative"
+          icon="mdi-heart-broken"
+          @click="openSuffer('endureHarm')"
+        />
       </div>
 
       <div class="row justify-between items-center">
         <span class="col-2 text-bold">{{ $t('character.spirit') }}</span>
         <resource-track class="col-grow" v-model="campaign.data.character.tracks.spirit" />
+        <q-btn
+          v-if="campaign.data.character.tracks.spirit.value === 0"
+          flat
+          dense
+          round
+          size="sm"
+          color="negative"
+          icon="mdi-head-flash"
+          @click="openSuffer('endureStress')"
+        />
       </div>
 
       <div class="row justify-between items-center">
         <span class="col-2 text-bold">{{ $t('character.supply') }}</span>
         <resource-track class="col-grow" v-model="campaign.data.character.tracks.supply" />
+        <q-btn
+          v-if="campaign.data.character.tracks.supply.value === 0"
+          flat
+          dense
+          round
+          size="sm"
+          color="negative"
+          icon="mdi-package-down"
+          @click="openSuffer('sacrificeResources')"
+        />
+      </div>
+
+      <div class="row justify-end q-my-xs">
+        <q-btn
+          outline
+          dense
+          no-caps
+          size="sm"
+          color="negative"
+          icon="mdi-alert-outline"
+          :label="$t('combat.suffer.openDialogBtn')"
+          @click="openSuffer()"
+        />
       </div>
     </div>
 
@@ -148,11 +238,13 @@
         </q-checkbox>
       </div>
     </div>
+
+    <suffer-move-dialog v-model="sufferDialogOpen" :initial-move="sufferInitialMove" />
   </q-page>
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { defineComponent, ref } from 'vue';
 
 import { useCampaign } from 'src/store/campaign';
 import { useConfig } from 'src/store/config';
@@ -164,6 +256,8 @@ import LegacyTrack from 'src/components/Tracks/LegacyTrack.vue';
 import WealthTrack from 'src/components/Tracks/WealthTrack.vue';
 import IInput from 'src/components/Widgets/IInput.vue';
 import NameInput from 'src/components/Widgets/NameInput.vue';
+import SufferMoveDialog from 'src/components/Combat/SufferMoveDialog.vue';
+import { SufferMoveId } from 'src/components/Combat/types';
 
 export default defineComponent({
   name: 'Character',
@@ -174,9 +268,17 @@ export default defineComponent({
     Stats,
     IInput,
     NameInput,
+    SufferMoveDialog,
   },
   setup() {
     const campaign = useCampaign();
+    const sufferDialogOpen = ref(false);
+    const sufferInitialMove = ref<SufferMoveId | undefined>(undefined);
+
+    const openSuffer = (move?: SufferMoveId): void => {
+      sufferInitialMove.value = move;
+      sufferDialogOpen.value = true;
+    };
 
     const markImpact = () => {
       recalculateMomentumLimits(campaign.data.character);
@@ -191,6 +293,9 @@ export default defineComponent({
 
     return {
       campaign,
+      sufferDialogOpen,
+      sufferInitialMove,
+      openSuffer,
 
       markImpact,
 

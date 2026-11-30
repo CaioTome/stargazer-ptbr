@@ -151,6 +151,10 @@ export const NewCombatState = (): ICombatState => {
   return {
     inControl: true,
     objectives: [],
+    tensionClocks: [],
+    foes: [],
+    notes: '',
+    transientConditions: {},
   };
 };
 

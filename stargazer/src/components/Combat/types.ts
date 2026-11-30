@@ -22,7 +22,8 @@ export type SufferMoveId =
   | 'withstandDamage'
   | 'companionHit';
 export type ObjectiveMoveId = 'takeDecisiveAction' | 'faceDefeat';
-export type AnyMoveId = CombatMoveId | SufferMoveId | ObjectiveMoveId;
+export type ThresholdMoveId = 'faceDeath' | 'faceDesolation' | 'overcomeDestruction';
+export type AnyMoveId = CombatMoveId | SufferMoveId | ObjectiveMoveId | ThresholdMoveId;
 
 export type MeterKey = 'health' | 'spirit' | 'supply';
 
@@ -54,7 +55,8 @@ export type CombatEffect =
    */
   | { type: 'impact'; category: string; name: string; value: boolean; assetIdx?: number }
   | { type: 'nextMoveBonus'; value: number }
-  | { type: 'objective'; objectiveIdx: number; status: 'achieved' | 'lost' };
+  | { type: 'objective'; objectiveIdx: number; status: 'achieved' | 'lost' }
+  | { type: 'extremeVow'; nameKey: string };
 
 /** i18n key + params, translated by the components. */
 export interface ILabel {
@@ -76,10 +78,26 @@ export interface IChoiceOption {
   disabledReason?: ILabel;
 }
 
+export type OracleFollowUpAction =
+  | 'faceDeath'
+  | 'faceDesolation'
+  | 'overcomeDestruction'
+  | 'markCursed'
+  | 'forsakeVow'
+  | 'brokenModule';
+
+export interface IOracleFollowUp {
+  action?: OracleFollowUpAction;
+  condition?: 'dying' | 'unconscious' | 'reeling';
+  assetIdx?: number;
+  done?: boolean;
+}
+
 export interface IOracleResult {
   table: OracleKey;
   roll: number;
   text: string;
+  followUp?: IOracleFollowUp;
 }
 
 export interface IChoiceGroup {
@@ -120,7 +138,7 @@ export interface INote {
 
 export interface ICombatLogEntry {
   id: string;
-  kind: 'combat' | 'suffer' | 'objective';
+  kind: 'combat' | 'suffer' | 'objective' | 'threshold';
   moveId: AnyMoveId;
   createdAt: number;
 
@@ -129,6 +147,10 @@ export interface ICombatLogEntry {
   /** Label for non-stat bases (e.g. "Health 3", "Integrity 2", "Progress 6"). */
   base?: ILabel;
   baseValue?: number;
+  /** Suffer moves: meter value immediately after applying severity cost (before Miss/burn changes). */
+  meterAfterCost?: number;
+  /** Suffer moves: true when player accepted damage/cost without rolling (meter > 0). */
+  acceptedWithoutRoll?: boolean;
   adds?: number;
   /** Severity chosen on a suffer move. */
   severity?: Severity;

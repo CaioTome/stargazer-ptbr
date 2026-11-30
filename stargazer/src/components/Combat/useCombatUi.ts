@@ -1,7 +1,15 @@
 import { computed, ref, watch } from 'vue';
 import { uid } from 'quasar';
 import { useI18n } from 'vue-i18n';
-import { IProgressTrack, ISGAsset, IImpacts } from 'src/components/models';
+import {
+  ICombatFoe,
+  ICombatTensionClock,
+  IImpacts,
+  IProgressTrack,
+  ISGAsset,
+  ITransientConditions,
+  TensionClockMode,
+} from 'src/components/models';
 import { useCampaign } from 'src/store/campaign';
 import { NewCombatState } from 'src/lib/campaign';
 import { Difficulty, NewProgressTrack, recalculateMomentumLimits } from 'src/lib/tracks';
@@ -15,7 +23,10 @@ import {
   buildNoRollSuffer,
   buildSufferCost,
   buildSufferOutcome,
+  buildThresholdGroup,
+  buildThresholdMoveOutcome,
   decisiveOutcome,
+  interpretThresholdOracle,
   previewBurnOutcome,
 } from './rules';
 import {
@@ -23,6 +34,7 @@ import {
   CombatMoveId,
   ICombatAlert,
   ICombatLogEntry,
+  INote,
   ISufferTarget,
   MeterKey,
   ORACLE_IDS,
@@ -30,6 +42,7 @@ import {
   Severity,
   StatKey,
   SufferMoveId,
+  ThresholdMoveId,
 } from './types';
 
 interface ICombatSnapshot {
@@ -42,6 +55,7 @@ interface ICombatSnapshot {
   objectivesBoxes: number[][];
   assetTracks: Array<{ idx: number; value: number; battered?: boolean; cursed?: boolean }>;
   impacts: IImpacts;
+  vowsCount: number;
 }
 
 export interface IEffectChip {
@@ -162,6 +176,12 @@ export const formatEffectChip = (
         icon: effect.status === 'achieved' ? 'mdi-check-circle' : 'mdi-flag-variant',
         color: effect.status === 'achieved' ? 'positive' : 'negative',
       };
+    case 'extremeVow':
+      return {
+        label: t('combat.result.effects.extremeVow', { name: t(effect.nameKey) }),
+        icon: 'mdi-sword-cross',
+        color: 'warning',
+      };
   }
 };
 
@@ -169,15 +189,20 @@ export function useCombatUi() {
   const campaign = useCampaign();
   const { t } = useI18n();
 
-  if (!campaign.data.combat) {
-    campaign.data.combat = NewCombatState();
-  }
-  const combat = computed(() => {
+  const ensureCombatExtras = (): void => {
     if (!campaign.data.combat) {
       campaign.data.combat = NewCombatState();
     }
-    return campaign.data.combat;
-  });
+    const c = campaign.data.combat;
+    if (!Array.isArray(c.objectives)) c.objectives = [];
+    if (!Array.isArray(c.tensionClocks)) c.tensionClocks = [];
+    if (!Array.isArray(c.foes)) c.foes = [];
+    if (typeof c.notes !== 'string') c.notes = '';
+    if (!c.transientConditions) c.transientConditions = {};
+  };
+  ensureCombatExtras();
+
+  const combat = computed(() => campaign.data.combat ?? NewCombatState());
 
   const logToJournal = ref(true);
   const combatAdds = ref(0);
@@ -298,6 +323,7 @@ export function useCombatUi() {
       return acc;
     }, []),
     impacts: cloneImpacts(campaign.data.character.impacts),
+    vowsCount: campaign.data.character.vows.length,
   });
 
   const restoreSnapshot = (snap: ICombatSnapshot): void => {
@@ -320,6 +346,10 @@ export function useCombatUi() {
         if (tSnap.cursed !== undefined) asset.cursed = tSnap.cursed;
       }
     });
+
+    if (campaign.data.character.vows.length > snap.vowsCount) {
+      campaign.data.character.vows.splice(0, campaign.data.character.vows.length - snap.vowsCount);
+    }
 
     campaign.data.character.impacts = cloneImpacts(snap.impacts);
     recalculateMomentumLimits(campaign.data.character);
@@ -371,6 +401,12 @@ export function useCombatUi() {
           break;
         case 'objective':
           break;
+        case 'extremeVow': {
+          const vow = NewProgressTrack(t(fx.nameKey));
+          vow.difficulty = 4;
+          campaign.data.character.vows.unshift(vow);
+          break;
+        }
       }
     }
   };
@@ -412,6 +448,94 @@ export function useCombatUi() {
     targetObjectiveIdx.value = idx;
   };
 
+  const addTensionClock = (segments: 4 | 6, mode: TensionClockMode = 'onFailOrWeak', name?: string): void => {
+    ensureCombatExtras();
+    const clock: ICombatTensionClock = {
+      id: uid(),
+      name: (name || '').trim() || t('combat.tension.defaultName'),
+      segments,
+      filled: 0,
+      mode,
+    };
+    combat.value.tensionClocks?.unshift(clock);
+  };
+
+  const removeTensionClock = (id: string): void => {
+    if (!combat.value.tensionClocks) return;
+    const idx = combat.value.tensionClocks.findIndex((c) => c.id === id);
+    if (idx >= 0) combat.value.tensionClocks.splice(idx, 1);
+  };
+
+  const advanceTensionClock = (id: string, delta: number): void => {
+    const clock = combat.value.tensionClocks?.find((c) => c.id === id);
+    if (!clock) return;
+    clock.filled = Math.max(0, Math.min(clock.segments, clock.filled + delta));
+  };
+
+  const updateTensionClockMode = (id: string, mode: TensionClockMode): void => {
+    const clock = combat.value.tensionClocks?.find((c) => c.id === id);
+    if (!clock) return;
+    clock.mode = mode;
+  };
+
+  const addFoe = (name: string, rank: number, disposition = ''): void => {
+    ensureCombatExtras();
+    combat.value.foes?.unshift({
+      name: name.trim() || t('combat.foes.defaultName'),
+      rank,
+      disposition: disposition.trim(),
+      notes: '',
+    });
+  };
+
+  const removeFoe = (idx: number): void => {
+    combat.value.foes?.splice(idx, 1);
+  };
+
+  const updateFoe = (idx: number, foe: ICombatFoe): void => {
+    if (!combat.value.foes) return;
+    combat.value.foes[idx] = foe;
+  };
+
+  const clearTransientCondition = (cond: keyof ITransientConditions): void => {
+    if (!combat.value.transientConditions) return;
+    combat.value.transientConditions[cond] = false;
+  };
+
+  const processTensionClocksOnAction = (outcome: Outcome, notes: INote[], alerts: ICombatAlert[]): void => {
+    const clocks = combat.value.tensionClocks || [];
+    for (const clock of clocks) {
+      if (clock.filled >= clock.segments) continue;
+      let shouldAdvance = false;
+      let d6Roll: number | null = null;
+      if (clock.mode === 'onFailOrWeak' && (outcome === 'Miss' || outcome === 'Weak Hit')) {
+        shouldAdvance = true;
+      } else if (clock.mode === 'rollEachAction') {
+        d6Roll = d(6);
+        shouldAdvance = d6Roll <= 3;
+      }
+      if (shouldAdvance) {
+        clock.filled = Math.min(clock.segments, clock.filled + 1);
+        notes.push({
+          label: {
+            key: d6Roll !== null ? 'combat.tension.rolledAdvanceNote' : 'combat.tension.advancedNote',
+            params: { name: clock.name, roll: d6Roll ?? 0, filled: clock.filled, segments: clock.segments },
+          },
+          tone: 'warning',
+          icon: 'mdi-clock-alert-outline',
+        });
+        if (clock.filled >= clock.segments) {
+          alerts.push({
+            id: uid(),
+            type: 'warning',
+            message: { key: 'combat.tension.fullAlert', params: { name: clock.name } },
+            resolved: false,
+          });
+        }
+      }
+    }
+  };
+
   const rollCombatMove = (moveId: CombatMoveId, stat: StatKey): void => {
     const statVal = campaign.data.character.stats[stat];
     const momentum = campaign.data.character.tracks.momentum.value;
@@ -426,6 +550,7 @@ export function useCombatUi() {
 
     preOutcomeSnapshot.value = captureSnapshot();
     applyEffects(parts.autoEffects);
+    processTensionClocksOnAction(outcome, parts.notes, parts.alerts);
 
     const entry: ICombatLogEntry = {
       id: uid(),
@@ -456,7 +581,12 @@ export function useCombatUi() {
     );
   };
 
-  const triggerSufferMove = (moveId: SufferMoveId, severity: Severity, explicitAssetIdx?: number): void => {
+  const triggerSufferMove = (
+    moveId: SufferMoveId,
+    severity: Severity,
+    explicitAssetIdx?: number,
+    options: { rollToResist?: boolean } = {}
+  ): void => {
     if (activeSufferAlert.value) {
       activeSufferAlert.value.resolved = true;
       activeSufferAlert.value.resolvedBy = { key: `combat.moveTitles.${moveId}` };
@@ -533,6 +663,7 @@ export function useCombatUi() {
         kind: 'suffer',
         moveId,
         createdAt: Date.now(),
+        meterAfterCost: cost.after,
         severity,
         targetName,
         objectiveIdx: objIdx >= 0 ? objIdx : undefined,
@@ -550,7 +681,37 @@ export function useCombatUi() {
       return;
     }
 
-    // Rolled suffer moves
+    // Optional bypass when meter remains > 0 after applying cost
+    if (cost.after > 0 && options.rollToResist === false) {
+      preOutcomeSnapshot.value = captureSnapshot();
+      pushEntry({
+        id: uid(),
+        kind: 'suffer',
+        moveId,
+        createdAt: Date.now(),
+        meterAfterCost: cost.after,
+        acceptedWithoutRoll: true,
+        severity,
+        targetName,
+        objectiveIdx: objIdx >= 0 ? objIdx : undefined,
+        assetIdx,
+        burnt: false,
+        costEffects: cost.costEffects,
+        autoEffects: [],
+        choices: [],
+        alerts: [],
+        notes: [{ label: { key: 'combat.suffer.acceptedNoRollNote' }, tone: 'info', icon: 'mdi-check' }],
+      });
+
+      writeJournal(
+        `<div class="note roll"><b>[${t(`combat.moveTitles.${moveId}`)} (-${severity}): ${t(
+          'combat.suffer.acceptedNoRollJournal'
+        )}]</b>&nbsp;</div>`
+      );
+      return;
+    }
+
+    // Rolled suffer moves (mandatory when cost.after <= 0)
     let baseVal = cost.after;
     let baseLabel = { key: 'combat.suffer.integrity' };
     if (moveId === 'endureHarm') {
@@ -584,6 +745,7 @@ export function useCombatUi() {
       stat,
       base: baseLabel,
       baseValue: baseVal,
+      meterAfterCost: cost.after,
       adds: 0,
       severity,
       targetName,
@@ -690,8 +852,44 @@ export function useCombatUi() {
     if (option.oracle) {
       const roll = d(100);
       const res = oracle.rollDetailed(ORACLE_IDS[option.oracle], roll);
-      group.oracleResult = { table: option.oracle, roll, text: res.result };
+      const followUp = interpretThresholdOracle(option.oracle, roll, entry.assetIdx);
+      if (followUp?.condition) {
+        ensureCombatExtras();
+        if (combat.value.transientConditions) {
+          combat.value.transientConditions[followUp.condition] = true;
+        }
+      }
+      group.oracleResult = { table: option.oracle, roll, text: res.result, followUp };
       writeJournal(`<div class="note oracle"><b>[${t(option.label.key)}: ${roll} — ${res.result}]</b>&nbsp;</div>`);
+    }
+
+    // Dynamic threshold trigger if picking "Suffer -1 additional" drops meter to 0
+    if (
+      entry.kind === 'suffer' &&
+      !entry.choices.some((g) => g.id === 'threshold') &&
+      (entry.moveId === 'endureHarm' || entry.moveId === 'endureStress' || entry.moveId === 'withstandDamage')
+    ) {
+      const meterAfter =
+        entry.moveId === 'endureHarm'
+          ? campaign.data.character.tracks.health.value
+          : entry.moveId === 'endureStress'
+            ? campaign.data.character.tracks.spirit.value
+            : entry.assetIdx !== undefined
+              ? campaign.data.character.assets[entry.assetIdx]?.track?.value ?? 1
+              : 1;
+      if (meterAfter <= 0) {
+        const impacted =
+          entry.moveId === 'endureHarm'
+            ? activeImpacts.value.wounded
+            : entry.moveId === 'endureStress'
+              ? activeImpacts.value.shaken
+              : Boolean(
+                  (entry.assetIdx !== undefined && campaign.data.character.assets[entry.assetIdx]?.battered) ||
+                    activeImpacts.value.battered
+                );
+        const threshold = buildThresholdGroup(entry.moveId, { impacted, assetIdx: entry.assetIdx });
+        if (threshold) entry.choices.push(threshold);
+      }
     }
 
     if (option.redirectSuffer) {
@@ -702,6 +900,107 @@ export function useCombatUi() {
         exclude: option.redirectSuffer.exclude,
         message: { key: 'combat.alerts.suffer', params: { n: option.redirectSuffer.severity } },
         resolved: false,
+      });
+    }
+  };
+
+  const markFollowUpDone = (groupId?: string): void => {
+    const entry = currentEntry.value;
+    if (!entry) return;
+    entry.choices.forEach((g) => {
+      if ((!groupId || g.id === groupId) && g.oracleResult?.followUp) {
+        g.oracleResult.followUp.done = true;
+      }
+    });
+  };
+
+  const triggerThresholdMove = (moveId: ThresholdMoveId, explicitAssetIdx?: number, groupId?: string): void => {
+    markFollowUpDone(groupId);
+    const char = campaign.data.character;
+    const assetIdx = explicitAssetIdx ?? currentEntry.value?.assetIdx;
+
+    if (moveId === 'overcomeDestruction') {
+      const bondsScore = Math.min(10, char.legacies.bonds.boxes.filter((b) => b.ticks >= 4).length);
+      const res = moveRoll(0, 0, 0, bondsScore);
+      const outcome = res.result as Outcome;
+      const parts = buildThresholdMoveOutcome('overcomeDestruction', outcome, assetIdx);
+      preOutcomeSnapshot.value = captureSnapshot();
+      applyEffects(parts.autoEffects);
+
+      pushEntry({
+        id: uid(),
+        kind: 'threshold',
+        moveId: 'overcomeDestruction',
+        createdAt: Date.now(),
+        base: { key: 'character.bonds' },
+        baseValue: bondsScore,
+        targetName: assetIdx !== undefined ? formatTargetName(char.assets[assetIdx]) : undefined,
+        assetIdx,
+        roll: res,
+        outcome,
+        progressRoll: true,
+        burnt: false,
+        costEffects: [],
+        autoEffects: parts.autoEffects,
+        choices: parts.choices,
+        alerts: parts.alerts,
+        notes: parts.notes,
+      });
+
+      const matchStr = res.challenge.match ? ` (${t('roll.outcomes.withMatch')})` : '';
+      writeJournal(
+        `<div class="note progressroll"><b>[${t('combat.moveTitles.overcomeDestruction')}: ${t(
+          `roll.outcomes.${outcome}`
+        )}${matchStr} (${res.action.score} vs ${res.challenge.die1.roll} | ${res.challenge.die2.roll})]</b>&nbsp;</div>`
+      );
+      return;
+    }
+
+    const heartVal = char.stats.heart;
+    const momentum = char.tracks.momentum.value;
+    const res = moveRoll(heartVal, 0, momentum);
+    const outcome = res.result as Outcome;
+    const parts = buildThresholdMoveOutcome(moveId, outcome, assetIdx);
+    preOutcomeSnapshot.value = captureSnapshot();
+    applyEffects(parts.autoEffects);
+
+    pushEntry({
+      id: uid(),
+      kind: 'threshold',
+      moveId,
+      createdAt: Date.now(),
+      stat: 'heart',
+      baseValue: heartVal,
+      adds: 0,
+      roll: res,
+      outcome,
+      burnt: false,
+      costEffects: [],
+      autoEffects: parts.autoEffects,
+      choices: parts.choices,
+      alerts: parts.alerts,
+      notes: parts.notes,
+    });
+
+    const matchStr = res.challenge.match ? ` (${t('roll.outcomes.withMatch')})` : '';
+    writeJournal(
+      `<div class="note roll"><b>[${t(`combat.moveTitles.${moveId}`)} (${t('stats.heart')}): ${t(
+        `roll.outcomes.${outcome}`
+      )}${matchStr} — ${res.action.score} vs ${res.challenge.die1.roll} | ${res.challenge.die2.roll}]</b>&nbsp;</div>`
+    );
+  };
+
+  const markVehicleCursed = (explicitAssetIdx?: number, groupId?: string): void => {
+    markFollowUpDone(groupId);
+    const assetIdx = explicitAssetIdx ?? currentEntry.value?.assetIdx ?? vehicles.value[selectedVehicleIdx.value]?.assetIdx;
+    applyEffects([{ type: 'impact', category: 'Current Vehicle', name: 'Cursed', value: true, assetIdx }]);
+    if (currentEntry.value) {
+      currentEntry.value.autoEffects.push({
+        type: 'impact',
+        category: 'Current Vehicle',
+        name: 'Cursed',
+        value: true,
+        assetIdx,
       });
     }
   };
@@ -753,23 +1052,25 @@ export function useCombatUi() {
         ? buildCombatOutcome(entry.moveId as CombatMoveId, entry.outcome, {
             objectiveIdx: entry.objectiveIdx ?? -1,
           })
-        : buildSufferOutcome(entry.moveId as SufferMoveId, entry.outcome, {
-            severity: entry.severity ?? 1,
-            before: 0,
-            min: 0,
-            after: entry.baseValue ?? 0,
-            assetIdx: entry.assetIdx,
-            impacted:
-              entry.moveId === 'endureHarm'
-                ? activeImpacts.value.wounded
-                : entry.moveId === 'endureStress'
-                  ? activeImpacts.value.shaken
-                  : entry.moveId === 'withstandDamage'
-                    ? activeImpacts.value.battered
-                    : false,
-            objectiveIdx: entry.objectiveIdx ?? -1,
-            match: entry.roll.challenge.match,
-          });
+        : entry.kind === 'threshold'
+          ? buildThresholdMoveOutcome(entry.moveId as ThresholdMoveId, entry.outcome, entry.assetIdx)
+          : buildSufferOutcome(entry.moveId as SufferMoveId, entry.outcome, {
+              severity: entry.severity ?? 1,
+              before: 0,
+              min: 0,
+              after: entry.meterAfterCost ?? entry.baseValue ?? 0,
+              assetIdx: entry.assetIdx,
+              impacted:
+                entry.moveId === 'endureHarm'
+                  ? activeImpacts.value.wounded
+                  : entry.moveId === 'endureStress'
+                    ? activeImpacts.value.shaken
+                    : entry.moveId === 'withstandDamage'
+                      ? activeImpacts.value.battered
+                      : false,
+              objectiveIdx: entry.objectiveIdx ?? -1,
+              match: entry.roll.challenge.match,
+            });
 
     entry.autoEffects = parts.autoEffects;
     entry.choices = parts.choices;
@@ -813,11 +1114,21 @@ export function useCombatUi() {
     removeObjective,
     updateObjective,
     setTargetObjective,
+    addTensionClock,
+    removeTensionClock,
+    advanceTensionClock,
+    updateTensionClockMode,
+    addFoe,
+    removeFoe,
+    updateFoe,
+    clearTransientCondition,
     adjustMeter,
     adjustMomentum,
     adjustAssetTrack,
     rollCombatMove,
     triggerSufferMove,
+    triggerThresholdMove,
+    markVehicleCursed,
     takeDecisiveAction,
     faceDefeat,
     selectChoice,

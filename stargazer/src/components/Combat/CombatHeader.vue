@@ -33,6 +33,20 @@
           {{ $t('combat.pendingBonus', { n: pendingBonus }) }}
           <q-tooltip>{{ $t('combat.pendingBonusTip') }}</q-tooltip>
         </q-chip>
+
+        <template v-for="cond in activeConditionKeys" :key="cond">
+          <q-chip
+            dense
+            removable
+            color="negative"
+            text-color="white"
+            icon="mdi-alert-circle"
+            class="text-weight-bold q-ma-none"
+            @remove="$emit('clear-condition', cond)"
+          >
+            {{ $t(`combat.conditions.${cond}`) }}
+          </q-chip>
+        </template>
       </div>
 
       <!-- Right: Adds + Journal Toggle + Global Roller -->
@@ -71,7 +85,10 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { computed, defineComponent, PropType } from 'vue';
+import { ITransientConditions } from 'src/components/models';
+
+type ConditionKey = keyof ITransientConditions;
 
 export default defineComponent({
   name: 'CombatHeader',
@@ -81,8 +98,20 @@ export default defineComponent({
     adds: { type: Number, default: 0 },
     logToJournal: { type: Boolean, default: true },
     rollerOpen: { type: Boolean, default: false },
+    transientConditions: { type: Object as PropType<ITransientConditions>, default: () => ({}) },
   },
-  emits: ['toggle-control', 'update:adds', 'update:logToJournal', 'toggle-roller'],
+  emits: ['toggle-control', 'update:adds', 'update:logToJournal', 'toggle-roller', 'clear-condition'],
+  setup(props) {
+    const activeConditionKeys = computed<ConditionKey[]>(() => {
+      const c = props.transientConditions || {};
+      const out: ConditionKey[] = [];
+      if (c.dying) out.push('dying');
+      if (c.unconscious) out.push('unconscious');
+      if (c.reeling) out.push('reeling');
+      return out;
+    });
+    return { activeConditionKeys };
+  },
 });
 </script>
 

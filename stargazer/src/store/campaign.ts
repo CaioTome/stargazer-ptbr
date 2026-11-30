@@ -193,6 +193,12 @@ export const useCampaign = defineStore({
           }
           if (!campaign.combat) {
             campaign.combat = NewCombatState();
+          } else {
+            if (!Array.isArray(campaign.combat.objectives)) campaign.combat.objectives = [];
+            if (!Array.isArray(campaign.combat.tensionClocks)) campaign.combat.tensionClocks = [];
+            if (!Array.isArray(campaign.combat.foes)) campaign.combat.foes = [];
+            if (typeof campaign.combat.notes !== 'string') campaign.combat.notes = '';
+            if (!campaign.combat.transientConditions) campaign.combat.transientConditions = {};
           }
           if (!campaign.relationships) {
             campaign.relationships = [];

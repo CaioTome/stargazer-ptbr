@@ -100,7 +100,7 @@
           </template>
 
           <div v-else class="text-caption text-grey-4 q-mt-xs">
-            {{ $t('combat.result.noRollMove') }}
+            {{ entry.acceptedWithoutRoll ? $t('combat.result.acceptedNoRoll') : $t('combat.result.noRollMove') }}
           </div>
 
           <!-- Cost Paid Chips -->
@@ -208,10 +208,88 @@
                   d100: {{ group.oracleResult.roll }}
                 </q-badge>
                 <span class="text-body2">{{ group.oracleResult.text }}</span>
+                <q-chip
+                  v-if="group.oracleResult.followUp?.condition"
+                  dense
+                  color="negative"
+                  text-color="white"
+                  icon="mdi-alert-circle"
+                  class="q-ma-none text-caption"
+                >
+                  {{ $t(`combat.conditions.${group.oracleResult.followUp.condition}`) }}
+                </q-chip>
               </div>
               <div v-if="criticalWarningKey(group.oracleResult)" class="text-caption text-negative text-weight-bold q-mt-xs">
                 <q-icon name="mdi-skull-crossbones" class="q-mr-xs" />
                 {{ $t(criticalWarningKey(group.oracleResult) || '') }}
+              </div>
+              <div v-if="group.oracleResult.followUp?.action" class="row q-gutter-xs q-mt-xs">
+                <q-btn
+                  v-if="group.oracleResult.followUp.action === 'faceDeath'"
+                  size="sm"
+                  unelevated
+                  no-caps
+                  color="negative"
+                  icon="mdi-skull"
+                  :label="$t('combat.result.actions.faceDeath')"
+                  :disable="group.oracleResult.followUp.done"
+                  @click="$emit('trigger-threshold', 'faceDeath', undefined, group.id)"
+                />
+                <q-btn
+                  v-else-if="group.oracleResult.followUp.action === 'faceDesolation'"
+                  size="sm"
+                  unelevated
+                  no-caps
+                  color="negative"
+                  icon="mdi-ghost"
+                  :label="$t('combat.result.actions.faceDesolation')"
+                  :disable="group.oracleResult.followUp.done"
+                  @click="$emit('trigger-threshold', 'faceDesolation', undefined, group.id)"
+                />
+                <q-btn
+                  v-else-if="group.oracleResult.followUp.action === 'overcomeDestruction'"
+                  size="sm"
+                  unelevated
+                  no-caps
+                  color="negative"
+                  icon="mdi-rocket-launch"
+                  :label="$t('combat.result.actions.overcomeDestruction')"
+                  :disable="group.oracleResult.followUp.done"
+                  @click="$emit('trigger-threshold', 'overcomeDestruction', group.oracleResult.followUp.assetIdx, group.id)"
+                />
+                <q-btn
+                  v-else-if="group.oracleResult.followUp.action === 'forsakeVow'"
+                  size="sm"
+                  unelevated
+                  no-caps
+                  color="warning"
+                  text-color="dark"
+                  icon="mdi-open-in-new"
+                  :label="$t('combat.result.actions.forsakeVow')"
+                  to="/challenges"
+                />
+                <q-btn
+                  v-else-if="group.oracleResult.followUp.action === 'brokenModule'"
+                  size="sm"
+                  unelevated
+                  no-caps
+                  color="warning"
+                  text-color="dark"
+                  icon="mdi-tools"
+                  :label="$t('combat.result.actions.brokenModule')"
+                  to="/assets"
+                />
+                <q-btn
+                  v-else-if="group.oracleResult.followUp.action === 'markCursed'"
+                  size="sm"
+                  unelevated
+                  no-caps
+                  color="negative"
+                  icon="mdi-alert-octagram"
+                  :label="$t('combat.result.actions.markCursed')"
+                  :disable="group.oracleResult.followUp.done"
+                  @click="$emit('mark-cursed', group.oracleResult.followUp.assetIdx, group.id)"
+                />
               </div>
             </div>
           </div>
@@ -337,7 +415,7 @@
 import { computed, defineComponent, PropType } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ISGAsset } from 'src/components/models';
-import { ICombatLogEntry, IOracleResult, Outcome, Tone } from './types';
+import { ICombatLogEntry, IOracleResult, Outcome, ThresholdMoveId, Tone } from './types';
 import { formatEffectChip } from './useCombatUi';
 
 export default defineComponent({
@@ -356,6 +434,10 @@ export default defineComponent({
     'select-choice': (groupId: string, optionId: string) => Boolean(groupId && optionId),
     'roll-oracle': (alertId: string) => Boolean(alertId),
     'focus-suffer': () => true,
+    'trigger-threshold': (moveId: ThresholdMoveId, assetIdx?: number, groupId?: string) =>
+      Boolean(moveId && (assetIdx === undefined || typeof assetIdx === 'number') && (groupId === undefined || typeof groupId === 'string')),
+    'mark-cursed': (assetIdx?: number, groupId?: string) =>
+      (assetIdx === undefined || typeof assetIdx === 'number') && (groupId === undefined || typeof groupId === 'string'),
   },
   setup(props) {
     const { t } = useI18n();

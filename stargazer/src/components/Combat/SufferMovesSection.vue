@@ -1,101 +1,158 @@
 <template>
   <div class="q-mt-md">
-    <div class="row items-center q-gutter-xs q-mb-xs">
-      <q-icon name="mdi-alert" color="negative" size="sm" />
-      <div class="text-subtitle1 text-weight-bold sf-header text-negative">{{ $t('combat.suffer.title') }}</div>
+    <!-- Header (clickable toggle when collapsible) -->
+    <div
+      class="row items-center justify-between q-gutter-xs q-mb-xs q-pa-xs rounded-borders"
+      :class="[
+        { 'cursor-pointer suffer-collapse-header': collapsible },
+        { 'suffer-collapse-header--alert': activeSufferAlert && !activeSufferAlert.resolved },
+      ]"
+      @click="collapsible ? (expanded = !expanded) : undefined"
+    >
+      <div class="row items-center q-gutter-xs">
+        <q-icon name="mdi-alert" color="negative" size="sm" />
+        <div class="text-subtitle1 text-weight-bold sf-header text-negative">{{ $t('combat.suffer.title') }}</div>
+        <q-badge v-if="activeSufferAlert && !activeSufferAlert.resolved" color="negative" text-color="white">
+          -{{ activeSufferAlert.severity ?? 1 }}
+        </q-badge>
+      </div>
+      <div v-if="collapsible" class="row items-center q-gutter-xs">
+        <span class="text-caption text-grey-4">{{ expanded ? $t('common.hide') : $t('common.show') }}</span>
+        <q-icon :name="expanded ? 'expand_less' : 'expand_more'" color="grey-4" />
+      </div>
     </div>
 
-    <div v-if="activeSufferAlert" class="suffer-hint-banner q-pa-xs q-px-sm rounded-borders q-mb-sm text-caption text-weight-bold">
-      <q-icon name="mdi-alert-outline" class="q-mr-xs" />
-      {{ $t('combat.suffer.activeAlertHint', { n: activeSufferAlert.severity ?? 1 }) }}
-    </div>
-
-    <div class="column q-gutter-sm">
-      <q-card
-        v-for="move in visibleMoves"
-        :key="move.id"
-        flat
-        bordered
-        class="asset-bg q-pa-sm suffer-card"
-        :class="{ 'suffer-card--alert': isCardEligible(move.id) }"
-      >
-        <!-- Header row -->
-        <div class="row items-center justify-between no-wrap q-gutter-xs">
-          <div class="row items-center q-gutter-xs col">
-            <q-icon :name="move.icon" color="negative" size="xs" />
-            <span class="text-subtitle2 text-weight-bold">{{ $t(`combat.suffer.moves.${move.id}.name`) }}</span>
-
-            <q-chip
-              v-for="badge in moveImpactBadges(move.id)"
-              :key="badge"
-              dense
-              color="negative"
-              text-color="white"
-              class="q-ma-none text-caption"
-            >
-              {{ badge }}
-            </q-chip>
-          </div>
-
-          <div class="row items-center q-gutter-xs col-auto">
-            <q-select
-              v-if="move.target === 'vehicle' && vehicles.length > 1"
-              :model-value="selectedVehicleIdx"
-              @update:model-value="(v) => $emit('update:selectedVehicleIdx', Number(v) || 0)"
-              :options="vehicleOpts"
-              map-options
-              emit-value
-              dense
-              outlined
-              style="min-width: 120px"
-              :label="$t('combat.suffer.selectVehicle')"
-            />
-            <q-select
-              v-if="move.target === 'companion' && companions.length > 1"
-              :model-value="selectedCompanionIdx"
-              @update:model-value="(v) => $emit('update:selectedCompanionIdx', Number(v) || 0)"
-              :options="companionOpts"
-              map-options
-              emit-value
-              dense
-              outlined
-              style="min-width: 120px"
-              :label="$t('combat.suffer.selectCompanion')"
-            />
-
-            <q-badge color="negative" text-color="white" class="text-weight-bold q-pa-xs">
-              {{ meterBadge(move.id) }}
-            </q-badge>
-          </div>
+    <q-slide-transition>
+      <div v-show="!collapsible || expanded">
+        <div
+          v-if="activeSufferAlert && !activeSufferAlert.resolved"
+          class="suffer-hint-banner q-pa-xs q-px-sm rounded-borders q-mb-sm text-caption text-weight-bold"
+        >
+          <q-icon name="mdi-alert-outline" class="q-mr-xs" />
+          {{ $t('combat.suffer.activeAlertHint', { n: activeSufferAlert.severity ?? 1 }) }}
         </div>
 
-        <!-- Formula / Description -->
-        <div class="text-caption text-grey-4 q-mb-xs">
-          {{ $t(`combat.suffer.moves.${move.id}.desc`) }} · {{ formulaText(move) }}
-        </div>
-
-        <!-- Severity Buttons -->
-        <div class="row q-gutter-xs">
-          <q-btn
-            v-for="sev in severities"
-            :key="sev"
-            size="sm"
-            color="negative"
+        <!-- Resist vs Accept Cost Mode Toggle -->
+        <div class="row items-center justify-between q-mb-sm q-gutter-xs">
+          <span class="text-caption text-grey-4">{{ $t('combat.suffer.resistModeLabel') }}</span>
+          <q-btn-toggle
+            v-model="rollToResist"
+            dense
             no-caps
-            :unelevated="isHighlighted(move.id, sev)"
-            :outline="!isHighlighted(move.id, sev)"
-            :class="['col', { 'sf-severity-pulse': isHighlighted(move.id, sev) }]"
-            :label="$t(`combat.suffer.severity.${sev}`)"
-            @click="onSufferClick(move.id, sev)"
+            unelevated
+            size="sm"
+            toggle-color="primary"
+            toggle-text-color="dark"
+            color="grey-9"
+            text-color="grey-3"
+            :options="[
+              { label: $t('combat.suffer.modeResist'), value: true },
+              { label: $t('combat.suffer.modeAccept'), value: false },
+            ]"
           />
         </div>
-      </q-card>
-    </div>
+
+        <div class="column q-gutter-sm">
+          <q-card
+            v-for="move in visibleMoves"
+            :key="move.id"
+            flat
+            bordered
+            class="asset-bg q-pa-sm suffer-card"
+            :class="{
+              'suffer-card--alert': isCardEligible(move.id) || highlightMove === move.id,
+            }"
+          >
+            <!-- Header row -->
+            <div class="row items-center justify-between no-wrap q-gutter-xs">
+              <div class="row items-center q-gutter-xs col">
+                <q-icon :name="move.icon" color="negative" size="xs" />
+                <span class="text-subtitle2 text-weight-bold">{{ $t(`combat.suffer.moves.${move.id}.name`) }}</span>
+
+                <q-chip
+                  v-for="badge in moveImpactBadges(move.id)"
+                  :key="badge"
+                  dense
+                  color="negative"
+                  text-color="white"
+                  class="q-ma-none text-caption"
+                >
+                  {{ badge }}
+                </q-chip>
+
+                <q-chip
+                  v-if="move.rolls && currentMeterValue(move.id) <= 0"
+                  dense
+                  outline
+                  color="warning"
+                  icon="mdi-dice-6"
+                  class="q-ma-none text-caption"
+                >
+                  {{ $t('combat.suffer.rollRequired') }}
+                </q-chip>
+              </div>
+
+              <div class="row items-center q-gutter-xs col-auto">
+                <q-select
+                  v-if="move.target === 'vehicle' && vehicles.length > 1"
+                  :model-value="selectedVehicleIdx"
+                  @update:model-value="(v) => $emit('update:selectedVehicleIdx', Number(v) || 0)"
+                  :options="vehicleOpts"
+                  map-options
+                  emit-value
+                  dense
+                  outlined
+                  style="min-width: 120px"
+                  :label="$t('combat.suffer.selectVehicle')"
+                />
+                <q-select
+                  v-if="move.target === 'companion' && companions.length > 1"
+                  :model-value="selectedCompanionIdx"
+                  @update:model-value="(v) => $emit('update:selectedCompanionIdx', Number(v) || 0)"
+                  :options="companionOpts"
+                  map-options
+                  emit-value
+                  dense
+                  outlined
+                  style="min-width: 120px"
+                  :label="$t('combat.suffer.selectCompanion')"
+                />
+
+                <q-badge color="negative" text-color="white" class="text-weight-bold q-pa-xs">
+                  {{ meterBadge(move.id) }}
+                </q-badge>
+              </div>
+            </div>
+
+            <!-- Formula / Description -->
+            <div class="text-caption text-grey-4 q-mb-xs">
+              {{ $t(`combat.suffer.moves.${move.id}.desc`) }} · {{ formulaText(move) }}
+            </div>
+
+            <!-- Severity Buttons -->
+            <div class="row q-gutter-xs">
+              <q-btn
+                v-for="sev in severities"
+                :key="sev"
+                size="sm"
+                color="negative"
+                no-caps
+                :unelevated="isHighlighted(move.id, sev)"
+                :outline="!isHighlighted(move.id, sev)"
+                :class="['col', { 'sf-severity-pulse': isHighlighted(move.id, sev) }]"
+                :label="severityLabel(move, sev)"
+                @click="onSufferClick(move.id, sev)"
+              />
+            </div>
+          </q-card>
+        </div>
+      </div>
+    </q-slide-transition>
   </div>
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, PropType } from 'vue';
+import { computed, defineComponent, PropType, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IStats, ITracks } from 'src/components/models';
 import { ISufferMoveDef, SEVERITIES, SUFFER_MOVES } from './rules';
@@ -122,15 +179,34 @@ export default defineComponent({
     selectedVehicleIdx: { type: Number, default: 0 },
     selectedCompanionIdx: { type: Number, default: 0 },
     activeSufferAlert: { type: Object as PropType<ICombatAlert | null>, default: null },
+    collapsible: { type: Boolean, default: true },
+    highlightMove: { type: String as PropType<SufferMoveId | undefined>, default: undefined },
   },
   emits: {
-    suffer: (moveId: SufferMoveId, severity: Severity, assetIdx?: number) =>
-      Boolean(moveId && severity && (assetIdx === undefined || typeof assetIdx === 'number')),
+    suffer: (moveId: SufferMoveId, severity: Severity, assetIdx?: number, rollToResist?: boolean) =>
+      Boolean(
+        moveId &&
+          severity &&
+          (assetIdx === undefined || typeof assetIdx === 'number') &&
+          (rollToResist === undefined || typeof rollToResist === 'boolean')
+      ),
     'update:selectedVehicleIdx': (idx: number) => typeof idx === 'number',
     'update:selectedCompanionIdx': (idx: number) => typeof idx === 'number',
   },
   setup(props, { emit }) {
     const { t } = useI18n();
+    const expanded = ref(!props.collapsible);
+    const rollToResist = ref(true);
+
+    watch(
+      () => props.activeSufferAlert,
+      (val) => {
+        if (val && !val.resolved) {
+          expanded.value = true;
+        }
+      },
+      { immediate: true }
+    );
 
     const visibleMoves = computed(() =>
       SUFFER_MOVES.filter((m) => {
@@ -145,6 +221,15 @@ export default defineComponent({
 
     const currentVehicle = computed(() => props.vehicles[props.selectedVehicleIdx]);
     const currentCompanion = computed(() => props.companions[props.selectedCompanionIdx]);
+
+    const currentMeterValue = (id: SufferMoveId): number => {
+      if (id === 'endureHarm') return props.tracks.health.value;
+      if (id === 'endureStress') return props.tracks.spirit.value;
+      if (id === 'sacrificeResources') return props.tracks.supply.value;
+      if (id === 'loseMomentum') return props.tracks.momentum.value;
+      if (id === 'withstandDamage') return currentVehicle.value?.value ?? 0;
+      return currentCompanion.value?.value ?? 0;
+    };
 
     const meterBadge = (id: SufferMoveId): string => {
       if (id === 'endureHarm') return `${props.tracks.health.value}/${props.tracks.health.max}`;
@@ -225,23 +310,35 @@ export default defineComponent({
     const isHighlighted = (id: SufferMoveId, sev: Severity): boolean =>
       Boolean(isCardEligible(id) && props.activeSufferAlert?.severity === sev);
 
+    const severityLabel = (move: ISufferMoveDef, sev: Severity): string => {
+      const base = t(`combat.suffer.severity.${sev}`);
+      if (move.rolls && !rollToResist.value && currentMeterValue(move.id) - sev <= 0) {
+        return `${base} · 🎲`;
+      }
+      return base;
+    };
+
     const onSufferClick = (id: SufferMoveId, sev: Severity): void => {
       let assetIdx: number | undefined;
       if (id === 'withstandDamage') assetIdx = currentVehicle.value?.assetIdx;
       else if (id === 'companionHit') assetIdx = currentCompanion.value?.assetIdx;
-      emit('suffer', id, sev, assetIdx);
+      emit('suffer', id, sev, assetIdx, rollToResist.value);
     };
 
     return {
+      expanded,
+      rollToResist,
       severities: SEVERITIES,
       visibleMoves,
       vehicleOpts,
       companionOpts,
+      currentMeterValue,
       meterBadge,
       moveImpactBadges,
       formulaText,
       isCardEligible,
       isHighlighted,
+      severityLabel,
       onSufferClick,
     };
   },
@@ -249,6 +346,16 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+.suffer-collapse-header {
+  border: 1px solid rgba(191, 97, 106, 0.35);
+  background: rgba(191, 97, 106, 0.08);
+
+  &--alert {
+    border-color: $negative;
+    background: rgba(191, 97, 106, 0.2);
+  }
+}
+
 .suffer-card {
   border: 1px solid rgba(191, 97, 106, 0.55);
   background: rgba(191, 97, 106, 0.07);

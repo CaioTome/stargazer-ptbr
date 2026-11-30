@@ -384,9 +384,36 @@ export interface IRelationship {
 }
 
 // Campaign
+export type TensionClockMode = 'manual' | 'onFailOrWeak' | 'rollEachAction';
+
+export interface ICombatTensionClock {
+  id: string;
+  name: string;
+  segments: 4 | 6;
+  filled: number;
+  mode: TensionClockMode;
+}
+
+export interface ICombatFoe {
+  name: string;
+  rank: number;
+  disposition?: string;
+  notes?: string;
+}
+
+export interface ITransientConditions {
+  dying?: boolean;
+  unconscious?: boolean;
+  reeling?: boolean;
+}
+
 export interface ICombatState {
   inControl: boolean;
   objectives: IProgressTrack[];
+  tensionClocks?: ICombatTensionClock[];
+  foes?: ICombatFoe[];
+  notes?: string;
+  transientConditions?: ITransientConditions;
 }
 
 export interface ICampaign {

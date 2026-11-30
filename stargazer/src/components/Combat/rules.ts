@@ -14,10 +14,13 @@ import {
   IChoiceOption,
   ICombatAlert,
   INote,
+  IOracleFollowUp,
+  OracleKey,
   Outcome,
   Severity,
   StatKey,
   SufferMoveId,
+  ThresholdMoveId,
 } from './types';
 
 const ALL_STATS: StatKey[] = ['edge', 'heart', 'iron', 'shadow', 'wits'];
@@ -613,50 +616,222 @@ export const buildSufferOutcome = (
       )
     );
 
-    if (ctx.after <= 0 && r.lasting && r.table) {
-      const impactFx = (i: { category: string; name: string }): CombatEffect => ({
-        type: 'impact',
-        category: i.category,
-        name: i.name,
-        value: true,
-        assetIdx: ctx.assetIdx,
-      });
-      const threshold = group(
-        'threshold',
+    if (ctx.after <= 0) {
+      const threshold = buildThresholdGroup(moveId, { impacted: ctx.impacted, assetIdx: ctx.assetIdx });
+      if (threshold) p.choices.push(threshold);
+    }
+  }
+  return p;
+};
+
+/** Builds the meter-at-0 threshold choice group for rolled suffer moves. */
+export const buildThresholdGroup = (
+  moveId: SufferMoveId,
+  opts: { impacted: boolean; assetIdx?: number }
+): IChoiceGroup | null => {
+  const r = RECOVERY[moveId];
+  if (!r || !r.lasting || !r.table) return null;
+  const impactFx = (i: { category: string; name: string }): CombatEffect => ({
+    type: 'impact',
+    category: i.category,
+    name: i.name,
+    value: true,
+    assetIdx: opts.assetIdx,
+  });
+  const threshold = group(
+    'threshold',
+    1,
+    [
+      {
+        id: 'impact',
+        label: { key: r.impact.labelKey },
+        icon: 'mdi-bandage',
+        tone: 'negative',
+        effects: [impactFx(r.impact)],
+        disabled: opts.impacted,
+        disabledReason: { key: 'combat.notes.alreadyMarked' },
+      },
+      {
+        id: 'lasting',
+        label: { key: r.lasting.labelKey },
+        icon: 'mdi-skull-crossbones',
+        tone: 'negative',
+        effects: [impactFx(r.lasting)],
+      },
+      {
+        id: 'table',
+        label: { key: `combat.choices.rollTable.${r.table}` },
+        icon: 'mdi-dice-multiple',
+        tone: 'warning',
+        effects: [],
+        oracle: r.table,
+      },
+    ],
+    true,
+    'threshold'
+  );
+  threshold.title = { key: 'combat.groups.threshold' };
+  threshold.hint = { key: `combat.groups.thresholdHint.${moveId}` };
+  return threshold;
+};
+
+/** Interprets d100 threshold oracle rolls for actionable follow-ups & conditions. */
+export const interpretThresholdOracle = (
+  table: OracleKey,
+  roll: number,
+  assetIdx?: number
+): IOracleFollowUp | undefined => {
+  if (table === 'endureHarm') {
+    if (roll <= 10) return { action: 'faceDeath' };
+    if (roll <= 20) return { action: 'faceDeath', condition: 'dying' };
+    if (roll <= 35) return { action: 'faceDeath', condition: 'unconscious' };
+    if (roll <= 50) return { condition: 'reeling' };
+  } else if (table === 'endureStress') {
+    if (roll <= 10) return { action: 'faceDesolation' };
+    if (roll <= 25) return { action: 'forsakeVow' };
+  } else if (table === 'withstandDamage') {
+    if (roll <= 25) return { action: 'overcomeDestruction', assetIdx };
+    if (roll <= 40) return { action: 'brokenModule', assetIdx };
+    if (roll <= 55) return { action: 'markCursed', assetIdx };
+  }
+  return undefined;
+};
+
+/** Outcome rules for chained threshold moves: Face Death, Face Desolation, Overcome Destruction. */
+export const buildThresholdMoveOutcome = (
+  moveId: ThresholdMoveId,
+  outcome: Outcome,
+  assetIdx?: number
+): IOutcomeParts => {
+  const p = emptyParts();
+  if (moveId === 'faceDeath') {
+    if (outcome === 'Strong Hit') {
+      p.notes.push({ label: { key: 'combat.notes.deathRejected' }, tone: 'positive', icon: 'mdi-heart-pulse' });
+    } else if (outcome === 'Weak Hit') {
+      const g = group(
+        'faceDeathWeak',
         1,
         [
           {
-            id: 'impact',
-            label: { key: r.impact.labelKey },
-            icon: 'mdi-bandage',
-            tone: 'negative',
-            effects: [impactFx(r.impact)],
-            disabled: ctx.impacted,
-            disabledReason: { key: 'combat.notes.alreadyMarked' },
+            id: 'deathBoundVow',
+            label: { key: 'combat.choices.deathBoundVow' },
+            icon: 'mdi-sword-cross',
+            tone: 'warning',
+            effects: [{ type: 'extremeVow', nameKey: 'combat.vows.deathBoundTitle' }],
           },
           {
-            id: 'lasting',
-            label: { key: r.lasting.labelKey },
+            id: 'markDoomed',
+            label: { key: 'combat.choices.markDoomed' },
             icon: 'mdi-skull-crossbones',
             tone: 'negative',
-            effects: [impactFx(r.lasting)],
-          },
-          {
-            id: 'table',
-            label: { key: `combat.choices.rollTable.${r.table}` },
-            icon: 'mdi-dice-multiple',
-            tone: 'warning',
-            effects: [],
-            oracle: r.table,
+            effects: [{ type: 'impact', category: 'Burdens', name: 'Doomed', value: true }],
           },
         ],
         true,
         'threshold'
       );
-      threshold.title = { key: 'combat.groups.threshold' };
-      threshold.hint = { key: `combat.groups.thresholdHint.${moveId}` };
-      p.choices.push(threshold);
+      g.title = { key: 'combat.groups.thresholdOutcome' };
+      p.choices.push(g);
+    } else {
+      p.autoEffects.push({ type: 'impact', category: 'Burdens', name: 'Doomed', value: true });
+      p.notes.push({ label: { key: 'combat.notes.succumbedDeath' }, tone: 'negative', icon: 'mdi-skull' });
     }
+    return p;
+  }
+
+  if (moveId === 'faceDesolation') {
+    if (outcome === 'Strong Hit') {
+      p.notes.push({ label: { key: 'combat.notes.desolationResisted' }, tone: 'positive', icon: 'mdi-brain' });
+    } else if (outcome === 'Weak Hit') {
+      const g = group(
+        'faceDesolationWeak',
+        1,
+        [
+          {
+            id: 'markTormented',
+            label: { key: 'combat.choices.markTormented' },
+            icon: 'mdi-ghost',
+            tone: 'negative',
+            effects: [{ type: 'impact', category: 'Burdens', name: 'Tormented', value: true }],
+          },
+          {
+            id: 'desolationVow',
+            label: { key: 'combat.choices.desolationVow' },
+            icon: 'mdi-sword-cross',
+            tone: 'warning',
+            effects: [{ type: 'extremeVow', nameKey: 'combat.vows.desolationTitle' }],
+          },
+        ],
+        true,
+        'threshold'
+      );
+      g.title = { key: 'combat.groups.thresholdOutcome' };
+      p.choices.push(g);
+    } else {
+      p.autoEffects.push({ type: 'impact', category: 'Burdens', name: 'Tormented', value: true });
+      p.notes.push({ label: { key: 'combat.notes.succumbedDesolation' }, tone: 'negative', icon: 'mdi-ghost' });
+    }
+    return p;
+  }
+
+  // Overcome Destruction
+  if (outcome === 'Strong Hit') {
+    p.notes.push({ label: { key: 'combat.notes.destructionAvoided' }, tone: 'positive', icon: 'mdi-rocket-launch' });
+    p.choices.push(
+      group('overcomeStrong', 1, [
+        {
+          id: 'recoverIntegrity',
+          label: { key: 'combat.choices.rerouteSystems' },
+          icon: 'mdi-wrench',
+          tone: 'positive',
+          effects: assetIdx !== undefined ? [{ type: 'assetTrack', assetIdx, delta: 1 }] : [],
+          disabled: assetIdx === undefined,
+        },
+        { id: 'pressOn', label: { key: 'combat.choices.pressOn' }, icon: 'mdi-arrow-right', effects: [] },
+      ])
+    );
+  } else {
+    if (outcome === 'Miss' && assetIdx !== undefined) {
+      p.autoEffects.push({ type: 'impact', category: 'Current Vehicle', name: 'Battered', value: true, assetIdx });
+    }
+    const g = group(
+      'overcomeCost',
+      1,
+      [
+        {
+          id: 'destructionVow',
+          label: { key: 'combat.choices.destructionVow' },
+          icon: 'mdi-sword-cross',
+          tone: 'warning',
+          effects: [{ type: 'extremeVow', nameKey: 'combat.vows.destructionTitle' }],
+        },
+        {
+          id: 'markIndebted',
+          label: { key: 'combat.choices.markIndebted' },
+          icon: 'mdi-cash-remove',
+          tone: 'negative',
+          effects: [{ type: 'impact', category: 'Burdens', name: 'Indebted', value: true }],
+        },
+        {
+          id: 'markDoomed',
+          label: { key: 'combat.choices.markDoomed' },
+          icon: 'mdi-skull-crossbones',
+          tone: 'negative',
+          effects: [{ type: 'impact', category: 'Burdens', name: 'Doomed', value: true }],
+        },
+        {
+          id: 'markTormented',
+          label: { key: 'combat.choices.markTormented' },
+          icon: 'mdi-ghost',
+          tone: 'negative',
+          effects: [{ type: 'impact', category: 'Burdens', name: 'Tormented', value: true }],
+        },
+      ],
+      true,
+      'threshold'
+    );
+    g.title = { key: 'combat.groups.thresholdOutcome' };
+    p.choices.push(g);
   }
   return p;
 };

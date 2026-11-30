@@ -7,10 +7,12 @@
       :adds="ui.combatAdds.value"
       :log-to-journal="ui.logToJournal.value"
       :roller-open="showRoller"
+      :transient-conditions="ui.combat.value.transientConditions"
       @toggle-control="ui.toggleControl"
       @update:adds="(v) => (ui.combatAdds.value = v)"
       @update:logToJournal="(v) => (ui.logToJournal.value = v)"
       @toggle-roller="showRoller = !showRoller"
+      @clear-condition="ui.clearTransientCondition"
     />
 
     <!-- Zone 2: Result Card (75% / 25%) -->
@@ -26,11 +28,13 @@
       @select-choice="ui.selectChoice"
       @roll-oracle="ui.rollAlertOracle"
       @focus-suffer="scrollToSuffer"
+      @trigger-threshold="onTriggerThreshold"
+      @mark-cursed="ui.markVehicleCursed"
     />
 
     <!-- Zone 3: 2-Column Responsive Grid -->
     <div class="row q-col-gutter-md">
-      <!-- Left Column: Combat Actions + Suffer Moves -->
+      <!-- Left Column: Combat Actions + Collapsible Suffer Moves -->
       <div class="col-12 col-md-6">
         <combat-actions-section
           :in-control="ui.combat.value.inControl"
@@ -57,7 +61,7 @@
         </div>
       </div>
 
-      <!-- Right Column: Combat Objectives -->
+      <!-- Right Column: Combat Objectives + Tension Clocks + Foes/Notes -->
       <div class="col-12 col-md-6">
         <combat-objectives-section
           :objectives="ui.combat.value.objectives"
@@ -70,6 +74,24 @@
           @update-objective="ui.updateObjective"
           @decisive-action="onTakeDecisiveAction"
           @face-defeat="onFaceDefeat"
+        />
+
+        <combat-tension-clocks
+          :clocks="ui.combat.value.tensionClocks || []"
+          :edit-mode="config.data.edit"
+          @add="ui.addTensionClock"
+          @remove="ui.removeTensionClock"
+          @advance="ui.advanceTensionClock"
+          @update-mode="ui.updateTensionClockMode"
+        />
+
+        <combat-foes-notes
+          :foes="ui.combat.value.foes || []"
+          :notes="ui.combat.value.notes || ''"
+          @add-foe="ui.addFoe"
+          @remove-foe="ui.removeFoe"
+          @update-foe="ui.updateFoe"
+          @update:notes="(val) => (ui.combat.value.notes = val)"
         />
       </div>
     </div>
@@ -91,7 +113,7 @@
 import { defineComponent, nextTick, ref } from 'vue';
 import { useConfig } from 'src/store/config';
 import { showRoller } from 'src/lib/ui';
-import { CombatMoveId, Severity, StatKey, SufferMoveId } from './types';
+import { CombatMoveId, Severity, StatKey, SufferMoveId, ThresholdMoveId } from './types';
 import { useCombatUi } from './useCombatUi';
 
 import CombatHeader from './CombatHeader.vue';
@@ -99,6 +121,8 @@ import CombatResultCard from './CombatResultCard.vue';
 import CombatActionsSection from './CombatActionsSection.vue';
 import SufferMovesSection from './SufferMovesSection.vue';
 import CombatObjectivesSection from './CombatObjectivesSection.vue';
+import CombatTensionClocks from './CombatTensionClocks.vue';
+import CombatFoesNotes from './CombatFoesNotes.vue';
 import CombatResourceBar from './CombatResourceBar.vue';
 
 export default defineComponent({
@@ -109,6 +133,8 @@ export default defineComponent({
     CombatActionsSection,
     SufferMovesSection,
     CombatObjectivesSection,
+    CombatTensionClocks,
+    CombatFoesNotes,
     CombatResourceBar,
   },
   setup() {
@@ -131,8 +157,18 @@ export default defineComponent({
       scrollToTop();
     };
 
-    const onTriggerSufferMove = (moveId: SufferMoveId, severity: Severity, assetIdx?: number): void => {
-      ui.triggerSufferMove(moveId, severity, assetIdx);
+    const onTriggerSufferMove = (
+      moveId: SufferMoveId,
+      severity: Severity,
+      assetIdx?: number,
+      rollToResist?: boolean
+    ): void => {
+      ui.triggerSufferMove(moveId, severity, assetIdx, { rollToResist });
+      scrollToTop();
+    };
+
+    const onTriggerThreshold = (moveId: ThresholdMoveId, assetIdx?: number, groupId?: string): void => {
+      ui.triggerThresholdMove(moveId, assetIdx, groupId);
       scrollToTop();
     };
 
@@ -154,6 +190,7 @@ export default defineComponent({
       scrollToSuffer,
       onRollCombatMove,
       onTriggerSufferMove,
+      onTriggerThreshold,
       onTakeDecisiveAction,
       onFaceDefeat,
     };
