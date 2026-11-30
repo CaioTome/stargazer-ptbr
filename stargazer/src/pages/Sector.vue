@@ -75,7 +75,7 @@
     </div>
 
     <div class="row justify-center q-mb-sm">
-      <hex-map :searchResults="results" />
+      <hex-map :searchResults="mapSearchResults" />
     </div>
 
     <div class="row q-gutter-sm q-mb-sm" v-if="$q.screen.gt.xs">
@@ -122,7 +122,12 @@
     <div class="column q-mt-md">
       <!--Raw: {{ results }}-->
       <div v-if="results">
-        <q-expansion-item class="q-mb-lg" v-for="(sector, sID) in results" :key="sID">
+        <q-expansion-item
+          class="q-mb-lg"
+          v-for="(sector, sID) in results"
+          :key="sID"
+          v-model="openSectors[String(sID)]"
+        >
           <template v-slot:header>
             <div class="text-h4 sf-header col-grow">
               {{ $t('sector.sectorHeader', { name: campaign.data.sectors[+sID].name }) }}
@@ -136,6 +141,7 @@
             flat
             v-for="(cell, cID) in sector"
             :key="cID"
+            v-model="openCells[`${sID}:${cID}`]"
           >
             <template v-slot:header>
               <div class="card-bg sf-header text-h5 q-pa-none col-grow">
@@ -242,7 +248,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, computed, ref } from 'vue';
+import { defineComponent, computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import {
@@ -418,6 +424,17 @@ export default defineComponent({
       return res;
     });
 
+    const hasActiveSearch = computed((): boolean => {
+      return (searchText.value || '').trim().length > 0 || applyFilters.value;
+    });
+
+    const mapSearchResults = computed((): ISearchResults => {
+      return hasActiveSearch.value ? results.value : ({} as ISearchResults);
+    });
+
+    const openSectors = ref<Record<string, boolean>>({ [String(config.data.sector)]: true });
+    const openCells = ref<Record<string, boolean>>({});
+
     const show = {
       star: (o: IStar): boolean => {
         if (applyFilters.value && !filters.value.includes(ESectorOpts.Stars)) return false;
@@ -473,6 +490,29 @@ export default defineComponent({
       },
     };
 
+    watch(
+      () => config.data.sector,
+      (idx) => {
+        openSectors.value[String(idx)] = true;
+      }
+    );
+    watch([hasActiveSearch, results], ([active]) => {
+      if (!active) {
+        openCells.value = {};
+        return;
+      }
+      const nextCells: Record<string, boolean> = {};
+      Object.keys(results.value).forEach((sID) => {
+        openSectors.value[sID] = true;
+        const sector = results.value[+sID];
+        if (!sector) return;
+        Object.keys(sector).forEach((cID) => {
+          nextCells[`${sID}:${cID}`] = true;
+        });
+      });
+      openCells.value = nextCells;
+    });
+
     return {
       campaign,
       config,
@@ -493,6 +533,9 @@ export default defineComponent({
       applyFilters,
       ESectorOpts,
       results,
+      mapSearchResults,
+      openSectors,
+      openCells,
     };
   },
 });

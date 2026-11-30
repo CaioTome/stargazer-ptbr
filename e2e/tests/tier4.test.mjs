@@ -821,9 +821,12 @@ test('T4-06: Migração de Save Legado (Pré-i18n) + Backup/Restore JSON em PT-B
     assert.equal(restored[0].journal[0].title, 'Log Legado');
     assert.equal(restored[0].truths.cataclysm, 'The sun burned out.');
 
-    // Verify Sector renders cleanly in PT-BR after restore
+    // Verify Sector renders cleanly in PT-BR after restore (only cell name on map; planet inside cell accordion)
     await sess.page.locator('a[href="#/sector"]').click();
     await sess.page.locator('.hexmap svg').waitFor({ state: 'visible', timeout: 5000 });
+    assert.ok((await sess.page.locator('.q-page').first().innerText()).includes('Dust Station'));
+    assert.equal(await sess.page.locator('.hexmap svg text.search-label').count(), 0);
+    await ensureExpansionOpen(sess.page.locator('.q-page .q-expansion-item .q-expansion-item').first());
     assert.ok((await sess.page.locator('.q-page').first().innerText()).includes('Aridia'));
 
     assertNoConsoleOrPageErrors(sess);

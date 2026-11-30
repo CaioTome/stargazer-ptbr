@@ -356,39 +356,15 @@ export default defineComponent({
 
     const renderSearch = () => {
       if (!map) return;
-      //clear existing search labels
       map.find('.search-label').forEach((i) => i.remove());
+      map.find('.search-match').forEach((i) => i.removeClass('search-match'));
 
-      if (!(props.searchResults != {} && props.searchResults[config.data.sector])) return;
+      const sectorResults = props.searchResults?.[config.data.sector];
+      if (!sectorResults) return;
 
-      // Add search results
-      Object.keys(props.searchResults[config.data.sector]).forEach((id) => {
-        const cellData = campaign.data.sectors[config.data.sector].cells[id];
-        if (cellData) {
-          const { x, y } = getXY(id);
-          const cell = props.searchResults[config.data.sector][id];
-          const shownLabel =
-            config.data.map.showLabels !== false && cellData.name?.trim() && cellData.name !== id
-              ? cellData.name.trim()
-              : '';
-
-          if (map.find(`.${id}`).length > 0) {
-            SVG()
-              .text(function (add) {
-                Object.keys(cell).forEach((oType) => {
-                  cell[oType].forEach((i) => {
-                    const c = cellData[oType as ESectorOpts][i];
-                    if (c && c.name !== shownLabel) {
-                      add.tspan(c.name).stroke({ color: 'black', width: 1 }).fill(colours[oType]).newLine();
-                    }
-                  });
-                });
-              })
-              .addClass('search-label')
-              .addTo(map)
-              .move(x, y + config.data.map.hexSize * 2)
-              .font({ size: config.data.map.hexSize * 0.7, weight: 'bold' });
-          }
+      Object.keys(sectorResults).forEach((id) => {
+        if (campaign.data.sectors[config.data.sector].cells[id]) {
+          map.find(`.${id}`).forEach((hexEl) => hexEl.addClass('search-match'));
         }
       });
     };
@@ -619,6 +595,10 @@ svg polygon.hex
   stroke: $secondary
   stroke-width: 1pt
 
-svg .search-label, .label
+svg polygon.hex.search-match
+  stroke: #ebcb8b
+  stroke-width: 2.5pt
+
+svg .label
   paint-order: stroke fill
 </style>

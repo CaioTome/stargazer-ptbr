@@ -186,6 +186,37 @@ test('T5-03: Factions & Relationships Generator, NameInput & Sector System Gener
     });
     assert.ok(Object.values(cellSaved[0].sectors[0].cells).some((c) => c.stars?.length > 0));
     await cellDlg.locator('button:has(.q-icon:text-is("close"))').first().click();
+    await cellDlg.waitFor({ state: 'hidden', timeout: 5000 });
+
+    // Only the cell's own name should appear on HexMap (no .search-label or generated object labels)
+    assert.equal(await sess.page.locator('.hexmap svg text.search-label').count(), 0, 'HexMap must not render object search labels');
+    assert.equal(await sess.page.locator('.hexmap svg text').count(), 1, 'HexMap must only render the single cell label');
+
+    // Open a second cell, generate a Planet via Oracle without naming the cell, verify no label is added to HexMap
+    await sess.page.mouse.click(hexBox.x + 200, hexBox.y + 80);
+    await sess.page.waitForTimeout(100);
+    await sess.page.mouse.click(hexBox.x + 200, hexBox.y + 80);
+    const secondDlg = sess.page.locator('.q-dialog:visible').last();
+    await secondDlg.waitFor({ state: 'visible', timeout: 5000 });
+    await secondDlg.locator('.q-select').nth(1).click();
+    const addMenu = sess.page.locator('.q-menu:visible').last();
+    await addMenu.waitFor({ state: 'visible', timeout: 5000 });
+    await addMenu.locator('.q-item').filter({ hasText: /^(planet|planeta)$/i }).first().click();
+    await secondDlg.locator('button:has(i.mdi-dice-6)').first().click();
+    await sess.page.waitForTimeout(200);
+    await secondDlg.locator('button:has(.q-icon:text-is("close"))').first().click();
+    await secondDlg.waitFor({ state: 'hidden', timeout: 5000 });
+    assert.equal(await sess.page.locator('.hexmap svg text').count(), 1, 'Generated object in unnamed cell must not add a label on HexMap');
+
+    // Disable "Mostrar Nomes das Células" and verify all map text labels disappear
+    await sess.page.locator('button:has(i.mdi-cog)').first().click();
+    const cfgDlg = sess.page.locator('.q-dialog:visible').last();
+    await cfgDlg.waitFor({ state: 'visible', timeout: 5000 });
+    await cfgDlg.locator('.q-toggle').nth(2).click();
+    await sess.page.waitForTimeout(200);
+    await cfgDlg.locator('button:has(.q-icon:text-is("close"))').first().click();
+    await cfgDlg.waitFor({ state: 'hidden', timeout: 5000 });
+    assert.equal(await sess.page.locator('.hexmap svg text').count(), 0, 'Disabling showLabels must hide all cell names on HexMap');
 
     assertNoConsoleOrPageErrors(sess);
   } finally {
