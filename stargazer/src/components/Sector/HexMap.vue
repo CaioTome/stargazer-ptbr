@@ -336,19 +336,19 @@ export default defineComponent({
       const cells = campaign.data.sectors[config.data.sector].cells;
       Object.keys(cells).forEach((id) => {
         const c = cells[id];
+        const customName = c.name?.trim();
+        if (!customName || customName === id) return;
 
-        if (c.stat === ECellStatus.Location) {
-          const { label, type } = CellLabel(c, id);
-          const { x, y } = getXY(id);
+        const { type } = CellLabel(c, id);
+        const { x, y } = getXY(id);
 
-          SVG()
-            .text(label)
-            .addClass('label')
-            .addTo(labels)
-            .font({ fill: colours[type] || 'white', weight: 'bold', size: config.data.map.hexSize * 0.8 })
-            .stroke({ color: 'black', width: 1 })
-            .move(x - config.data.map.hexSize * 0.5, y - config.data.map.hexSize * 1);
-        }
+        SVG()
+          .text(customName)
+          .addClass('label')
+          .addTo(labels)
+          .font({ fill: colours[type] || 'white', weight: 'bold', size: config.data.map.hexSize * 0.8 })
+          .stroke({ color: 'black', width: 1 })
+          .move(x - config.data.map.hexSize * 0.5, y - config.data.map.hexSize * 1);
       });
 
       labels.addTo(map).front();
@@ -363,18 +363,22 @@ export default defineComponent({
 
       // Add search results
       Object.keys(props.searchResults[config.data.sector]).forEach((id) => {
-        if (campaign.data.sectors[config.data.sector].cells[id]) {
+        const cellData = campaign.data.sectors[config.data.sector].cells[id];
+        if (cellData) {
           const { x, y } = getXY(id);
           const cell = props.searchResults[config.data.sector][id];
-          const { label } = CellLabel(campaign.data.sectors[config.data.sector].cells[id], id);
+          const shownLabel =
+            config.data.map.showLabels !== false && cellData.name?.trim() && cellData.name !== id
+              ? cellData.name.trim()
+              : '';
 
           if (map.find(`.${id}`).length > 0) {
             SVG()
               .text(function (add) {
                 Object.keys(cell).forEach((oType) => {
                   cell[oType].forEach((i) => {
-                    const c = campaign.data.sectors[config.data.sector].cells[id][oType as ESectorOpts][i];
-                    if (c && c.name !== label) {
+                    const c = cellData[oType as ESectorOpts][i];
+                    if (c && c.name !== shownLabel) {
                       add.tspan(c.name).stroke({ color: 'black', width: 1 }).fill(colours[oType]).newLine();
                     }
                   });
