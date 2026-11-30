@@ -360,6 +360,8 @@ function isExemptNameOracle(oracleId) {
 const EXACT_COGNATE_ALLOWLIST = new Map([
   // True EN=PT-BR dictionary cognates in Core / Assets / Oracles
   ["Starforged/Assets/Module/Expanded_Hold/Condition_Meter|Name", new Set(["Cargo"])],
+  ["Starforged/Assets/Path/Socialite|Name", new Set(["Socialite"])],
+  ["Starforged/Assets/Path/Socialite|Title", new Set(["Socialite"])],
   ["Starforged/Oracles/Characters/Role/15-16|Result", new Set(["Criminal"])],
   ["Starforged/Oracles/Characters/Revealed_Aspect/26|Result", new Set(["Cruel"])],
   ["Starforged/Oracles/Core/Theme/75|Result", new Set(["Rival"])],

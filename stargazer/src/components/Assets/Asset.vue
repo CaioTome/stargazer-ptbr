@@ -46,6 +46,7 @@
       <div class="row justify-evenly q-gutter-sm">
         <q-checkbox v-if="data.cursed != undefined" :label="$t('assets.conditions.cursed')" v-model="data.cursed" />
         <q-checkbox v-if="data.battered != undefined" :label="$t('assets.conditions.battered')" v-model="data.battered" />
+        <q-checkbox v-if="data.wrecked != undefined" :label="$t('assets.conditions.wrecked')" v-model="data.wrecked" />
       </div>
 
       <resource-track class="col-grow q-mt-xs" v-if="data.track" v-model="data.track" reverse variable />

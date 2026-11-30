@@ -43,7 +43,15 @@
 
               <q-item-section>
                 <q-item-label>{{ a.title }}</q-item-label>
-                <q-item-label caption>{{ displayAssetType(a) }}</q-item-label>
+                <q-item-label caption class="row items-center q-gutter-xs">
+                  <span>{{ displayAssetType(a) }}</span>
+                  <q-badge
+                    v-if="isSunderedIsles(a)"
+                    color="amber-9"
+                    text-color="dark"
+                    :label="$t('assets.sunderedIslesTag')"
+                  />
+                </q-item-label>
               </q-item-section>
             </q-item>
           </q-list>
@@ -66,6 +74,12 @@
                 />
                 <div class="col-shrink text-h5 sf-header">{{ displayAssetType(ca) }}</div>
                 <div class="col-shrink sf-header text-h4">::{{ ca.title }}</div>
+                <q-badge
+                  v-if="isSunderedIsles(ca)"
+                  color="amber-9"
+                  text-color="dark"
+                  :label="$t('assets.sunderedIslesTag')"
+                />
               </div>
 
               <div class="q-mb-sm" v-if="ca.subtitle" v-html="ca.subtitle" />
@@ -173,6 +187,10 @@ export default defineComponent({
       return translated === key ? asset.type : translated;
     };
 
+    const isSunderedIsles = (asset: ISGAsset): boolean => {
+      return Boolean(asset.sourceTitle && /sundered\s+isles/i.test(asset.sourceTitle));
+    };
+
     const filter = ref('');
     const show = (asset: ISGAsset): boolean => {
       if (filter.value === '' || filter.value === null) {
@@ -188,6 +206,10 @@ export default defineComponent({
       };
 
       if (matches(asset.title)) {
+        return true;
+      }
+
+      if (matches(asset.sourceTitle)) {
         return true;
       }
 
@@ -272,6 +294,7 @@ export default defineComponent({
       icon,
       assetIcon,
       displayAssetType,
+      isSunderedIsles,
     };
   },
 });

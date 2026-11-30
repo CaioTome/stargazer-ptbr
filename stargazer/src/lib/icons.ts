@@ -68,6 +68,31 @@ const CREATURE_PATTERNS: ReadonlyArray<[RegExp, string]> = [
   [/(worm|verme|lesma|larva)/, 'worm'],
 ];
 
+const ASSET_FALLBACK_ICONS: Record<string, string> = {
+  'gilded adornments': 'mdi-crown',
+  'improved armory': 'mdi-pistol',
+  'improved galley': 'mdi-silverware-fork-knife',
+  'map room': 'mdi-map',
+  'trophy vault': 'mdi-trophy',
+  construct: 'mdi-robot',
+  'crew commander': 'mdi-account-group',
+  cutthroat: 'mdi-knife-military',
+  duelist: 'mdi-fencing',
+  jinx: 'mdi-clover',
+  necromancer: 'mdi-skull',
+  overlander: 'mdi-compass',
+  'pirate captain': 'mdi-pirate',
+  shapechanger: 'mdi-paw',
+  socialite: 'mdi-glass-cocktail',
+  sorcerer: 'mdi-auto-fix',
+  swashbuckler: 'mdi-sword-cross',
+  urchin: 'mdi-run-fast',
+  cohort: 'mdi-account-supervisor',
+  damned: 'mdi-fire',
+  'fleet commander': 'mdi-ferry',
+  undead: 'mdi-ghost',
+};
+
 const matchFirst = (value: string, patterns: ReadonlyArray<[RegExp, string]>): string | null => {
   const normalized = normalizeForMatch(value);
   for (const [pattern, key] of patterns) {
@@ -138,9 +163,14 @@ export const icon = {
   },
 
   asset: (name: string, isCustom = false): string => {
-    return isCustom || /custom/i.test(name)
-      ? 'mdi-crosshairs-question'
-      : `img:${baseUrl}asset-${name.toLowerCase().replace(/ /gi, '-')}.svg`;
+    if (isCustom || /custom/i.test(name)) {
+      return 'mdi-crosshairs-question';
+    }
+    const fallback = ASSET_FALLBACK_ICONS[name.trim().toLowerCase()];
+    if (fallback) {
+      return fallback;
+    }
+    return `img:${baseUrl}asset-${name.toLowerCase().replace(/ /gi, '-')}.svg`;
   },
 
   truth: (name: string): string => {

@@ -215,6 +215,7 @@ export interface ISGAsset {
   id?: string;
   dfId?: string;
   assetTypeId?: string;
+  sourceTitle?: string;
   icon?: string;
   title: string;
   subtitle?: string;
@@ -224,6 +225,7 @@ export interface ISGAsset {
   track?: ITrack;
   cursed?: boolean;
   battered?: boolean;
+  wrecked?: boolean;
 }
 
 // Character

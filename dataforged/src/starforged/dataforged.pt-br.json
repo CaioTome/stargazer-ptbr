@@ -494,6 +494,51 @@
         },
         {
           "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Module/Gilded_Adornments",
+          "Name": "Ornamentos Dourados",
+          "States": [
+            {
+              "Name": "Quebrado",
+              "Enabled": false,
+              "Permanent": false,
+              "Disables asset": true,
+              "Impact": false
+            }
+          ],
+          "Asset Type": "Starforged/Assets/Module",
+          "Display": {
+            "Title": "Ornamentos Dourados",
+            "Color": "#7f5a90"
+          },
+          "Usage": {
+            "Shared": true
+          },
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Module/Gilded_Adornments/Abilities/1",
+              "Text": "Quando você fizer [Garantir uma Vantagem](Starforged/Moves/Adventure/Secure_an_Advantage) exibindo sua nave de forma ostentosa, você pode rolar +integridade. Se o fizer, receba +1 de momentum em um acerto.",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Module/Gilded_Adornments/Abilities/2",
+              "Text": "Quando você sediar uma cerimônia formal ou recepção a bordo da sua nave, role +coração ou +integridade, o que for maior. Em um **sucesso forte**, o evento sai como planejado; você e quaisquer aliados presentes marcam 2 traços na sua trilha de legado de vínculos. Em um **sucesso fraco**, como acima, mas você deve primeiro lidar com um conflito infeliz ou interrupção. Em uma **falha**, o evento fracassa ou é interrompido dramaticamente; faça [Pagar o Preço](Starforged/Moves/Fate/Pay_the_Price).",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Module/Gilded_Adornments/Abilities/3",
+              "Text": "Quando você fizer [Resistir a Dano](Starforged/Moves/Suffer/Withstand_Damage) e os ornamentos da nave arcarem com o custo, você pode marcar este módulo como quebrado e ignorar o dano. Quando fizer [Reparar](Starforged/Moves/Recover/Repair) e consertar este ativo, receba +2 de momentum.",
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
             "Title": "Ironsworn: Starforged Assets",
             "Authors": [
               "Shawn Tomkin"
@@ -799,6 +844,96 @@
         },
         {
           "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Module/Improved_Armory",
+          "Name": "Arsenal Aprimorado",
+          "States": [
+            {
+              "Name": "Quebrado",
+              "Enabled": false,
+              "Permanent": false,
+              "Disables asset": true,
+              "Impact": false
+            }
+          ],
+          "Asset Type": "Starforged/Assets/Module",
+          "Display": {
+            "Title": "Arsenal Aprimorado",
+            "Color": "#7f5a90"
+          },
+          "Usage": {
+            "Shared": true
+          },
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Module/Improved_Armory/Abilities/1",
+              "Text": "Quando você fizer [Entrar na Luta](Starforged/Moves/Combat/Enter_the_Fray) reunindo sua tripulação para repelir invasores ou abordar uma nave inimiga, você pode rolar +suprimentos; se o fizer, receba +1 de momentum em um acerto. Em um **sucesso forte com um par**, você está prestes a sobrepujar seus inimigos; receba mais +1 de momentum. Além disso, quaisquer aliados que se unirem ao esforço podem adotar o resultado e os benefícios do seu movimento sem rolar para [Entrar na Luta](Starforged/Moves/Combat/Enter_the_Fray).",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Module/Improved_Armory/Abilities/2",
+              "Text": "Quando você fizer [Reabastecer](Starforged/Moves/Recover/Resupply) recuperando armas ou munição de seus inimigos após um combate, some +1.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Module/Improved_Armory/Abilities/3",
+              "Text": "Quando você estiver sem opções e acionar a autodestruição do seu veículo de comando, ative esta habilidade sem custo. Se o fizer, imagine como o sacrifício permite escapar ou derrotar seus inimigos em meio ao caos. Então, marque 1 caixa na sua trilha de legado de missões e faça [Superar a Destruição](Starforged/Moves/Threshold/Overcome_Destruction).",
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Module/Improved_Galley",
+          "Name": "Cozinha Aprimorada",
+          "States": [
+            {
+              "Name": "Quebrado",
+              "Enabled": false,
+              "Permanent": false,
+              "Disables asset": true,
+              "Impact": false
+            }
+          ],
+          "Asset Type": "Starforged/Assets/Module",
+          "Display": {
+            "Title": "Cozinha Aprimorada",
+            "Color": "#7f5a90"
+          },
+          "Usage": {
+            "Shared": true
+          },
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Module/Improved_Galley/Abilities/1",
+              "Text": "Você aproveita ao máximo suas provisões durante uma jornada. Quando fizer [Traçar um Curso](Starforged/Moves/Exploration/Set_a_Course), você pode rerrolar um Dado de Desafio.",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Module/Improved_Galley/Abilities/2",
+              "Text": "Quando você usar suas provisões para oferecer um banquete a si e aos outros a bordo, role +suprimentos e faça [Sacrificar Recursos](Starforged/Moves/Suffer/Sacrifice_Resources) (-2). Em um **sucesso forte**, você e seus aliados escolhem dois cada um. Em um **sucesso fraco**, cada um escolhe um. Em uma **falha**, o evento é arruinado por uma crise, complicação ou disputa.\n\n  * Fortalecer seus laços: Marque 2 traços na sua trilha de legado de vínculos.\n  * Reforçar determinação: Receba +2 de momentum.\n  * Encontrar conforto: Faça [Recobrar o Ânimo](Starforged/Moves/Recover/Hearten) com sucesso forte automático.\n  * Recuperar forças: Receba +2 de saúde.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Module/Improved_Galley/Abilities/3",
+              "Text": "Quando você fizer [Fazer Escala](Starforged/Moves/Recover/Sojourn) e obtiver um sucesso forte, receba +1 de suprimentos enquanto a cozinha é reabastecida.",
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
             "Title": "Ironsworn: Starforged Assets",
             "Authors": [
               "Shawn Tomkin"
@@ -975,6 +1110,51 @@
                   }
                 }
               ],
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Module/Map_Room",
+          "Name": "Sala de Mapas",
+          "States": [
+            {
+              "Name": "Quebrado",
+              "Enabled": false,
+              "Permanent": false,
+              "Disables asset": true,
+              "Impact": false
+            }
+          ],
+          "Asset Type": "Starforged/Assets/Module",
+          "Display": {
+            "Title": "Sala de Mapas",
+            "Color": "#7f5a90"
+          },
+          "Usage": {
+            "Shared": true
+          },
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Module/Map_Room/Abilities/1",
+              "Text": "Quando você fizer [Garantir uma Vantagem](Starforged/Moves/Adventure/Secure_an_Advantage) ou [Reunir Informações](Starforged/Moves/Adventure/Gather_Information) estudando ou preparando seus mapas antes de partir em uma expedição, rerrole quaisquer dados. Em um acerto, você também pode rerrolar quaisquer dados na primeira etapa da viagem ao fazer [Empreender uma Expedição](Starforged/Moves/Exploration/Undertake_an_Expedition).",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Module/Map_Room/Abilities/2",
+              "Text": "Quando você reunir outros na sala de mapas para formular um plano ou especular sobre um aspecto misterioso do mundo, você e quaisquer aliados participantes recebem +1 de momentum.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Module/Map_Room/Abilities/3",
+              "Text": "Quando você fizer [Recobrar o Ânimo](Starforged/Moves/Recover/Hearten) trabalhando ou estudando seus mapas isoladamente, role +centelha em vez de +coração. Em um acerto, receba +1 de espírito ou +1 de momentum. Em um par, você descobre um aspecto do mundo antes despercebido ou faz uma revelação terrível; imagine o que encontra e marque 2 traços na sua trilha de legado de descobertas.",
               "Enabled": false
             }
           ]
@@ -2617,6 +2797,54 @@
                   }
                 }
               ],
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Module/Trophy_Vault",
+          "Name": "Sala de Troféus",
+          "States": [
+            {
+              "Name": "Quebrado",
+              "Enabled": false,
+              "Permanent": false,
+              "Disables asset": true,
+              "Impact": false
+            }
+          ],
+          "Asset Type": "Starforged/Assets/Module",
+          "Display": {
+            "Title": "Sala de Troféus",
+            "Color": "#7f5a90"
+          },
+          "Usage": {
+            "Shared": true
+          },
+          "Tags": [
+            "Supernatural"
+          ],
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Module/Trophy_Vault/Abilities/1",
+              "Text": "Quando você derrotar um inimigo notável, imagine o troféu que recolhe. Depois, adicione-o a uma lista de troféus expostos na sala de troféus da sua nave. Quando fizer um movimento para superar um obstáculo ou perigo a bordo da nave, você pode usar o poder imbuído de um troféu para rerrolar quaisquer dados. Se o fizer, marque o poder desse troféu como gasto.",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Module/Trophy_Vault/Abilities/2",
+              "Text": "Como acima, e se usar um troféu para rerrolar todos os dados e obtiver um sucesso forte com um par, o legado daquele objeto o favorece; marque 2 traços na sua trilha de legado de vínculos e não marque o troféu como gasto. Se em vez disso obtiver uma falha com um par, imagine o legado amaldiçoado que agora o assombra.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Module/Trophy_Vault/Abilities/3",
+              "Text": "Quando você apresentar a sala de troféus e fizer um movimento nesse espaço para impressionar ou intimidar, some +2 e receba +1 de momentum em um acerto.",
               "Enabled": false
             }
           ]
@@ -5574,6 +5802,45 @@
         },
         {
           "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Path/Construct",
+          "Name": "Constructo",
+          "Asset Type": "Starforged/Assets/Path",
+          "Display": {
+            "Title": "Constructo",
+            "Color": "#3f7faa"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Tags": [
+            "Technological"
+          ],
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Path/Construct/Abilities/1",
+              "Text": "Você é uma máquina e não come, bebe ou respira. Você faz [Suportar Dano](Starforged/Moves/Suffer/Endure_Harm) normalmente, mas só restaura saúde quando faz [Reparar](Starforged/Moves/Recover/Repair) (gaste 1 ponto de reparo para receber +1 de saúde e 2 pontos para remover o impacto ferido).",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Path/Construct/Abilities/2",
+              "Text": "Quando você fizer um movimento para construir, reparar ou estudar outro dispositivo mecânico, ou interrogar ou convencer um ser mecânico, você pode rolar +espírito. Em um par, você obtém compreensão ou afinidade; marque 1 traço na sua trilha de legado de vínculos.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Path/Construct/Abilities/3",
+              "Text": "Receba um ativo de caminho (exceto APRIMORADO) sem custo adicional para representar um acoplamento ou modificação mecânica. Gaste 1 de experiência para aprimorar esse ativo, ou 1 de experiência para trocá-lo por outro ativo de caminho com o mesmo número de melhorias. Você pode sofrer o custo de um movimento marcando o ativo instalado como quebrado e gastar 2 pontos de reparo para restaurar seu funcionamento.",
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
             "Title": "Ironsworn: Starforged Assets",
             "Authors": [
               "Shawn Tomkin"
@@ -5735,6 +6002,210 @@
             "Value": 5,
             "Conditions": []
           }
+        },
+        {
+          "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Path/Crew_Commander",
+          "Name": "Comandante de Tripulação",
+          "Asset Type": "Starforged/Assets/Path",
+          "Display": {
+            "Title": "Comandante de Tripulação",
+            "Color": "#3f7faa"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1",
+              "Text": "Você tem 2 de comando; seu máximo é 4. Quando você ou um aliado fizerem um movimento liderando ou sendo auxiliados pela tripulação, você pode (após rolar) sofrer -1 de comando para melhorar uma falha para um sucesso fraco, ou um sucesso fraco para um sucesso forte. Quando fizer [Pagar o Preço](Starforged/Moves/Fate/Pay_the_Price), você pode sofrer o custo como -1 de comando. Enquanto estiver com 0 de comando, este ativo conta como um impacto. Para fortalecer sua tripulação, forneça uma recompensa ou descanso notável e role +coração. Em um **sucesso forte**, receba +4 de comando. Em um **sucesso fraco**, receba +2. Em uma **falha**, receba +2, mas imagine uma ameaça à sua tripulação ou liderança.",
+              "Moves": [
+                {
+                  "Source": {
+                    "Title": "Sundered Isles",
+                    "Authors": [
+                      "Shawn Tomkin"
+                    ],
+                    "Date": "062024"
+                  },
+                  "$id": "Starforged/Moves/Assets/Path/Crew_Commander/Abilities/1/Bolster_Crew",
+                  "Name": "Fortalecer Tripulação",
+                  "Optional": false,
+                  "Category": "Starforged/Moves/Assets",
+                  "Asset": "Starforged/Assets/Path/Crew_Commander",
+                  "Display": {
+                    "Title": "Fortalecer Tripulação"
+                  },
+                  "Trigger": {
+                    "$id": "Starforged/Moves/Assets/Path/Crew_Commander/Abilities/1/Bolster_Crew/Trigger",
+                    "Options": [
+                      {
+                        "$id": "Starforged/Moves/Assets/Path/Crew_Commander/Abilities/1/Bolster_Crew/Trigger/Options/1",
+                        "Roll type": "Action roll",
+                        "Method": "Any",
+                        "Using": [
+                          "Heart"
+                        ]
+                      }
+                    ],
+                    "Text": "Quando fortalecer sua tripulação..."
+                  },
+                  "Text": "Para fortalecer sua tripulação, forneça uma recompensa ou descanso notável e role +coração. Em um sucesso forte, receba +4 de comando. Em um sucesso fraco, receba +2. Em uma falha, receba +2, mas imagine uma ameaça à sua tripulação ou liderança.",
+                  "Outcomes": {
+                    "$id": "Starforged/Moves/Assets/Path/Crew_Commander/Abilities/1/Bolster_Crew/Outcomes",
+                    "Strong Hit": {
+                      "$id": "Starforged/Moves/Assets/Path/Crew_Commander/Abilities/1/Bolster_Crew/Outcomes/Strong_Hit",
+                      "Text": "Receba +4 de comando."
+                    },
+                    "Weak Hit": {
+                      "$id": "Starforged/Moves/Assets/Path/Crew_Commander/Abilities/1/Bolster_Crew/Outcomes/Weak_Hit",
+                      "Text": "Receba +2 de comando."
+                    },
+                    "Miss": {
+                      "$id": "Starforged/Moves/Assets/Path/Crew_Commander/Abilities/1/Bolster_Crew/Outcomes/Miss",
+                      "Text": "Receba +2 de comando, mas imagine uma ameaça à sua tripulação ou liderança."
+                    }
+                  }
+                }
+              ],
+              "Alter Moves": [
+                {
+                  "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/1",
+                  "Moves": null,
+                  "Trigger": {
+                    "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/1/Trigger",
+                    "Options": [
+                      {
+                        "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/1/Trigger/Options/1",
+                        "Text": "Liderando ou sendo auxiliado por sua tripulação",
+                        "Roll type": "Action roll",
+                        "Method": "Any",
+                        "Using": []
+                      }
+                    ],
+                    "By": {
+                      "Player": true,
+                      "Ally": false
+                    }
+                  },
+                  "Text": "Você pode (após rolar) sofrer -1 de comando e melhorar uma falha para um sucesso fraco, ou um sucesso fraco para um sucesso forte.",
+                  "Outcomes": {
+                    "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/1/Outcomes",
+                    "Weak Hit": {
+                      "Text": "Você pode (após rolar) sofrer -1 de comando e melhorar um sucesso fraco para um sucesso forte.",
+                      "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/1/Outcomes/Weak_Hit"
+                    },
+                    "Miss": {
+                      "Text": "Você pode (após rolar) sofrer -1 de comando e melhorar uma falha para um sucesso fraco.",
+                      "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/1/Outcomes/Miss"
+                    }
+                  }
+                }
+              ],
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/2",
+              "Text": "Receba +2 de comando; seu máximo agora é 6.",
+              "Alter Properties": {
+                "Condition Meter": {
+                  "Max": 6
+                }
+              },
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/3",
+              "Text": "Quando seu comando estiver em 0 e a situação for desesperadora, você pode fazer [Compelir](Starforged/Moves/Adventure/Compel) para levar sua tripulação à ação; se fizer isso, receba +2 de comando em um acerto.",
+              "Alter Moves": [
+                {
+                  "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/3/Alter_Moves/1",
+                  "Moves": [
+                    "Starforged/Moves/Adventure/Compel"
+                  ],
+                  "Trigger": {
+                    "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/3/Alter_Moves/1/Trigger",
+                    "Options": [
+                      {
+                        "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/3/Alter_Moves/1/Trigger/Options/1",
+                        "Text": "[Compelir](Starforged/Moves/Adventure/Compel) sua tripulação à ação quando seu comando estiver em 0 e a situação for desesperadora",
+                        "Roll type": "Action roll",
+                        "Method": "Any",
+                        "Using": []
+                      }
+                    ],
+                    "By": {
+                      "Player": true,
+                      "Ally": false
+                    }
+                  },
+                  "Outcomes": {
+                    "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/3/Alter_Moves/1/Outcomes",
+                    "Strong Hit": {
+                      "Text": "Receba +2 de comando.",
+                      "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/3/Alter_Moves/1/Outcomes/Strong_Hit"
+                    },
+                    "Weak Hit": {
+                      "Text": "Receba +2 de comando.",
+                      "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/3/Alter_Moves/1/Outcomes/Weak_Hit"
+                    }
+                  }
+                }
+              ],
+              "Enabled": false
+            }
+          ],
+          "Condition Meter": {
+            "$id": "Starforged/Assets/Path/Crew_Commander/Condition_Meter",
+            "Name": "Comando",
+            "Min": 0,
+            "Max": 4,
+            "Value": 2,
+            "Conditions": []
+          }
+        },
+        {
+          "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Path/Cutthroat",
+          "Name": "Degolador",
+          "Asset Type": "Starforged/Assets/Path",
+          "Display": {
+            "Title": "Degolador",
+            "Color": "#3f7faa"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Requirement": "Se você empunhar facas…",
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Path/Cutthroat/Abilities/1",
+              "Text": "Quando você fizer [Atacar](Starforged/Moves/Combat/Strike), some +1. Quando fizer um movimento usando uma faca não como arma para atacar ou ameaçar, mas como ferramenta para cortar um objeto, obter vantagem ou se segurar, some +1 e receba +1 de momentum em um acerto.",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Path/Cutthroat/Abilities/2",
+              "Text": "Uma vez por situação, quando fizer um movimento para emboscar um inimigo desavisado, ou realizar uma finta ou distração para pegar alguém desprevenido, rerrole quaisquer dados. Se estiver em combate, marque progresso em um acerto. Quando mantiver um inimigo emboscado sob a ponta da faca e fizer um movimento auxiliado pela ameaça de violência, some +1.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Path/Cutthroat/Abilities/3",
+              "Text": "Quando você fizer [Tomar Ação Decisiva](Starforged/Moves/Combat/Take_Decisive_Action) sem piedade ou contenção, você pode rerrolar um Dado de Desafio. Se o fizer, faça [Suportar Estresse](Starforged/Moves/Suffer/Endure_Stress) (-2). Se então escolher resistir ao estresse, role +ferro em vez de +espírito ou +coração.",
+              "Enabled": false
+            }
+          ]
         },
         {
           "Source": {
@@ -6297,6 +6768,42 @@
                   }
                 }
               ],
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Path/Duelist",
+          "Name": "Duelista",
+          "Asset Type": "Starforged/Assets/Path",
+          "Display": {
+            "Title": "Duelista",
+            "Color": "#3f7faa"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Path/Duelist/Abilities/1",
+              "Text": "Quando você fizer [Entrar na Luta](Starforged/Moves/Combat/Enter_the_Fray) ou [Batalhar](Starforged/Moves/Combat/Battle) contra um único inimigo digno, rerrole quaisquer Dados de Desafio. Se definir um novo objetivo em um combate desafiando um inimigo digno, receba +2 de momentum.",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Path/Duelist/Abilities/2",
+              "Text": "Quando você fizer [Ganhar Terreno](Starforged/Moves/Combat/Gain_Ground) em combate pessoal usando ataques superficiais para sondar as defesas do oponente, ou tirando-o da guarda com provocações verbais, receba +1 de momentum em um acerto. Em um **sucesso forte**, some também +1 se você fizer [Atacar](Starforged/Moves/Combat/Strike) imediatamente.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Path/Duelist/Abilities/3",
+              "Text": "Quando você obtiver uma falha com um par em uma situação onde sua reputação é conhecida, você pode sofrer o custo imaginando um rival notável que o desafia para um duelo. Se derrotá-lo, marque 2 traços na sua trilha de legado de missões. Se recusar, marque 1 traço na sua trilha de legado de vínculos, mas imagine as consequências dessa recusa.",
               "Enabled": false
             }
           ]
@@ -7867,6 +8374,45 @@
         },
         {
           "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Path/Jinx",
+          "Name": "Azarado",
+          "Asset Type": "Starforged/Assets/Path",
+          "Display": {
+            "Title": "Azarado",
+            "Color": "#3f7faa"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Tags": [
+            "Supernatural"
+          ],
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Path/Jinx/Abilities/1",
+              "Text": "Você é amaldiçoado pelo mau agouro, mas persistir traz suas próprias recompensas. Se obtiver uma falha com um par, este ativo conta como um impacto para você e seus aliados. Você só pode desfazer isso obtendo um sucesso forte com um par; se o fizer, você e seus aliados removem o impacto e marcam 1 traço na trilha de legado de vínculos.",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Path/Jinx/Abilities/2",
+              "Text": "Quando você obtiver um sucesso fraco em um movimento de progresso, você pode testar sua sorte reduzindo o valor de progresso em 1 e rerrolando todos os dados.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Path/Jinx/Abilities/3",
+              "Text": "Quando você rolar dois 1s nos seus Dados de Desafio enquanto estiver sofrendo o impacto deste ativo, você pode ativar esta habilidade sem custo. Se o fizer, você é favorecido pela sorte; você e seus aliados removem o impacto e marcam 1 caixa na trilha de legado de vínculos. Então, descarte este ativo e aumente seu reinício de momentum e seu momentum máximo (se menor que 10) em 1.",
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
             "Title": "Ironsworn: Starforged Assets",
             "Authors": [
               "Shawn Tomkin"
@@ -9133,6 +9679,45 @@
         },
         {
           "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Path/Necromancer",
+          "Name": "Necromante",
+          "Asset Type": "Starforged/Assets/Path",
+          "Display": {
+            "Title": "Necromante",
+            "Color": "#3f7faa"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Tags": [
+            "Supernatural"
+          ],
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Path/Necromancer/Abilities/1",
+              "Text": "Enquanto estiver na presença dos restos mortais de um ser inteligente, você pode fazer [Reunir Informações](Starforged/Moves/Adventure/Gather_Information) invocando seu espírito para responder às suas perguntas. Se o fizer, role +coração e receba +1 de momentum em um acerto.",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Path/Necromancer/Abilities/2",
+              "Text": "Quando você fizer [Enfrentar a Morte](Starforged/Moves/Threshold/Face_Death), ou se fizer [Ajudar seu Aliado](Starforged/Moves/Adventure/Aid_Your_Ally) servindo como guia enquanto ele enfrenta a morte, marque 2 traços na sua trilha de legado de vínculos.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Path/Necromancer/Abilities/3",
+              "Text": "Você pode fazer [Enfrentar o Perigo](Starforged/Moves/Adventure/Face_Danger) (+coração) para animar um cadáver com vida sem alma. Em um acerto, ele fica sob seu controle. Quando ele o auxiliar por meio de força, ameaça ou medo ao fazer um movimento, some +2 e preencha um segmento de um relógio de 4 segmentos. Você também pode sofrer o custo de um movimento preenchendo um segmento. Quando o relógio encher, o cadáver se desfaz em cinzas. Você só pode controlar um único cadáver por vez.",
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
             "Title": "Ironsworn: Starforged Assets",
             "Authors": [
               "Shawn Tomkin"
@@ -9286,6 +9871,78 @@
                   }
                 }
               ],
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Path/Overlander",
+          "Name": "Desbravador",
+          "Asset Type": "Starforged/Assets/Path",
+          "Display": {
+            "Title": "Desbravador",
+            "Color": "#3f7faa"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Path/Overlander/Abilities/1",
+              "Text": "Quando você fizer [Empreender uma Expedição](Starforged/Moves/Exploration/Undertake_an_Expedition) por território terrestre inexplorado ou desconhecido, você pode rerrolar um Dado de Desafio.",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Path/Overlander/Abilities/2",
+              "Text": "Quando você encontrar ou improvisar abrigo nos ermos, role +centelha. Em um **sucesso forte**, você e seus aliados imaginam como passam o tempo e cada um recebe +2 de espírito ou +2 de saúde, ou +1 em cada. Além disso, quaisquer companheiros em seu grupo recebem +1 de saúde. Em um **sucesso fraco**, o conforto é passageiro; você e seus aliados recebem +1 de saúde ou +1 de espírito. Em uma **falha**, vocês encontram provação ou um novo perigo; faça [Pagar o Preço](Starforged/Moves/Fate/Pay_the_Price).",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Path/Overlander/Abilities/3",
+              "Text": "Quando você fizer [Reabastecer](Starforged/Moves/Recover/Resupply) procurando uma fonte de alimento, água ou outros recursos naturais nos ermos, some +1. Em um **sucesso forte com um par**, você encontra um local incomum ou extraordinário; você pode fazer [Explorar um Ponto de Rota](Starforged/Moves/Exploration/Explore_a_Waypoint) (mesmo que não esteja em uma expedição) e rerrolar quaisquer dados.",
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Path/Pirate_Captain",
+          "Name": "Capitão Pirata",
+          "Asset Type": "Starforged/Assets/Path",
+          "Display": {
+            "Title": "Capitão Pirata",
+            "Color": "#3f7faa"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Path/Pirate_Captain/Abilities/1",
+              "Text": "Quando você tomar uma nave notável ou um tesouro, role +centelha. Em um **sucesso forte**, receba ambos ou escolha um duas vezes. Em um **sucesso fraco**, escolha um. Em uma **falha**, escolha um, mas esse prêmio também traz um perigo inesperado; faça [Pagar o Preço](Starforged/Moves/Fate/Pay_the_Price).\n\n  * Construir sua fortuna: Marque 1 traço na sua trilha de legado de missões.\n  * Dividir os espólios: Marque 1 traço na sua trilha de legado de vínculos.",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Path/Pirate_Captain/Abilities/2",
+              "Text": "Quando você fizer [Traçar um Curso](Starforged/Moves/Exploration/Set_a_Course) para áreas de caça conhecidas ou para interceptar um alvo específico, você pode rerrolar seu Dado de Ação se o valor dele for menor que a integridade da sua nave. Quando fizer [Enfrentar o Perigo](Starforged/Moves/Adventure/Face_Danger) percorrendo uma região em busca de presas, some +1 e receba +1 de momentum em um acerto.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Path/Pirate_Captain/Abilities/3",
+              "Text": "Você pode gastar 1 de experiência para fazer [Fazer Escala](Starforged/Moves/Recover/Sojourn) com sucesso forte automático. Se o fizer, você e seus aliados fazem um movimento de recuperação extra.",
               "Enabled": false
             }
           ]
@@ -9858,6 +10515,59 @@
         },
         {
           "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Path/Shapechanger",
+          "Name": "Metamorfo",
+          "Asset Type": "Starforged/Assets/Path",
+          "Display": {
+            "Title": "Metamorfo",
+            "Color": "#3f7faa"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Tags": [
+            "Supernatural"
+          ],
+          "Inputs": [
+            {
+              "$id": "Starforged/Assets/Path/Shapechanger/Inputs/Trigger",
+              "Name": "Gatilho",
+              "Input Type": "Text",
+              "Adjustable": false
+            },
+            {
+              "$id": "Starforged/Assets/Path/Shapechanger/Inputs/Form",
+              "Name": "Forma",
+              "Input Type": "Text",
+              "Adjustable": false
+            }
+          ],
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Path/Shapechanger/Abilities/1",
+              "Text": "Você possui uma forma alternativa e um gatilho que desperta a transformação. Se encontrar ou ativar o gatilho, faça [Enfrentar o Perigo](Starforged/Moves/Adventure/Face_Danger) (role +saúde) para acelerar, suportar ou resistir à transformação. Quando fizer um movimento em sua forma alternativa, role um Dado de Ação extra. Se o movimento for fiel à natureza da sua forma alternativa, mantenha o maior como valor do Dado de Ação. Se for contrário, mantenha o menor. Para retornar voluntariamente à sua forma normal, faça [Perder Momentum](Starforged/Moves/Suffer/Lose_Momentum) (-2).",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Path/Shapechanger/Abilities/2",
+              "Text": "Como acima, e quando obtiver um acerto com valores iguais em ambos os Dados de Ação, suas identidades estão em harmonia; receba +1 de momentum.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Path/Shapechanger/Abilities/3",
+              "Text": "Escolha sua forma normal ou alternativa como seu eu ideal. Quando mudar para essa forma, você é parcialmente restaurado e pode receber +1 de saúde ou +1 de espírito.",
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
             "Title": "Ironsworn: Starforged Assets",
             "Authors": [
               "Shawn Tomkin"
@@ -10349,6 +11059,117 @@
         },
         {
           "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Path/Socialite",
+          "Name": "Socialite",
+          "Asset Type": "Starforged/Assets/Path",
+          "Display": {
+            "Title": "Socialite",
+            "Color": "#3f7faa"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Path/Socialite/Abilities/1",
+              "Text": "Quando você fizer um movimento usando charme, bajulação ou sedução, ou transitando por círculos sociais da elite, some +1.",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Path/Socialite/Abilities/2",
+              "Text": "Quando você fizer sua primeira aparição em um evento social, você pode tentar uma entrada grandiosa ou memorável. Se o fizer, role +coração. Em um **sucesso forte**, marque 1 traço na sua trilha de legado de vínculos e receba +3 de momentum. Em um **sucesso fraco**, receba +2 de momentum. Em uma **falha**, escolha uma opção e faça [Suportar Estresse](Starforged/Moves/Suffer/Endure_Stress) (-2).\n\n  * Você avista um rival indesejado, uma autoridade ou um antigo romance.\n  * Você comete uma gafe embaraçosa.\n  * Você é ofuscado pela entrada de outra pessoa.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Path/Socialite/Abilities/3",
+              "Text": "Quando você fizer [Recobrar o Ânimo](Starforged/Moves/Recover/Hearten) enquanto participa de um evento social exclusivo, rerrole quaisquer dados. Em um **sucesso forte**, você e quaisquer aliados em sua companhia recebem +1 de momentum.",
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Path/Sorcerer",
+          "Name": "Feiticeiro",
+          "Asset Type": "Starforged/Assets/Path",
+          "Display": {
+            "Title": "Feiticeiro",
+            "Color": "#3f7faa"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Tags": [
+            "Supernatural"
+          ],
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Path/Sorcerer/Abilities/1",
+              "Text": "Quando você fizer [Garantir uma Vantagem](Starforged/Moves/Adventure/Secure_an_Advantage) ou [Ganhar Terreno](Starforged/Moves/Combat/Gain_Ground) criando um efeito místico menor, role +espírito. Em um **sucesso forte**, receba +1 de momentum. Em um **sucesso fraco**, receba os benefícios padrão do movimento, mas primeiro faça [Suportar Estresse](Starforged/Moves/Suffer/Endure_Stress) (-1). Em um par, você aprende algo sobre a natureza da magia por meio de uma dádiva inesperada ou reação angustiante; marque 1 traço na sua trilha de legado de descobertas.",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Path/Sorcerer/Abilities/2",
+              "Text": "Você pode adquirir ativos de natureza sobrenatural por 1 de experiência (em vez de 3).",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Path/Sorcerer/Abilities/3",
+              "Text": "Quando você fizer [Fazer um Juramento de Ferro](Starforged/Moves/Quest/Swear_an_Iron_Vow) (extremo ou maior) para reunir os componentes e o conhecimento de um ritual complexo e poderoso, rerrole quaisquer dados. Quando fizer [Alcançar um Marco](Starforged/Moves/Quest/Reach_a_Milestone) nesta missão, receba +2 de momentum. Quando executar o ritual para [Cumprir seu Juramento](Starforged/Moves/Quest/Fulfill_Your_Vow), você pode rerrolar quaisquer Dados de Desafio para recorrer a poderes insondáveis arriscando sua alma. Se o fizer, faça [Enfrentar a Desolação](Starforged/Moves/Threshold/Face_Desolation).",
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Path/Swashbuckler",
+          "Name": "Espadachim",
+          "Asset Type": "Starforged/Assets/Path",
+          "Display": {
+            "Title": "Espadachim",
+            "Color": "#3f7faa"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Path/Swashbuckler/Abilities/1",
+              "Text": "Quando você fizer um movimento com estilo audacioso e não rolar 1 no seu Dado de Ação, você pode rerrolar esse dado. Se queimar momentum para melhorar o resultado desse movimento, role seu Dado de Ação novamente; em um 5 ou 6, não reinicie o momentum.",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Path/Swashbuckler/Abilities/2",
+              "Text": "Quando você fizer [Entrar na Luta](Starforged/Moves/Combat/Enter_the_Fray) em combate pessoal, ou quando uma luta em andamento mudar para combate pessoal, você pode imaginar até três aspectos úteis dos arredores. Receba +1 de momentum para cada. Depois, quando fizer um movimento ousado ou inesperado incorporando um desses aspectos (uma vez por aspecto), some +1.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Path/Swashbuckler/Abilities/3",
+              "Text": "Quando você fizer [Reagir Sob Fogo](Starforged/Moves/Combat/React_Under_Fire) em combate corpo a corpo aparando um golpe e obtiver um sucesso forte, você contra-ataca ou volta o ataque do inimigo contra ele; marque progresso.",
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
             "Title": "Ironsworn: Starforged Assets",
             "Authors": [
               "Shawn Tomkin"
@@ -10641,6 +11462,42 @@
                   }
                 }
               ],
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Path/Urchin",
+          "Name": "Pivete",
+          "Asset Type": "Starforged/Assets/Path",
+          "Display": {
+            "Title": "Pivete",
+            "Color": "#3f7faa"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Path/Urchin/Abilities/1",
+              "Text": "Você passa despercebido e é subestimado. Quando fizer um movimento para se esgueirar, esconder ou furtar, some +1 e receba +1 de momentum em um acerto. Quando fizer um movimento para desafiar expectativas (decida antes de rolar), some +1 e rerrole quaisquer dados, mas considere um sucesso fraco como uma falha.",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Path/Urchin/Abilities/2",
+              "Text": "Nomeie uma conexão como seu mentor. Quando você fizer [Desenvolver sua Relação](Starforged/Moves/Connection/Develop_Your_Relationship) com ela, receba +2 de momentum. Quando concluir com sucesso [Cumprir seu Juramento](Starforged/Moves/Quest/Fulfill_Your_Vow) a serviço ou em benefício dela, marque também 2 traços na sua trilha de legado de vínculos. Quando fizer [Forjar um Vínculo](Starforged/Moves/Connection/Forge_a_Bond) com ela e obtiver um acerto, torne a recompensa de legado uma classificação maior (1 caixa extra se já for épica).",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Path/Urchin/Abilities/3",
+              "Text": "Quando você atingir a maioridade ou assumir um papel além da sua idade, adquira esta habilidade sem custo. Então, descarte este ativo e receba dois outros (sem custo) para representar seu novo status.",
               "Enabled": false
             }
           ]
@@ -11229,197 +12086,6 @@
               "Enabled": false
             }
           ]
-        },
-        {
-          "Source": {
-            "Title": "Sundered Isles Preview",
-            "Authors": [
-              "Shawn Tomkin"
-            ],
-            "Date": "051722"
-          },
-          "$id": "Starforged/Assets/Path/Crew_Commander",
-          "Name": "Comandante de Tripulação",
-          "Asset Type": "Starforged/Assets/Path",
-          "Display": {
-            "Title": "Comandante de Tripulação",
-            "Color": "#3f7faa"
-          },
-          "Usage": {
-            "Shared": false
-          },
-          "Abilities": [
-            {
-              "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1",
-              "Text": "Você tem 2 de comando; seu máximo é 4. Quando você ou um aliado fizerem um movimento liderando ou sendo auxiliados por sua tripulação, você pode (após rolar) sofrer -1 de comando e melhorar uma falha para um sucesso fraco, ou um sucesso fraco para um sucesso forte. Quando fizer [Pagar o Preço](Starforged/Moves/Fate/Pay_the_Price), você pode sofrer o custo como -1 de comando. Se fizer [Enfrentar o Perigo](Starforged/Moves/Adventure/Face_Danger) como um teste de sua liderança, role +comando. Para fortalecer sua tripulação, forneça uma recompensa ou descanso significativo; então, role +coração. Em um sucesso forte, receba +4 de comando. Em um sucesso fraco, receba +2. Em uma falha, receba +2, mas imagine uma ameaça à sua tripulação ou liderança.",
-              "Moves": [
-                {
-                  "Source": {
-                    "Title": "Sundered Isles Preview",
-                    "Authors": [
-                      "Shawn Tomkin"
-                    ],
-                    "Date": "051722"
-                  },
-                  "$id": "Starforged/Moves/Assets/Path/Crew_Commander/Abilities/1/Bolster_Crew",
-                  "Name": "Fortalecer Tripulação",
-                  "Optional": false,
-                  "Category": "Starforged/Moves/Assets",
-                  "Asset": "Starforged/Assets/Path/Crew_Commander",
-                  "Display": {
-                    "Title": "Fortalecer Tripulação"
-                  },
-                  "Trigger": {
-                    "$id": "Starforged/Moves/Assets/Path/Crew_Commander/Abilities/1/Bolster_Crew/Trigger",
-                    "Options": [
-                      {
-                        "$id": "Starforged/Moves/Assets/Path/Crew_Commander/Abilities/1/Bolster_Crew/Trigger/Options/1",
-                        "Roll type": "Action roll",
-                        "Method": "Any",
-                        "Using": [
-                          "Heart"
-                        ]
-                      }
-                    ],
-                    "Text": "Quando fortalecer sua tripulação..."
-                  },
-                  "Text": "Para fortalecer sua tripulação, forneça uma recompensa ou descanso significativo; então, role +coração. Em um sucesso forte, receba +4 de comando. Em um sucesso fraco, receba +2. Em uma falha, receba +2, mas imagine uma ameaça à sua tripulação ou liderança.",
-                  "Outcomes": {
-                    "$id": "Starforged/Moves/Assets/Path/Crew_Commander/Abilities/1/Bolster_Crew/Outcomes",
-                    "Strong Hit": {
-                      "$id": "Starforged/Moves/Assets/Path/Crew_Commander/Abilities/1/Bolster_Crew/Outcomes/Strong_Hit",
-                      "Text": "Receba +4 de comando."
-                    },
-                    "Weak Hit": {
-                      "$id": "Starforged/Moves/Assets/Path/Crew_Commander/Abilities/1/Bolster_Crew/Outcomes/Weak_Hit",
-                      "Text": "Receba +2 de comando."
-                    },
-                    "Miss": {
-                      "$id": "Starforged/Moves/Assets/Path/Crew_Commander/Abilities/1/Bolster_Crew/Outcomes/Miss",
-                      "Text": "Receba +2 de comando, mas imagine uma ameaça à sua tripulação ou liderança."
-                    }
-                  }
-                }
-              ],
-              "Alter Moves": [
-                {
-                  "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/1",
-                  "Moves": null,
-                  "Trigger": {
-                    "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/1/Trigger",
-                    "Options": [
-                      {
-                        "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/1/Trigger/Options/1",
-                        "Text": "Liderando ou sendo auxiliado por sua tripulação",
-                        "Roll type": "Action roll",
-                        "Method": "Any",
-                        "Using": []
-                      }
-                    ],
-                    "By": {
-                      "Player": true,
-                      "Ally": false
-                    }
-                  },
-                  "Text": "Você pode (após rolar) sofrer -1 de comando e melhorar uma falha para um sucesso fraco, ou um sucesso fraco para um sucesso forte.",
-                  "Outcomes": {
-                    "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/1/Outcomes",
-                    "Weak Hit": {
-                      "Text": "Você pode (após rolar) sofrer -1 de comando e melhorar um sucesso fraco para um sucesso forte.",
-                      "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/1/Outcomes/Weak_Hit"
-                    },
-                    "Miss": {
-                      "Text": "Você pode (após rolar) sofrer -1 de comando e melhorar uma falha para um sucesso fraco.",
-                      "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/1/Outcomes/Miss"
-                    }
-                  }
-                },
-                {
-                  "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/2",
-                  "Moves": [
-                    "Starforged/Moves/Adventure/Face_Danger"
-                  ],
-                  "Trigger": {
-                    "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/2/Trigger",
-                    "Options": [
-                      {
-                        "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/1/Alter_Moves/2/Trigger/Options/1",
-                        "Text": "Como um teste de sua liderança",
-                        "Roll type": "Action roll",
-                        "Method": "Any",
-                        "Using": [
-                          "Starforged/Assets/Path/Crew_Commander/Condition_Meter"
-                        ]
-                      }
-                    ],
-                    "By": {
-                      "Player": true,
-                      "Ally": false
-                    }
-                  }
-                }
-              ],
-              "Enabled": true
-            },
-            {
-              "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/2",
-              "Text": "Receba +2 de comando; seu máximo agora é 6.",
-              "Alter Properties": {
-                "Condition Meter": {
-                  "Max": 6
-                }
-              },
-              "Enabled": false
-            },
-            {
-              "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/3",
-              "Text": "Quando seu comando estiver em 0 e a situação for desesperadora, você pode fazer [Compelir](Starforged/Moves/Adventure/Compel) para levar sua tripulação à ação; se fizer isso, receba +2 de comando em um acerto.",
-              "Alter Moves": [
-                {
-                  "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/3/Alter_Moves/1",
-                  "Moves": [
-                    "Starforged/Moves/Adventure/Compel"
-                  ],
-                  "Trigger": {
-                    "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/3/Alter_Moves/1/Trigger",
-                    "Options": [
-                      {
-                        "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/3/Alter_Moves/1/Trigger/Options/1",
-                        "Text": "[Compelir](Starforged/Moves/Adventure/Compel) sua tripulação à ação quando seu comando estiver em 0 e a situação for desesperadora",
-                        "Roll type": "Action roll",
-                        "Method": "Any",
-                        "Using": []
-                      }
-                    ],
-                    "By": {
-                      "Player": true,
-                      "Ally": false
-                    }
-                  },
-                  "Outcomes": {
-                    "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/3/Alter_Moves/1/Outcomes",
-                    "Strong Hit": {
-                      "Text": "Receba +2 de comando.",
-                      "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/3/Alter_Moves/1/Outcomes/Strong_Hit"
-                    },
-                    "Weak Hit": {
-                      "Text": "Receba +2 de comando.",
-                      "$id": "Starforged/Assets/Path/Crew_Commander/Abilities/3/Alter_Moves/1/Outcomes/Weak_Hit"
-                    }
-                  }
-                }
-              ],
-              "Enabled": false
-            }
-          ],
-          "Condition Meter": {
-            "$id": "Starforged/Assets/Path/Crew_Commander/Condition_Meter",
-            "Name": "Comando",
-            "Min": 0,
-            "Max": 4,
-            "Value": 2,
-            "Conditions": []
-          }
         }
       ],
       "Display": {
@@ -13452,6 +14118,305 @@
         },
         {
           "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Deed/Cohort",
+          "Name": "Coorte",
+          "Asset Type": "Starforged/Assets/Deed",
+          "Display": {
+            "Title": "Coorte",
+            "Color": "#40834f"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Requirement": "Assim que aceitar uma conexão como tripulante...",
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Deed/Cohort/Abilities/1",
+              "Text": "Você ganha um especialista. O especialista faz parte da sua tripulação, mas é acompanhado como uma conexão e fornece benefícios a você e aos seus aliados de acordo com seu papel. Quando fizer [Resistir a Dano](Starforged/Moves/Suffer/Withstand_Damage) e obtiver uma falha, ou se fizer [Pagar o Preço](Starforged/Moves/Fate/Pay_the_Price), você pode sofrer o custo marcando o especialista como fora de ação. Um especialista fora de ação não fornece nenhum benefício. Para restaurar um especialista ao serviço, resolva a situação conforme apropriado à natureza do ferimento, trauma ou disputa.",
+              "Alter Moves": [
+                {
+                  "$id": "Starforged/Assets/Deed/Cohort/Abilities/1/Alter_Moves/1",
+                  "Moves": [
+                    "Starforged/Moves/Suffer/Withstand_Damage"
+                  ],
+                  "Outcomes": {
+                    "$id": "Starforged/Assets/Deed/Cohort/Abilities/1/Alter_Moves/1/Outcomes",
+                    "Miss": {
+                      "Text": "Você pode em vez disso arcar com o custo marcando o especialista como fora de ação. Um especialista fora de ação não fornece benefícios. Para restaurar um especialista ao serviço, resolva a situação conforme apropriado à natureza do ferimento, trauma ou disputa.",
+                      "$id": "Starforged/Assets/Deed/Cohort/Abilities/1/Alter_Moves/1/Outcomes/Miss"
+                    }
+                  }
+                },
+                {
+                  "$id": "Starforged/Assets/Deed/Cohort/Abilities/1/Alter_Moves/2",
+                  "Moves": [
+                    "Starforged/Moves/Fate/Pay_the_Price"
+                  ],
+                  "Text": "Você pode em vez disso arcar com o custo marcando o especialista como fora de ação. Um especialista fora de ação não fornece benefícios. Para restaurar um especialista ao serviço, resolva a situação conforme apropriado à natureza do ferimento, trauma ou disputa."
+                }
+              ],
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Deed/Cohort/Abilities/2",
+              "Text": "Ganhe especialistas adicionais gastando 1 de experiência para adicionar uma conexão à sua tripulação como especialista. Bônus de especialistas não podem ser acumulados para uma única ação.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Deed/Cohort/Abilities/3",
+              "Text": "Quando fizer [Garantir uma Vantagem](Starforged/Moves/Adventure/Secure_an_Advantage) reunindo seus especialistas para traçar estratégias ou resolver problemas, você pode rerrolar um dado para cada especialista participante.",
+              "Alter Moves": [
+                {
+                  "$id": "Starforged/Assets/Deed/Cohort/Abilities/3/Alter_Moves/1",
+                  "Moves": [
+                    "Starforged/Moves/Adventure/Secure_an_Advantage"
+                  ],
+                  "Trigger": {
+                    "$id": "Starforged/Assets/Deed/Cohort/Abilities/3/Alter_Moves/1/Trigger",
+                    "Options": [
+                      {
+                        "$id": "Starforged/Assets/Deed/Cohort/Abilities/3/Alter_Moves/1/Trigger/Options/1",
+                        "Text": "Reunindo seus especialistas para traçar estratégias ou resolver problemas",
+                        "Roll type": "Action roll",
+                        "Method": "Any",
+                        "Using": []
+                      }
+                    ],
+                    "By": {
+                      "Player": true,
+                      "Ally": false
+                    }
+                  },
+                  "Outcomes": {
+                    "$id": "Starforged/Assets/Deed/Cohort/Abilities/3/Alter_Moves/1/Outcomes",
+                    "Strong Hit": {
+                      "Reroll": {
+                        "Dice": "Any",
+                        "Text": "Você pode rerrolar um dado para cada especialista participante."
+                      },
+                      "$id": "Starforged/Assets/Deed/Cohort/Abilities/3/Alter_Moves/1/Outcomes/Strong_Hit"
+                    },
+                    "Weak Hit": {
+                      "Reroll": {
+                        "Dice": "Any",
+                        "Text": "Você pode rerrolar um dado para cada especialista participante."
+                      },
+                      "$id": "Starforged/Assets/Deed/Cohort/Abilities/3/Alter_Moves/1/Outcomes/Weak_Hit"
+                    },
+                    "Miss": {
+                      "Reroll": {
+                        "Dice": "Any",
+                        "Text": "Você pode rerrolar um dado para cada especialista participante."
+                      },
+                      "$id": "Starforged/Assets/Deed/Cohort/Abilities/3/Alter_Moves/1/Outcomes/Miss"
+                    }
+                  }
+                }
+              ],
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Deed/Damned",
+          "Name": "Maldito",
+          "Asset Type": "Starforged/Assets/Deed",
+          "Display": {
+            "Title": "Maldito",
+            "Color": "#40834f"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Tags": [
+            "Supernatural"
+          ],
+          "Requirement": "Assim que marcar atormentado ou condenado…",
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Deed/Damned/Abilities/1",
+              "Text": "Você é amaldiçoado e refeito pelo seu encontro com a morte ou a desolação. Descarte dois ou mais ativos ligados à sua natureza anterior e escolha até três ativos para representar sua existência maldita. Dê aos novos ativos uma marca especial. Quando fizer [Avançar](Starforged/Moves/Legacy/Advance) e aprimorar um ativo maldito, gaste 1 de experiência (em vez de 2).",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Deed/Damned/Abilities/2",
+              "Text": "Escolha uma comunidade onde você seja aceito apesar (ou por causa) da sua natureza amaldiçoada. Quando fizer [Fazer Escala](Starforged/Moves/Recover/Sojourn) lá, rerrole quaisquer dados.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Deed/Damned/Abilities/3",
+              "Text": "Quando sua maldição for quebrada pelo cumprimento de um juramento ou outro evento, ative esta habilidade sem custo. Descarte este ativo e quaisquer dos seus ativos malditos, trocando-os um a um por novos ativos com igual número de habilidades marcadas. Você pode então aumentar um dos seus atributos em +1.",
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Deed/Fleet_Commander",
+          "Name": "Comandante de Frota",
+          "Asset Type": "Starforged/Assets/Deed",
+          "Display": {
+            "Title": "Comandante de Frota",
+            "Color": "#40834f"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Requirement": "Assim que preencher 16 caixas de trilha de legado e assumir o comando de uma frota poderosa...",
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1",
+              "Text": "Sua frota tem um poder inicial e máximo de 4. Quando você fizer um movimento como uma ação de toda a frota para se posicionar, evitar um perigo ou lutar, role +poder. Se sua frota arcar com o custo de um movimento, sofra -1 de poder. Em 0 de poder, marque a frota como destruída. Para reequipar a frota, faça [Fazer Escala](Starforged/Moves/Recover/Sojourn) e abra mão de um sucesso forte automático em um movimento de recuperação para receber +2 de poder; se a frota estiver destruída, gaste primeiro 2 de experiência para remover esse estado.",
+              "Alter Moves": [
+                {
+                  "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/1",
+                  "Moves": null,
+                  "Trigger": {
+                    "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/1/Trigger",
+                    "Options": [
+                      {
+                        "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/1/Trigger/Options/1",
+                        "Text": "Como uma ação de toda a frota para entrar em posição, evitar um perigo ou lutar",
+                        "Roll type": "Action roll",
+                        "Method": "Any",
+                        "Using": [
+                          "${{ASSET}}/Condition_Meter"
+                        ]
+                      }
+                    ],
+                    "By": {
+                      "Player": true,
+                      "Ally": false
+                    }
+                  }
+                },
+                {
+                  "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/2",
+                  "Moves": [
+                    "Starforged/Moves/Fate/Pay_the_Price"
+                  ],
+                  "Text": "Se sua frota arcar com o custo, sofra -1 de poder."
+                },
+                {
+                  "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/3",
+                  "Moves": [
+                    "Starforged/Moves/Recover/Sojourn"
+                  ],
+                  "Outcomes": {
+                    "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/3/Outcomes",
+                    "Strong Hit": {
+                      "Text": "Você pode abrir mão de um sucesso forte automático em um movimento de recuperação para receber +2 de poder; se a frota estiver destruída, gaste primeiro 2 de experiência para remover esse estado.",
+                      "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/3/Outcomes/Strong_Hit"
+                    },
+                    "Weak Hit": {
+                      "Text": "Você pode abrir mão de um sucesso forte automático em um movimento de recuperação para receber +2 de poder; se a frota estiver destruída, gaste primeiro 2 de experiência para remover esse estado.",
+                      "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/3/Outcomes/Weak_Hit"
+                    },
+                    "Miss": {
+                      "Text": "Você pode abrir mão de um sucesso forte automático em um movimento de recuperação para receber +2 de poder; se a frota estiver destruída, gaste primeiro 2 de experiência para remover esse estado.",
+                      "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/3/Outcomes/Miss"
+                    }
+                  }
+                }
+              ],
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/2",
+              "Text": "Receba +2 de poder e defina seu poder máximo para 5.",
+              "Alter Properties": {
+                "Condition Meter": {
+                  "Max": 5
+                }
+              },
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3",
+              "Text": "Quando fizer [Empreender uma Expedição](Starforged/Moves/Exploration/Undertake_an_Expedition), você pode rerrolar seu Dado de Ação se o valor dele for menor que o poder da sua frota.",
+              "Alter Moves": [
+                {
+                  "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3/Alter_Moves/1",
+                  "Moves": [
+                    "Starforged/Moves/Exploration/Undertake_an_Expedition"
+                  ],
+                  "Trigger": {
+                    "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3/Alter_Moves/1/Trigger",
+                    "Options": [
+                      {
+                        "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3/Alter_Moves/1/Trigger/Options/1",
+                        "Text": "Com sua frota",
+                        "Roll type": "Action roll",
+                        "Method": "Any",
+                        "Using": []
+                      }
+                    ],
+                    "By": {
+                      "Player": true,
+                      "Ally": false
+                    }
+                  },
+                  "Outcomes": {
+                    "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3/Alter_Moves/1/Outcomes",
+                    "Strong Hit": {
+                      "Reroll": {
+                        "Text": "Você pode rerrolar seu Dado de Ação se o valor dele for menor que o poder da sua frota.",
+                        "Dice": "Action die"
+                      },
+                      "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3/Alter_Moves/1/Outcomes/Strong_Hit"
+                    },
+                    "Weak Hit": {
+                      "Reroll": {
+                        "Text": "Você pode rerrolar seu Dado de Ação se o valor dele for menor que o poder da sua frota.",
+                        "Dice": "Action die"
+                      },
+                      "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3/Alter_Moves/1/Outcomes/Weak_Hit"
+                    },
+                    "Miss": {
+                      "Reroll": {
+                        "Text": "Você pode rerrolar seu Dado de Ação se o valor dele for menor que o poder da sua frota.",
+                        "Dice": "Action die"
+                      },
+                      "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3/Alter_Moves/1/Outcomes/Miss"
+                    }
+                  }
+                }
+              ],
+              "Enabled": false
+            }
+          ],
+          "Condition Meter": {
+            "$id": "Starforged/Assets/Deed/Fleet_Commander/Condition_Meter",
+            "Name": "Poder",
+            "Min": 0,
+            "Max": 4,
+            "Value": 4,
+            "Conditions": [
+              "Wrecked"
+            ]
+          }
+        },
+        {
+          "Source": {
             "Title": "Ironsworn: Starforged Assets",
             "Authors": [
               "Shawn Tomkin"
@@ -14259,6 +15224,46 @@
         },
         {
           "Source": {
+            "Title": "Sundered Isles",
+            "Authors": [
+              "Shawn Tomkin"
+            ],
+            "Date": "062024"
+          },
+          "$id": "Starforged/Assets/Deed/Undead",
+          "Name": "Morto-Vivo",
+          "Asset Type": "Starforged/Assets/Deed",
+          "Display": {
+            "Title": "Morto-Vivo",
+            "Color": "#40834f"
+          },
+          "Usage": {
+            "Shared": false
+          },
+          "Tags": [
+            "Supernatural"
+          ],
+          "Requirement": "Assim que morrer ou for amaldiçoado com a não-vida…",
+          "Abilities": [
+            {
+              "$id": "Starforged/Assets/Deed/Undead/Abilities/1",
+              "Text": "Este não é o seu fim. Imagine sua forma e natureza de morto-vivo. Este ativo conta como um impacto permanente, mas você agora é resistente a danos mortais. Quando fizer [Suportar Dano](Starforged/Moves/Suffer/Endure_Harm), você pode primeiro fazer [Perder Momentum](Starforged/Moves/Suffer/Lose_Momentum) (-1, -2 ou -3) para anular uma quantidade equivalente de dano. Se ainda restar dano potencial e você escolher resistir ao dano, role +espírito.",
+              "Enabled": true
+            },
+            {
+              "$id": "Starforged/Assets/Deed/Undead/Abilities/2",
+              "Text": "Quando você fizer um movimento usando seu aspecto de morto-vivo para intimidar, assustar ou confundir, rerrole quaisquer dados; em um acerto, receba +2 de momentum.",
+              "Enabled": false
+            },
+            {
+              "$id": "Starforged/Assets/Deed/Undead/Abilities/3",
+              "Text": "Você pode transitar livremente entre o mundo mortal e o reino dos mortos, pode levar outros consigo e navegar por esses caminhos para contornar ou acelerar uma jornada mortal. Quando fizer [Empreender uma Expedição](Starforged/Moves/Exploration/Undertake_an_Expedition) pelos reinos dos mortos, role +espírito. Em um **sucesso forte**, marque progresso.",
+              "Enabled": false
+            }
+          ]
+        },
+        {
+          "Source": {
             "Title": "Ironsworn: Starforged Assets",
             "Authors": [
               "Shawn Tomkin"
@@ -14412,265 +15417,6 @@
               "Enabled": false
             }
           ]
-        },
-        {
-          "Source": {
-            "Title": "Sundered Isles Preview",
-            "Authors": [
-              "Shawn Tomkin"
-            ],
-            "Date": "051722"
-          },
-          "$id": "Starforged/Assets/Deed/Cohort",
-          "Name": "Coorte",
-          "Asset Type": "Starforged/Assets/Deed",
-          "Display": {
-            "Title": "Coorte",
-            "Color": "#40834f"
-          },
-          "Usage": {
-            "Shared": false
-          },
-          "Requirement": "Após fazer [Criar uma Conexão](Starforged/Moves/Connection/Make_a_Connection) e integrá-la como membro da tripulação...",
-          "Abilities": [
-            {
-              "$id": "Starforged/Assets/Deed/Cohort/Abilities/1",
-              "Text": "Você ganha um especialista. O especialista faz parte da sua tripulação, mas é gerenciado como uma conexão e fornece benefícios a você e seus aliados conforme o papel dele. Quando fizer [Resistir a Dano](Starforged/Moves/Suffer/Withstand_Damage) e obtiver uma falha, ou se fizer [Pagar o Preço](Starforged/Moves/Fate/Pay_the_Price), você pode arcar com o custo marcando o especialista como fora de ação. Um especialista fora de ação não fornece benefícios. Para restaurar um especialista ao serviço, resolva a situação conforme apropriado à natureza do ferimento, trauma ou disputa.",
-              "Alter Moves": [
-                {
-                  "$id": "Starforged/Assets/Deed/Cohort/Abilities/1/Alter_Moves/1",
-                  "Moves": [
-                    "Starforged/Moves/Suffer/Withstand_Damage"
-                  ],
-                  "Outcomes": {
-                    "$id": "Starforged/Assets/Deed/Cohort/Abilities/1/Alter_Moves/1/Outcomes",
-                    "Miss": {
-                      "Text": "Você pode em vez disso arcar com o custo marcando o especialista como fora de ação. Um especialista fora de ação não fornece benefícios. Para restaurar um especialista ao serviço, resolva a situação conforme apropriado à natureza do ferimento, trauma ou disputa.",
-                      "$id": "Starforged/Assets/Deed/Cohort/Abilities/1/Alter_Moves/1/Outcomes/Miss"
-                    }
-                  }
-                },
-                {
-                  "$id": "Starforged/Assets/Deed/Cohort/Abilities/1/Alter_Moves/2",
-                  "Moves": [
-                    "Starforged/Moves/Fate/Pay_the_Price"
-                  ],
-                  "Text": "Você pode em vez disso arcar com o custo marcando o especialista como fora de ação. Um especialista fora de ação não fornece benefícios. Para restaurar um especialista ao serviço, resolva a situação conforme apropriado à natureza do ferimento, trauma ou disputa."
-                }
-              ],
-              "Enabled": true
-            },
-            {
-              "$id": "Starforged/Assets/Deed/Cohort/Abilities/2",
-              "Text": "Você pode adquirir especialistas adicionais gastando 1 de experiência para adicionar uma conexão à sua tripulação como especialista. Bônus de especialistas não podem ser acumulados para uma única ação.",
-              "Enabled": false
-            },
-            {
-              "$id": "Starforged/Assets/Deed/Cohort/Abilities/3",
-              "Text": "Quando fizer [Garantir uma Vantagem](Starforged/Moves/Adventure/Secure_an_Advantage) reunindo seus especialistas para traçar estratégias ou resolver problemas, você pode rerrolar um dado para cada especialista participante.",
-              "Alter Moves": [
-                {
-                  "$id": "Starforged/Assets/Deed/Cohort/Abilities/3/Alter_Moves/1",
-                  "Moves": [
-                    "Starforged/Moves/Adventure/Secure_an_Advantage"
-                  ],
-                  "Trigger": {
-                    "$id": "Starforged/Assets/Deed/Cohort/Abilities/3/Alter_Moves/1/Trigger",
-                    "Options": [
-                      {
-                        "$id": "Starforged/Assets/Deed/Cohort/Abilities/3/Alter_Moves/1/Trigger/Options/1",
-                        "Text": "Reunindo seus especialistas para traçar estratégias ou resolver problemas",
-                        "Roll type": "Action roll",
-                        "Method": "Any",
-                        "Using": []
-                      }
-                    ],
-                    "By": {
-                      "Player": true,
-                      "Ally": false
-                    }
-                  },
-                  "Outcomes": {
-                    "$id": "Starforged/Assets/Deed/Cohort/Abilities/3/Alter_Moves/1/Outcomes",
-                    "Strong Hit": {
-                      "Reroll": {
-                        "Dice": "Any",
-                        "Text": "Você pode rerrolar um dado para cada especialista participante."
-                      },
-                      "$id": "Starforged/Assets/Deed/Cohort/Abilities/3/Alter_Moves/1/Outcomes/Strong_Hit"
-                    },
-                    "Weak Hit": {
-                      "Reroll": {
-                        "Dice": "Any",
-                        "Text": "Você pode rerrolar um dado para cada especialista participante."
-                      },
-                      "$id": "Starforged/Assets/Deed/Cohort/Abilities/3/Alter_Moves/1/Outcomes/Weak_Hit"
-                    },
-                    "Miss": {
-                      "Reroll": {
-                        "Dice": "Any",
-                        "Text": "Você pode rerrolar um dado para cada especialista participante."
-                      },
-                      "$id": "Starforged/Assets/Deed/Cohort/Abilities/3/Alter_Moves/1/Outcomes/Miss"
-                    }
-                  }
-                }
-              ],
-              "Enabled": false
-            }
-          ]
-        },
-        {
-          "Source": {
-            "Title": "Sundered Isles Preview",
-            "Authors": [
-              "Shawn Tomkin"
-            ],
-            "Date": "051722"
-          },
-          "$id": "Starforged/Assets/Deed/Fleet_Commander",
-          "Name": "Comandante de Frota",
-          "Asset Type": "Starforged/Assets/Deed",
-          "Display": {
-            "Title": "Comandante de Frota",
-            "Color": "#40834f"
-          },
-          "Usage": {
-            "Shared": false
-          },
-          "Requirement": "Após preencher 12 caixas de trilha de legado e assumir o comando de uma poderosa frota...",
-          "Abilities": [
-            {
-              "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1",
-              "Text": "Sua frota tem poder inicial e máximo de 4. Quando fizer um movimento como uma ação de toda a frota para entrar em posição, evitar um perigo ou lutar, role +poder. Se fizer [Pagar o Preço](Starforged/Moves/Fate/Pay_the_Price) e sua frota arcar com o custo, sofra -1 de poder. Com 0 de poder, marque a frota como destruída. Para reequipar a frota, faça [Fazer Escala](Starforged/Moves/Recover/Sojourn) e abra mão de um sucesso forte automático em um movimento de recuperação para receber +2 de poder; se a frota estiver destruída, gaste primeiro 2 de experiência para remover esse estado.",
-              "Alter Moves": [
-                {
-                  "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/1",
-                  "Moves": null,
-                  "Trigger": {
-                    "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/1/Trigger",
-                    "Options": [
-                      {
-                        "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/1/Trigger/Options/1",
-                        "Text": "Como uma ação de toda a frota para entrar em posição, evitar um perigo ou lutar",
-                        "Roll type": "Action roll",
-                        "Method": "Any",
-                        "Using": [
-                          "${{ASSET}}/Condition_Meter"
-                        ]
-                      }
-                    ],
-                    "By": {
-                      "Player": true,
-                      "Ally": false
-                    }
-                  }
-                },
-                {
-                  "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/2",
-                  "Moves": [
-                    "Starforged/Moves/Fate/Pay_the_Price"
-                  ],
-                  "Text": "Se sua frota arcar com o custo, sofra -1 de poder."
-                },
-                {
-                  "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/3",
-                  "Moves": [
-                    "Starforged/Moves/Recover/Sojourn"
-                  ],
-                  "Outcomes": {
-                    "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/3/Outcomes",
-                    "Strong Hit": {
-                      "Text": "Você pode abrir mão de um sucesso forte automático em um movimento de recuperação para receber +2 de poder; se a frota estiver destruída, gaste primeiro 2 de experiência para remover esse estado.",
-                      "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/3/Outcomes/Strong_Hit"
-                    },
-                    "Weak Hit": {
-                      "Text": "Você pode abrir mão de um sucesso forte automático em um movimento de recuperação para receber +2 de poder; se a frota estiver destruída, gaste primeiro 2 de experiência para remover esse estado.",
-                      "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/3/Outcomes/Weak_Hit"
-                    },
-                    "Miss": {
-                      "Text": "Você pode abrir mão de um sucesso forte automático em um movimento de recuperação para receber +2 de poder; se a frota estiver destruída, gaste primeiro 2 de experiência para remover esse estado.",
-                      "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/1/Alter_Moves/3/Outcomes/Miss"
-                    }
-                  }
-                }
-              ],
-              "Enabled": true
-            },
-            {
-              "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/2",
-              "Text": "Receba +2 de poder e defina seu poder máximo para 5.",
-              "Alter Properties": {
-                "Condition Meter": {
-                  "Max": 5
-                }
-              },
-              "Enabled": false
-            },
-            {
-              "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3",
-              "Text": "Quando fizer [Empreender uma Expedição](Starforged/Moves/Exploration/Undertake_an_Expedition), você pode rerrolar seu Dado de Ação se o valor dele for menor que o poder da sua frota.",
-              "Alter Moves": [
-                {
-                  "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3/Alter_Moves/1",
-                  "Moves": [
-                    "Starforged/Moves/Exploration/Undertake_an_Expedition"
-                  ],
-                  "Trigger": {
-                    "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3/Alter_Moves/1/Trigger",
-                    "Options": [
-                      {
-                        "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3/Alter_Moves/1/Trigger/Options/1",
-                        "Text": "Com sua frota",
-                        "Roll type": "Action roll",
-                        "Method": "Any",
-                        "Using": []
-                      }
-                    ],
-                    "By": {
-                      "Player": true,
-                      "Ally": false
-                    }
-                  },
-                  "Outcomes": {
-                    "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3/Alter_Moves/1/Outcomes",
-                    "Strong Hit": {
-                      "Reroll": {
-                        "Text": "Você pode rerrolar seu Dado de Ação se o valor dele for menor que o poder da sua frota.",
-                        "Dice": "Action die"
-                      },
-                      "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3/Alter_Moves/1/Outcomes/Strong_Hit"
-                    },
-                    "Weak Hit": {
-                      "Reroll": {
-                        "Text": "Você pode rerrolar seu Dado de Ação se o valor dele for menor que o poder da sua frota.",
-                        "Dice": "Action die"
-                      },
-                      "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3/Alter_Moves/1/Outcomes/Weak_Hit"
-                    },
-                    "Miss": {
-                      "Reroll": {
-                        "Text": "Você pode rerrolar seu Dado de Ação se o valor dele for menor que o poder da sua frota.",
-                        "Dice": "Action die"
-                      },
-                      "$id": "Starforged/Assets/Deed/Fleet_Commander/Abilities/3/Alter_Moves/1/Outcomes/Miss"
-                    }
-                  }
-                }
-              ],
-              "Enabled": false
-            }
-          ],
-          "Condition Meter": {
-            "$id": "Starforged/Assets/Deed/Fleet_Commander/Condition_Meter",
-            "Name": "Poder",
-            "Min": 0,
-            "Max": 4,
-            "Value": 4,
-            "Conditions": [
-              "Wrecked"
-            ]
-          }
         }
       ],
       "Display": {
@@ -18438,7 +19184,7 @@
             ],
             "Text": "Quando você tentar reforçar sua prontidão..."
           },
-          "Text": "**Quando você tentar reforçar sua prontidão**, imagine a oportunidade e sua abordagem. Se você...\n\n  * Negociar ou fazer um apelo: Role +coração\n  * Ameaçar ou tomar à força: Role +ferro\n  * Furtar ou ludibriar: Role +sombra\n  * Vasculhar sucata ou fabricar: Role +centelha\n\nEm um **sucesso forte**, escolha uma opção.\n\n  * Se estiver despreparado, remova o impacto e receba +1 de suprimentos. Caso contrário, receba +2 de suprimentos.\n  * Se precisar de um item ou recurso específico que possa ser obtido de forma razoável, você o adquire. Receba +1 de momentum.\n\nEm um **sucesso fraco**, como acima, mas você deve primeiro lidar com um custo, complicação ou exigência. Imagine a natureza desse obstáculo.\n\nEm uma **falha**, você encontra um perigo inesperado. Faça [Pagar o Preço](Starforged/Moves/Fate/Pay_the_Price).",
+          "Text": "**Quando você tentar reforçar sua prontidão**, imagine a oportunidade e sua abordagem. Se você...\n\n  * Negociar ou fazer um apelo: Role +coração\n  * Ameaçar ou tomar à força: Role +ferro\n  * Furtar ou ludibriar: Role +sombra\n  * Vasculhar sucata ou fabricar: Role +centelha\n  * Equipar-se pelos estoques da sua nave (porão): Role +suprimentos\n\nEm um **sucesso forte**, escolha uma opção.\n\n  * Se estiver despreparado, remova o impacto e receba +1 de suprimentos. Caso contrário, receba +2 de suprimentos.\n  * Se precisar de um item, recurso ou serviço específico que possa ser obtido de forma razoável, você o adquire. Receba +1 de momentum.\n\nEm um **sucesso fraco**, como acima, mas você deve primeiro lidar com um custo, complicação ou exigência. Imagine a natureza desse obstáculo.\n\nEm uma **falha**, você não ganha nada e a situação piora. Faça [Pagar o Preço](Starforged/Moves/Fate/Pay_the_Price).",
           "Outcomes": {
             "$id": "Starforged/Moves/Recover/Resupply/Outcomes",
             "Strong Hit": {
@@ -18477,7 +19223,7 @@
             "Options": [
               {
                 "$id": "Starforged/Moves/Recover/Repair/Trigger/Options/1",
-                "Text": "Fazer os próprios reparos ou orientar um companheiro a fazê-los",
+                "Text": "Fizer os próprios reparos ou orientar companheiros ou tripulantes a fazê-los",
                 "Roll type": "Action roll",
                 "Method": "Any",
                 "Using": [
@@ -18486,17 +19232,17 @@
               },
               {
                 "$id": "Starforged/Moves/Recover/Repair/Trigger/Options/2",
-                "Text": "Obter reparos de alguém (que não seja um aliado)",
+                "Text": "Obter serviços de reparo em uma instalação",
                 "Roll type": "Action roll",
                 "Method": "Any",
                 "Using": [
-                  "Supply"
+                  "Heart"
                 ]
               }
             ],
             "Text": "Quando você fizer reparos em seus veículos, módulos, companheiros mecânicos ou outros dispositivos..."
           },
-          "Text": "**Quando você fizer reparos em seus veículos, módulos, companheiros mecânicos ou outros dispositivos**, imagine a situação e role. Se você...\n\n  * Fizer os próprios reparos ou orientar um companheiro a fazê-los: Role +centelha\n  * Obter reparos de alguém (que não seja um aliado): Role +suprimentos\n\nEm um **acerto**, você ganha pontos de reparo conforme a situação, de acordo com a tabela abaixo. Além disso, você pode fazer [Sacrificar Recursos](Starforged/Moves/Suffer/Sacrifice_Resources) e trocar cada -1 de suprimentos por 1 ponto de reparo extra (até 3 pontos).\n\nSituação          | Sucesso Forte | Sucesso Fraco\n------------------|---------------|--------------\nEm uma instalação | 5 pontos      | 3 pontos\nEm campo          | 3 pontos      | 1 ponto\nSob fogo          | 2 pontos      | 0 pontos\n\nGaste os pontos de reparo como segue. Pontos não usados são descartados.\n\n  * Remover o impacto avariado de um veículo: 2 pontos\n  * Consertar um módulo quebrado: 2 pontos\n  * Receber +1 de integridade em um veículo: 1 ponto\n  * Receber +1 de saúde para um companheiro mecânico: 1 ponto\n  * Reparar qualquer outro dispositivo: 3 pontos\n  * Reparar qualquer outro dispositivo, mas com uma complicação ou defeito: 2 pontos\n\nEm uma **falha**, os reparos não são feitos e a situação piora. Faça [Pagar o Preço](Starforged/Moves/Fate/Pay_the_Price).",
+          "Text": "**Quando você fizer ou obtiver reparos para seus veículos, módulos, companheiros mecânicos ou outros equipamentos**, imagine a situação e role. Se você...\n\n  * Fizer os próprios reparos ou orientar companheiros ou tripulantes a fazê-los: Role +centelha\n  * Obter serviços de reparo em uma instalação: Role +coração\n\nEm um **acerto**, você ganha pontos de reparo conforme a situação, de acordo com a tabela abaixo. Além disso, se fizer os próprios reparos, você pode fazer [Sacrificar Recursos](Starforged/Moves/Suffer/Sacrifice_Resources) e trocar cada -1 de suprimentos por 1 ponto de reparo extra (até 3 pontos).\n\nSituação                  | Sucesso Forte | Sucesso Fraco\n--------------------------|---------------|--------------\nEm uma instalação         | 7 pontos      | 5 pontos\nAtracado / Órbita segura  | 4 pontos      | 2 pontos\nEm viagem                 | 3 pontos      | 1 ponto\nSob fogo                  | 2 pontos      | 0 pontos\n\nGaste os pontos de reparo como segue. Pontos não usados são descartados.\n\n  * Remover o impacto avariado de um veículo: 2 pontos\n  * Consertar um módulo quebrado: 2 pontos\n  * Receber +1 de integridade em um veículo: 1 ponto\n  * Receber +1 de saúde para um companheiro mecânico: 1 ponto\n  * Reparar qualquer outro componente ou dispositivo: 3 pontos\n  * Reparar qualquer outro equipamento ou dispositivo, mas com uma complicação ou defeito: 2 pontos\n\nEm uma **falha**, os reparos não são feitos e a situação piora. Faça [Pagar o Preço](Starforged/Moves/Fate/Pay_the_Price).",
           "Outcomes": {
             "$id": "Starforged/Moves/Recover/Repair/Outcomes",
             "Strong Hit": {
@@ -18889,7 +19635,7 @@
         "Date": "050622",
         "Page": 239
       },
-      "Description": "Um **desafio de cena** é uma abordagem estruturada opcional para resolver uma cena prolongada fora de combate contra uma ameaça ou outros personagens, especialmente quando um limite de tempo ou perigo iminente adiciona urgência extra.\n\nExemplos de desafio de cena incluem desarmar um explosivo temporizado, invadir um sistema evitando contramedidas digitais, participar de um debate formal diante de um conselho ou competir em uma corrida de motos flutuadoras.",
+      "Description": "Um **desafio de cena** é uma abordagem estruturada opcional para resolver uma cena prolongada fora de combate contra uma ameaça ou outros personagens, especialmente quando um limite de tempo ou perigo iminente adiciona urgência extra.\n\nExemplos de desafio de cena incluem desarmar um explosivo cronometrado, invadir um sistema enquanto evita contramedidas digitais, participar de um debate formal diante de um conselho ou competir em uma corrida de hoverbikes.\n\nDesafios de cena usam uma trilha de progresso problemática, perigosa ou formidável contraposta por um relógio de tensão de quatro segmentos. Faça o movimento [Iniciar a Cena](Starforged/Moves/Scene_Challenge/Begin_the_Scene) para começar o desafio. Para agir na cena, use as versões alternativas de [Enfrentar o Perigo](Starforged/Moves/Scene_Challenge/Face_Danger) e [Garantir uma Vantagem](Starforged/Moves/Scene_Challenge/Secure_an_Advantage) mostradas aqui. Quando o relógio ou a trilha de progresso forem preenchidos, ou quando a narrativa levar a uma conclusão, faça [Concluir a Cena](Starforged/Moves/Scene_Challenge/Finish_the_Scene).",
       "Moves": [
         {
           "Source": {

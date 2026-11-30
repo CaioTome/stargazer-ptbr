@@ -355,9 +355,11 @@ const enUS = {
       Deed: 'Deed',
       Custom: 'Custom',
     },
+    sunderedIslesTag: 'Sundered Isles',
     conditions: {
       cursed: 'Cursed',
       battered: 'Battered',
+      wrecked: 'Wrecked',
     },
     editor: {
       subtitle: 'Subtitle?',

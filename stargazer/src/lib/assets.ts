@@ -32,6 +32,7 @@ export const convertDFAsset = (asset: IAsset): ISGAsset => {
 
   newAsset.dfId = asset.$id;
   newAsset.assetTypeId = asset['Asset Type'];
+  newAsset.sourceTitle = asset.Source?.Title;
   newAsset.title = asset.Name;
   newAsset.icon = asset.Display.Icon;
   if (asset.Requirement) newAsset.subtitle = mdToHtml(asset.Requirement);
@@ -67,6 +68,7 @@ export const convertDFAsset = (asset: IAsset): ISGAsset => {
       asset['Condition Meter'].Conditions.forEach((c) => {
         if (c.toLowerCase() == 'battered') newAsset.battered = false;
         if (c.toLowerCase() == 'cursed') newAsset.cursed = false;
+        if (c.toLowerCase() == 'wrecked') newAsset.wrecked = false;
       });
     }
   }

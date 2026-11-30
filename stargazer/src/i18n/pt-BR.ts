@@ -357,9 +357,11 @@ const ptBR: MessageSchema = {
       Deed: 'Feito',
       Custom: 'Personalizado',
     },
+    sunderedIslesTag: 'Sundered Isles',
     conditions: {
       cursed: 'Amaldiçoado',
       battered: 'Avariado',
+      wrecked: 'Destruído',
     },
     editor: {
       subtitle: 'Subtítulo?',
