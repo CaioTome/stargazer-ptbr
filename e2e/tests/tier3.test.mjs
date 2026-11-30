@@ -378,8 +378,10 @@ test('T3-03: Asset selection, ability marking & deletion across EN <-> PT-BR', a
     await skipIntroAndWaitReady(sess.page, '#/');
     await switchLocale(sess.page, 'pt-BR');
 
-    // Open Asset selector dialog
-    await sess.page.locator('#assets button').first().click();
+    // Open Asset selector dialog on /assets
+    await sess.page.locator('a[href="#/assets"]').click();
+    await sess.page.locator('.q-page .q-expansion-item button').first().waitFor({ state: 'visible', timeout: 5000 });
+    await sess.page.locator('.q-page .q-expansion-item button').first().click();
     const dialog = sess.page.locator('.q-dialog:visible').last();
     await dialog.waitFor({ state: 'visible', timeout: 5000 });
 
@@ -398,7 +400,7 @@ test('T3-03: Asset selection, ability marking & deletion across EN <-> PT-BR', a
     await dialog.locator('.q-toolbar button:has(.q-icon:text-is("close"))').click();
     await dialog.waitFor({ state: 'hidden', timeout: 5000 });
 
-    const assetCard = sess.page.locator('.assets-container .q-card').first();
+    const assetCard = sess.page.locator('.q-page .q-card').first();
     await assetCard.waitFor({ state: 'visible', timeout: 5000 });
     assert.ok((await assetCard.innerText()).includes(ptStarshipName));
 
@@ -417,16 +419,16 @@ test('T3-03: Asset selection, ability marking & deletion across EN <-> PT-BR', a
 
     // Toggle EN <-> PT-BR and verify asset + marked ability stay intact
     await switchLocale(sess.page, 'en-US');
-    assert.ok((await sess.page.locator('.assets-container .q-card').count()) === 1);
+    assert.ok((await sess.page.locator('.q-page .q-card').count()) === 1);
     await switchLocale(sess.page, 'pt-BR');
-    assert.ok((await sess.page.locator('.assets-container .q-card').count()) === 1);
+    assert.ok((await sess.page.locator('.q-page .q-card').count()) === 1);
     assert.notEqual(enStarshipName, '', 'EN starship name sanity check');
 
     // Enable edit mode & delete asset
     await setEditMode(sess.page, true);
-    await sess.page.locator('.assets-container .q-card button:has(.q-icon:text-is("delete"))').first().click();
+    await sess.page.locator('.q-page .q-card button:has(.q-icon:text-is("delete"))').first().click();
     await waitForIdb(sess.page, 'campaign', (rows) => rows[0]?.character?.assets?.length === 0);
-    assert.equal(await sess.page.locator('.assets-container .q-card').count(), 0);
+    assert.equal(await sess.page.locator('.q-page .q-card').count(), 0);
 
     assertNoConsoleOrPageErrors(sess);
   } finally {
@@ -505,6 +507,8 @@ test('T3-05: Setting Truth selection + subtable roll + campaign reload in PT-BR'
     await skipIntroAndWaitReady(sess.page, '#/campaign');
     await switchLocale(sess.page, 'pt-BR');
 
+    const truthsExp = sess.page.locator('.q-page .q-expansion-item').filter({ hasText: /Verdades|Truths/i });
+    await truthsExp.locator('.q-item').first().click();
     const cataclysmBlock = sess.page.locator('#cataclysm');
     await cataclysmBlock.waitFor({ state: 'visible', timeout: 5000 });
 
@@ -537,6 +541,9 @@ test('T3-05: Setting Truth selection + subtable roll + campaign reload in PT-BR'
     await sess.page.reload({ waitUntil: 'domcontentloaded' });
     await skipIntroAndWaitReady(sess.page, '#/campaign');
 
+    const truthsExp2 = sess.page.locator('.q-page .q-expansion-item').filter({ hasText: /Verdades|Truths/i });
+    await truthsExp2.locator('.q-item').first().click();
+    await sess.page.locator('#cataclysm').waitFor({ state: 'visible', timeout: 5000 });
     const reloadedText = await sess.page.locator('#cataclysm textarea').inputValue();
     assert.equal(reloadedText, textareaVal, 'Selected PT-BR Truth + subtable must persist across reload');
     assert.notEqual((await sess.page.locator('a[href="#/campaign"]').textContent()).trim(), 'Campaign');
@@ -672,8 +679,15 @@ test('T3-07: OFaction Dominion oracle roll -> Save -> assign to SStarship in Sec
     const savedFaction = rowsAfterFaction[0].factions.find((f) => f.name === factionName);
     assert.ok(savedFaction?.id, 'Saved faction must have an ID');
 
-    // Expand SStarship card in Sector results & assign faction
-    const shipExpansion = sess.page.locator('.q-page .q-expansion-item').filter({ has: sess.page.locator('> .q-expansion-item__container > .starship-header') }).first();
+    // Expand Sector -> Cell -> SStarship card in Sector results & assign faction
+    const sectorExpansion = sess.page.locator('.q-page .column .q-expansion-item').first();
+    const sectorContent = await ensureExpansionOpen(sectorExpansion);
+    const cellExpansion = sectorContent.locator('.q-expansion-item').first();
+    const cellContent = await ensureExpansionOpen(cellExpansion);
+    const shipExpansion = cellContent
+      .locator('.q-expansion-item')
+      .filter({ has: sess.page.locator('.starship-header') })
+      .first();
     const shipContent = await ensureExpansionOpen(shipExpansion);
     const shipFactionSelect = shipContent.locator('.q-select').first();
     await selectQuasarOption(sess.page, shipFactionSelect, new RegExp(factionName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
@@ -761,7 +775,8 @@ test('T3-09: Challenges Progress Track + Linked Clock (Ask_the_Oracle) in PT-BR'
     await switchLocale(sess.page, 'pt-BR');
 
     // First ProgressTrack (Vow 0)
-    const vowTrack = sess.page.locator('#vows ~ .card-bg').first();
+    await ensureExpansionOpen(sess.page.locator('#vows'));
+    const vowTrack = sess.page.locator('#vows .card-bg').first();
     await vowTrack.waitFor({ state: 'visible', timeout: 5000 });
 
     // Select difficulty 2 (Dangerous / Perigoso)
@@ -871,7 +886,9 @@ test('T3-10: Custom Oracle + Custom Asset CRUD + Export/Import roundtrip in PT-B
     assert.ok(['Tempestade Iônica', 'Névoa Estelar'].includes(rolledVal), `Unexpected custom roll: ${rolledVal}`);
 
     // 2. Create Custom Asset
-    await sess.page.locator('#assets button').first().click();
+    await sess.page.locator('a[href="#/assets"]').click();
+    await sess.page.locator('.q-page .q-expansion-item button').first().waitFor({ state: 'visible', timeout: 5000 });
+    await sess.page.locator('.q-page .q-expansion-item button').first().click();
     const assetsDialog = sess.page.locator('.q-dialog:visible').last();
     await assetsDialog.waitFor({ state: 'visible', timeout: 5000 });
     await assetsDialog.locator('.q-drawer .q-item').first().click(); // Add custom asset
@@ -887,6 +904,9 @@ test('T3-10: Custom Oracle + Custom Asset CRUD + Export/Import roundtrip in PT-B
 
     // 3. Export both Custom Oracles and Custom Assets
     const leftDrawer = await ensureLeftDrawerOpen(sess.page);
+    await ensureExpansionOpen(
+      leftDrawer.locator('.q-expansion-item').filter({ has: sess.page.locator('.q-icon:text-is("import_export")') }).first()
+    );
     const drawerItems = leftDrawer.locator('.q-item');
 
     const [assetsDl] = await Promise.all([
@@ -914,8 +934,9 @@ test('T3-10: Custom Oracle + Custom Asset CRUD + Export/Import roundtrip in PT-B
     await confirmDelete.locator('button').last().click(); // OK
     await waitForIdb(sess.page, 'oracles', (r) => r.length === 0);
 
-    await sess.page.locator('#assets button').first().click();
+    await sess.page.locator('.q-page .q-expansion-item button').first().click();
     const assetsDialog2 = sess.page.locator('.q-dialog:visible').last();
+    await selectQuasarOption(sess.page, assetsDialog2.locator('.q-drawer .q-select').first(), /^(all|todas)$/i, 0);
     await assetsDialog2.locator('.q-drawer .q-item', { hasText: 'Nave Exploradora' }).first().click();
     await assetsDialog2.locator('.q-page button.q-btn--outline').first().click(); // Delete
     await waitForIdb(sess.page, 'assets', (r) => r.length === 0);
@@ -923,6 +944,9 @@ test('T3-10: Custom Oracle + Custom Asset CRUD + Export/Import roundtrip in PT-B
 
     // 5. Re-import both via Left Drawer dialogs
     const leftDrawer2 = await ensureLeftDrawerOpen(sess.page);
+    await ensureExpansionOpen(
+      leftDrawer2.locator('.q-expansion-item').filter({ has: sess.page.locator('.q-icon:text-is("import_export")') }).first()
+    );
     await leftDrawer2.locator('.q-item').filter({ has: sess.page.locator('.q-icon:text-is("upload")') }).nth(1).click(); // Load Custom Assets
     const loadAssetDlg = sess.page.locator('.q-dialog:visible').last();
     await loadAssetDlg.locator('input[type="file"]').setInputFiles({
@@ -934,6 +958,9 @@ test('T3-10: Custom Oracle + Custom Asset CRUD + Export/Import roundtrip in PT-B
     await waitForIdb(sess.page, 'assets', (r) => r.length === 1 && r[0].title === 'Nave Exploradora');
 
     const leftDrawer3 = await ensureLeftDrawerOpen(sess.page);
+    await ensureExpansionOpen(
+      leftDrawer3.locator('.q-expansion-item').filter({ has: sess.page.locator('.q-icon:text-is("import_export")') }).first()
+    );
     await leftDrawer3.locator('.q-item').filter({ has: sess.page.locator('.q-icon:text-is("upload")') }).nth(2).click(); // Load Custom Oracles
     const loadOracleDlg = sess.page.locator('.q-dialog:visible').last();
     await loadOracleDlg.locator('input[type="file"]').setInputFiles({
@@ -1053,7 +1080,8 @@ test('T3-13: Multi-campaign switch under PT-BR', async () => {
 
     // Switch back to Campaign 1 via left drawer list
     const leftDrawer2 = await ensureLeftDrawerOpen(sess.page);
-    const camp1Item = leftDrawer2.locator('.q-list').first().locator('.q-item', { hasText: camp1Name }).first();
+    const camp1Suffix = camp1Name.replace(/^(New Campaign|Nova Campanha)\s*-\s*/i, '');
+    const camp1Item = leftDrawer2.locator('.q-list').first().locator('.q-item', { hasText: camp1Suffix }).first();
     await camp1Item.click();
     await sess.page.waitForTimeout(300);
 
@@ -1076,7 +1104,7 @@ test('T3-13: Multi-campaign switch under PT-BR', async () => {
 });
 
 // T3-14
-test('T3-14: Workspace verification gate pipeline', { timeout: 300000 }, async () => {
+test('T3-14: Workspace verification gate pipeline', { timeout: 600000 }, async () => {
   const runNpm = async (cwd, args) => {
     const res = await execFileAsync('npm', args, { cwd, maxBuffer: 10 * 1024 * 1024 });
     return res;

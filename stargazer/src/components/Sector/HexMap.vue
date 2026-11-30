@@ -187,6 +187,7 @@ export default defineComponent({
     };
 
     const fullRender = () => {
+      if (!map) return;
       renderMap();
       renderStarfield();
       renderFills();
@@ -197,6 +198,7 @@ export default defineComponent({
     };
 
     const renderFills = () => {
+      if (!map) return;
       const cells = campaign.data.sectors[config.data.sector].cells;
       Object.keys(cells).forEach((id) => {
         map.find(`.${id}`).forEach((cell) => {
@@ -236,6 +238,7 @@ export default defineComponent({
     };
 
     const renderIcons = () => {
+      if (!map) return;
       // Clear any existing icon groups
       map.find('.icons').forEach((i) => i.remove());
 
@@ -284,6 +287,7 @@ export default defineComponent({
     };
 
     const renderStarfield = () => {
+      if (!map) return;
       // Clear an existing starfield if it exists
       map.find('.starfield').forEach((i) => i.remove());
 
@@ -320,6 +324,7 @@ export default defineComponent({
     };
 
     const renderLabels = () => {
+      if (!map) return;
       map.find('.labels').forEach((i) => i.remove());
 
       if (config.data.map.showLabels === false) return;
@@ -350,6 +355,7 @@ export default defineComponent({
     };
 
     const renderSearch = () => {
+      if (!map) return;
       //clear existing search labels
       map.find('.search-label').forEach((i) => i.remove());
 
@@ -384,6 +390,7 @@ export default defineComponent({
     };
 
     const renderPlayer = () => {
+      if (!map) return;
       if (campaign.data.character.location != '') {
         // Clear existing player ship
         map.find('.ship').forEach((i) => i.remove());
@@ -401,6 +408,7 @@ export default defineComponent({
     };
 
     const renderMap = () => {
+      if (!map) return;
       map.clear();
 
       // Place hexes and content

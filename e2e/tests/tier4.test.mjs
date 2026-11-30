@@ -276,22 +276,20 @@ test('T4-01: Nova Campanha Solo em PT-BR (Sessão Zero Completa)', async () => {
 
     // 1. /campaign: Campaign name, Faction, 3 Setting Truths (1 with Subtable)
     await sess.page.locator('a[href="#/campaign"]').click();
-    await sess.page.locator('#cataclysm').waitFor({ state: 'visible', timeout: 5000 }).catch(async () => {
-      await sess.page.evaluate(() => {
-        window.location.hash = '#/campaign';
-      });
-      await sess.page.locator('#cataclysm').waitFor({ state: 'visible', timeout: 5000 });
-    });
+    await sess.page.locator('.q-page input').first().waitFor({ state: 'visible', timeout: 5000 });
 
     const campaignNameInput = sess.page.locator('.q-page input').first();
     await campaignNameInput.fill('Crônicas da Fenda Carmesim');
 
-    const factionsExp = sess.page.locator('.q-page .q-expansion-item').nth(0);
+    const factionsExp = sess.page.locator('.q-page .q-expansion-item').filter({ hasText: /Facções|Factions/i }).first();
     const factionsContent = await ensureExpansionOpen(factionsExp);
     await factionsContent.locator('input').nth(0).fill('Pacto de Ferro');
     await factionsContent.locator('input').nth(1).fill('Dominion');
 
-    // Truth 1: Cataclysm with Subtable
+    // Expand Truths accordion & Truth 1: Cataclysm with Subtable
+    const truthsExp = sess.page.locator('.q-page .q-expansion-item').filter({ hasText: /Verdades|Truths/i }).first();
+    await ensureExpansionOpen(truthsExp);
+    await sess.page.locator('#cataclysm').waitFor({ state: 'visible', timeout: 5000 });
     const catBlock = sess.page.locator('#cataclysm');
     const prefix = subOpt.Result.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     await selectQuasarOption(sess.page, catBlock.locator('.q-select').first(), new RegExp(prefix, 'i'));
@@ -313,17 +311,23 @@ test('T4-01: Nova Campanha Solo em PT-BR (Sessão Zero Completa)', async () => {
     await secondRow.nth(0).fill('Corvo');
     await secondRow.nth(1).fill('Cicatriz facial');
 
-    const statInputs = sess.page.locator('.q-page .q-gutter-xs input[type="number"]');
+    const statInputs = sess.page.locator('.q-page .q-col-gutter-xs input[type="number"]');
     assert.equal(await statInputs.count(), 5, 'Expected 5 character stat inputs');
     const statValues = ['3', '2', '2', '1', '1'];
     for (let i = 0; i < 5; i++) {
       await statInputs.nth(i).fill(statValues[i]);
     }
 
-    // Add 3 assets: Starship + 2 Path assets
-    await sess.page.locator('#assets button').first().click();
+    // Add 3 assets: Starship + 2 Path assets on /assets
+    await sess.page.locator('a[href="#/assets"]').click();
+    await sess.page.locator('.q-page .q-expansion-item button').first().waitFor({ state: 'visible', timeout: 5000 });
+    await sess.page.locator('.q-page .q-expansion-item button').first().click();
     const assetDlg = sess.page.locator('.q-dialog:visible').last();
     await assetDlg.waitFor({ state: 'visible', timeout: 5000 });
+
+    // Switch category filter to All so both Command Vehicle and Paths appear
+    const catSelect = assetDlg.locator('.q-drawer .q-select').first();
+    await selectQuasarOption(sess.page, catSelect, /^(all|todas)$/i, 0);
 
     for (const aName of [cmdShipName, path1Name, path2Name]) {
       const filterInput = assetDlg.locator('.q-toolbar input').first();
@@ -335,8 +339,8 @@ test('T4-01: Nova Campanha Solo em PT-BR (Sessão Zero Completa)', async () => {
     await assetDlg.locator('.q-toolbar button:has(.q-icon:text-is("close"))').click();
     await assetDlg.waitFor({ state: 'hidden', timeout: 5000 });
 
-    // Mark starting ability on first asset if unmarked
-    const firstHex = sess.page.locator('.assets-container .q-card').first().locator('.hexbox').first();
+    // Mark starting ability on first asset (Command Vehicle section auto-opened) if unmarked
+    const firstHex = sess.page.locator('.q-page .q-card').first().locator('.hexbox').first();
     const isChecked = await firstHex.locator('polygon.checked').count();
     if (isChecked === 0) {
       await firstHex.click();
@@ -345,12 +349,13 @@ test('T4-01: Nova Campanha Solo em PT-BR (Sessão Zero Completa)', async () => {
     // 3. /challenges: Rename starting Vow (Formidable) & add Threat Clock
     await sess.page.locator('a[href="#/challenges"]').click();
     await sess.page.locator('#vows').waitFor({ state: 'visible', timeout: 5000 });
-    const vowTrack = sess.page.locator('#vows ~ .card-bg').first();
+    await ensureExpansionOpen(sess.page.locator('#vows'));
+    const vowTrack = sess.page.locator('#vows .card-bg').first();
     await vowTrack.locator('textarea, input').first().fill('Encontrar a Frota Perdida');
     await vowTrack.locator('.q-btn-toggle button').nth(2).click(); // Formidable (3)
 
     await sess.page.locator('#clocks button:has(.q-icon:text-is("add_circle"))').click();
-    const clockNameInput = sess.page.locator('#clocks ~ div input').first();
+    const clockNameInput = sess.page.locator('#clocks .q-expansion-item__content input').first();
     await clockNameInput.fill('Cerco da Frota');
 
     // Wait for debounced IndexedDB persistence
@@ -499,7 +504,7 @@ test('T4-03: Cena de Ação, Rolagem de Dados, Queima de Ímpeto & Diário em PT
     await switchLocale(sess.page, 'pt-BR');
 
     // 1. Set Wits=2
-    const statInputs = sess.page.locator('.q-page .q-gutter-xs input[type="number"]');
+    const statInputs = sess.page.locator('.q-page .q-col-gutter-xs input[type="number"]');
     await statInputs.nth(4).fill('2');
 
     // 2. Open Moves drawer, search Face Danger in PT-BR, expand it
@@ -568,6 +573,9 @@ test('T4-03: Cena de Ação, Rolagem de Dados, Queima de Ímpeto & Diário em PT
 
     // 5. Export Journal HTML
     const leftDrawer = await ensureLeftDrawerOpen(sess.page);
+    await ensureExpansionOpen(
+      leftDrawer.locator('.q-expansion-item').filter({ has: sess.page.locator('.q-icon:text-is("import_export")') }).first()
+    );
     const [dl] = await Promise.all([
       sess.page.waitForEvent('download'),
       leftDrawer.locator('.q-item').filter({ has: sess.page.locator('.q-icon:text-is("download")') }).nth(3).click(),
@@ -605,7 +613,8 @@ test('T4-04: Alternância Ao Vivo EN <-> PT-BR no Meio da Campanha', async () =>
 
     // Action 2: Mark Vow progress on /challenges
     await sess.page.locator('a[href="#/challenges"]').click();
-    const vowTrack = sess.page.locator('#vows ~ .card-bg').first();
+    await ensureExpansionOpen(sess.page.locator('#vows'));
+    const vowTrack = sess.page.locator('#vows .card-bg').first();
     await vowTrack.locator('textarea, input').first().fill('Proteger a Colônia');
     await vowTrack.locator('.row.justify-evenly button').first().click(); // Mark once
     await sess.page.waitForTimeout(1300);
@@ -652,7 +661,8 @@ test('T4-05: Ciclo de Relógio (Ask the Oracle) & Conclusão de Juramento (Progr
     await skipIntroAndWaitReady(sess.page, '#/challenges');
     await switchLocale(sess.page, 'pt-BR');
 
-    const vowTrack = sess.page.locator('#vows ~ .card-bg').first();
+    await ensureExpansionOpen(sess.page.locator('#vows'));
+    const vowTrack = sess.page.locator('#vows .card-bg').first();
     await vowTrack.locator('textarea, input').first().fill('Juramento da Estrela');
     await vowTrack.locator('.q-btn-toggle button').nth(1).click(); // Dangerous (2 boxes per Mark)
 
@@ -767,6 +777,9 @@ test('T4-06: Migração de Save Legado (Pré-i18n) + Backup/Restore JSON em PT-B
 
     // Export Campaign JSON
     const leftDrawer = await ensureLeftDrawerOpen(sess.page);
+    await ensureExpansionOpen(
+      leftDrawer.locator('.q-expansion-item').filter({ has: sess.page.locator('.q-icon:text-is("import_export")') }).first()
+    );
     const [dl] = await Promise.all([
       sess.page.waitForEvent('download'),
       leftDrawer.locator('.q-item').filter({ has: sess.page.locator('.q-icon:text-is("download")') }).nth(0).click(),
@@ -786,6 +799,9 @@ test('T4-06: Migração de Save Legado (Pré-i18n) + Backup/Restore JSON em PT-B
 
     // Re-import exported JSON via Load Campaign Data
     const leftDrawer2 = await ensureLeftDrawerOpen(sess.page);
+    await ensureExpansionOpen(
+      leftDrawer2.locator('.q-expansion-item').filter({ has: sess.page.locator('.q-icon:text-is("import_export")') }).first()
+    );
     await leftDrawer2.locator('.q-item').filter({ has: sess.page.locator('.q-icon:text-is("upload")') }).nth(0).click();
     const loadDlg = sess.page.locator('.q-dialog:visible').last();
     await loadDlg.waitFor({ state: 'visible', timeout: 5000 });
@@ -870,8 +886,10 @@ test('T4-07: Conteúdo Customizado do Jogador (Oráculo + Asset) & Isolamento XS
       assert.ok(expectedCleanResults.has(val), `Expected sanitized accented result, got: ${val}`);
     }
 
-    // 2. Custom Asset with XSS payload + Portuguese accents
-    await sess.page.locator('#assets button').first().click();
+    // 2. Custom Asset with XSS payload + Portuguese accents on /assets
+    await sess.page.locator('a[href="#/assets"]').click();
+    await sess.page.locator('.q-page .q-expansion-item button').first().waitFor({ state: 'visible', timeout: 5000 });
+    await sess.page.locator('.q-page .q-expansion-item button').first().click();
     const assetDlg = sess.page.locator('.q-dialog:visible').last();
     await assetDlg.waitFor({ state: 'visible', timeout: 5000 });
     await assetDlg.locator('.q-drawer .q-item').first().click();
@@ -882,6 +900,8 @@ test('T4-07: Conteúdo Customizado do Jogador (Oráculo + Asset) & Isolamento XS
     await assetPage.locator('button:has(.q-icon:text-is("save"))').click();
 
     await waitForIdb(sess.page, 'assets', (r) => r.length === 1 && r[0].title === 'Corsário Estelar');
+    const catSelect2 = assetDlg.locator('.q-drawer .q-select').first();
+    await selectQuasarOption(sess.page, catSelect2, /^(all|todas)$/i, 0);
     await assetDlg.locator('.q-drawer .q-item', { hasText: 'Corsário Estelar' }).first().click();
     await assetDlg.locator('.q-page button.q-btn--outline').last().click(); // Add to character
     await assetDlg.locator('.q-toolbar button:has(.q-icon:text-is("close"))').click();
@@ -891,7 +911,7 @@ test('T4-07: Conteúdo Customizado do Jogador (Oráculo + Asset) & Isolamento XS
 
     // 3. Reload and verify persistence + XSS isolation
     await sess.page.reload({ waitUntil: 'domcontentloaded' });
-    await skipIntroAndWaitReady(sess.page, '#/');
+    await skipIntroAndWaitReady(sess.page, '#/assets');
 
     const xssFlag = await sess.page.evaluate(() => window.__xss);
     assert.equal(xssFlag, undefined, 'XSS script must never execute');
@@ -908,7 +928,8 @@ test('T4-07: Conteúdo Customizado do Jogador (Oráculo + Asset) & Isolamento XS
     assert.ok(!/<script/i.test(storedAssets[0].items[0].text));
     assert.ok(storedAssets[0].items[0].text.includes('Manobras de evasão ágil.'));
 
-    assert.ok((await sess.page.locator('.assets-container').innerText()).includes('Corsário Estelar'));
+    await ensureExpansionOpen(sess.page.locator('.q-page .q-expansion-item').filter({ hasText: /\(1\)/ }).first());
+    assert.ok((await sess.page.locator('.q-page').first().innerText()).includes('Corsário Estelar'));
 
     assertNoConsoleOrPageErrors(sess);
   } finally {

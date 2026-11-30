@@ -9,7 +9,8 @@
     "test:tier2": "node --test tests/tier2.test.mjs",
     "test:tier3": "node --test tests/tier3.test.mjs",
     "test:tier4": "node --test tests/tier4.test.mjs",
-    "test:all": "node --test tests/tier1.test.mjs tests/tier2.test.mjs tests/tier3.test.mjs tests/tier4.test.mjs",
+    "test:tier5": "node --test tests/tier5-updates.test.mjs",
+    "test:all": "node --test tests/tier1.test.mjs tests/tier2.test.mjs tests/tier3.test.mjs tests/tier4.test.mjs tests/tier5-updates.test.mjs",
     "test": "npm run test:all"
   },
   "devDependencies": {

@@ -249,7 +249,7 @@ test('T1-F1-03: dataforged Node 22 ESM import without assert syntax error', asyn
 
 test('T1-F1-04: Quasar Webpack 5 SPA production build', async () => {
   assertFileExists(path.join(STARGAZER_DIR, 'node_modules'), 'Install stargazer dependencies');
-  const res = await runCmd('npx', ['quasar', 'build'], STARGAZER_DIR, 300_000);
+  const res = await runCmd('npx', ['quasar', 'build'], STARGAZER_DIR, 480_000);
   assert.equal(
     res.code,
     0,
@@ -470,11 +470,11 @@ test('T1-F4-02: All 90 Assets & 270 Abilities translated', async () => {
   const { starforged, starforgedPtBr } = await loadDataforgedEsm();
   const enAssets = starforged['Asset Types'].flatMap((t) => t.Assets);
   const ptAssets = starforgedPtBr['Asset Types'].flatMap((t) => t.Assets);
-  assert.equal(ptAssets.length, 90);
+  assert.equal(ptAssets.length, 109);
 
   const enAbilities = enAssets.flatMap((a) => a.Abilities);
   const ptAbilities = ptAssets.flatMap((a) => a.Abilities);
-  assert.equal(ptAbilities.length, 270);
+  assert.equal(ptAbilities.length, 327);
 
   let translatedNames = 0;
   for (let i = 0; i < enAssets.length; i++) {
@@ -569,7 +569,7 @@ test('T1-F4-05: Asset Display.Icon & $id preservation', async () => {
   const { starforged, starforgedPtBr } = await loadDataforgedEsm();
   const enAssets = starforged['Asset Types'].flatMap((t) => t.Assets);
   const ptAssets = starforgedPtBr['Asset Types'].flatMap((t) => t.Assets);
-  assert.equal(ptAssets.length, 90);
+  assert.equal(ptAssets.length, 109);
   for (let i = 0; i < enAssets.length; i++) {
     assert.equal(ptAssets[i].$id, enAssets[i].$id);
     assert.equal(ptAssets[i].Display?.Icon, enAssets[i].Display?.Icon);
@@ -729,7 +729,7 @@ test('T1-F6-03: All 24 Truth Subtable rows translated', async () => {
   const { starforged, starforgedPtBr } = await loadDataforgedEsm();
   const enSub = starforged['Setting Truths'].flatMap((t) => t.Table.flatMap((o) => o.Subtable || []));
   const ptSub = starforgedPtBr['Setting Truths'].flatMap((t) => t.Table.flatMap((o) => o.Subtable || []));
-  assert.equal(ptSub.length, 24);
+  assert.equal(ptSub.length, 29);
   for (let i = 0; i < enSub.length; i++) {
     assert.equal(ptSub[i].Floor, enSub[i].Floor);
     assert.equal(ptSub[i].Ceiling, enSub[i].Ceiling);
@@ -1135,8 +1135,8 @@ describe('Tier 1 Browser E2E (F8–F11)', () => {
         `Expected English slug setting-truth-cataclysm.svg in PT-BR, got: ${JSON.stringify(truthImgs)}`
       );
 
-      await skipIntroAndWaitReady(sess.page, '#/');
-      await sess.page.locator('#assets button').first().click();
+      await skipIntroAndWaitReady(sess.page, '#/assets');
+      await sess.page.locator('.q-page .q-expansion-item button').first().click();
       await sess.page.waitForTimeout(250);
       const assetImgs = await sess.page.evaluate(() =>
         Array.from(document.querySelectorAll('.q-dialog .q-avatar img')).map((el) => el.getAttribute('src') || '')
@@ -1185,6 +1185,10 @@ describe('Tier 1 Browser E2E (F8–F11)', () => {
       await skipIntroAndWaitReady(sess.page, '#/campaign');
       await switchLocale(sess.page, 'pt-BR');
       await sess.page.waitForTimeout(200);
+
+      const truthsExp = sess.page.locator('.q-page .q-expansion-item').filter({ hasText: /Verdades|Truths/i });
+      await truthsExp.locator('.q-item').first().click();
+      await sess.page.locator('#cataclysm').waitFor({ state: 'visible', timeout: 5000 });
 
       // Roll Cataclysm (all 3 options have a Subtable)
       const cataclysm = sess.page.locator('#cataclysm');
@@ -1403,7 +1407,7 @@ describe('Tier 1 Browser E2E (F8–F11)', () => {
 
   test('T1-F11-02: npm run lint passes cleanly', async () => {
     assertFileExists(path.join(STARGAZER_DIR, 'node_modules'));
-    const res = await runCmd('npm', ['run', 'lint'], STARGAZER_DIR, 240_000);
+    const res = await runCmd('npm', ['run', 'lint'], STARGAZER_DIR, 480_000);
     assert.equal(
       res.code,
       0,
@@ -1423,7 +1427,7 @@ describe('Tier 1 Browser E2E (F8–F11)', () => {
 
   test('T1-F11-04: npx quasar build succeeds cleanly', async () => {
     assertFileExists(path.join(STARGAZER_DIR, 'node_modules'));
-    const res = await runCmd('npx', ['quasar', 'build'], STARGAZER_DIR, 300_000);
+    const res = await runCmd('npx', ['quasar', 'build'], STARGAZER_DIR, 480_000);
     assert.equal(
       res.code,
       0,

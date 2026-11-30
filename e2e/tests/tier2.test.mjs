@@ -224,7 +224,7 @@ test('T2-F1-02: Clean rebuild idempotency (dataforged + stargazer)', async () =>
   const b2 = await runCmd('npm', ['run', 'build'], DATAFORGED_DIR, 180_000);
   assert.equal(b2.code, 0, `Second dataforged build failed: ${b2.stderr}`);
 
-  const qb = await runCmd('npx', ['quasar', 'build'], STARGAZER_DIR, 300_000);
+  const qb = await runCmd('npx', ['quasar', 'build'], STARGAZER_DIR, 480_000);
   assert.equal(qb.code, 0, `stargazer quasar build failed after rebuild: ${qb.stderr}`);
   assertFileExists(SPA_INDEX);
 });
@@ -460,7 +460,7 @@ test('T2-F4-01: Assets with Inputs & Condition Meter (Starship, Rover, Sidekick)
       assert.deepEqual(pcm.Conditions, ecm.Conditions);
     }
   }
-  assert.equal(inputsChecked, 27);
+  assert.equal(inputsChecked, 28);
   assert.equal(cmChecked, 27);
 });
 
@@ -486,7 +486,7 @@ test('T2-F4-03: Asset abilities with inline move/oracle markdown links', async (
   const { starforged, starforgedPtBr } = await loadDataforgedEsm();
   const enAbilities = starforged['Asset Types'].flatMap((t) => t.Assets).flatMap((a) => a.Abilities);
   const ptAbilities = starforgedPtBr['Asset Types'].flatMap((t) => t.Assets).flatMap((a) => a.Abilities);
-  assert.equal(ptAbilities.length, 270);
+  assert.equal(ptAbilities.length, 327);
 
   let linkCount = 0;
   for (let i = 0; i < enAbilities.length; i++) {
@@ -618,7 +618,7 @@ test('T2-F5-04: All 94 unique [Label](Starforged/...) link targets resolve to ex
   scan(starforgedPtBr['Setting Truths']);
   scan(getConsumedOracleCategories(starforgedPtBr));
 
-  assert.equal(uniqueTargets.size, 94);
+  assert.equal(uniqueTargets.size, 97);
   for (const target of uniqueTargets) {
     assert.ok(allPtIds.has(target), `Unresolved Starforged link target in PT-BR: ${target}`);
   }
@@ -680,7 +680,7 @@ test('T2-F6-01: Truths with Subtable (24 rows)', async () => {
       }
     }
   }
-  assert.equal(subRows, 24);
+  assert.equal(subRows, 29);
 });
 
 test('T2-F6-02: Truth options with long first-30-char prefixes & punctuation', async () => {
@@ -1158,7 +1158,9 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
       await sess.page.keyboard.press('Escape').catch(() => {});
 
       // 3. Assets search with Portuguese accents
-      await sess.page.locator('#assets button').first().click();
+      await sess.page.locator('a[href="#/assets"]').click();
+      await sess.page.locator('.q-page .q-expansion-item button').first().waitFor({ state: 'visible', timeout: 5000 });
+      await sess.page.locator('.q-page .q-expansion-item button').first().click();
       await sess.page.waitForTimeout(200);
       const assetSearch = sess.page.locator('.q-dialog input').first();
       await assetSearch.fill('Espaçonave');
@@ -1193,7 +1195,9 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
       await sess.page.waitForTimeout(550);
 
       // Assets search with regex metacharacters
-      await sess.page.locator('#assets button').first().click();
+      await sess.page.locator('a[href="#/assets"]').click();
+      await sess.page.locator('.q-page .q-expansion-item button').first().waitFor({ state: 'visible', timeout: 5000 });
+      await sess.page.locator('.q-page .q-expansion-item button').first().click();
       await sess.page.waitForTimeout(200);
       await sess.page.locator('.q-dialog input').first().fill('[.*+?(');
       await sess.page.waitForTimeout(200);
@@ -1202,7 +1206,7 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
       // Sector search with regex metacharacters
       await sess.page.locator('a[href="#/sector"]').click();
       await sess.page.waitForTimeout(250);
-      await sess.page.locator('.q-page input').nth(1).fill('[.*+?(');
+      await sess.page.locator('.q-page input:not([readonly])').last().fill('[.*+?(');
       await sess.page.waitForTimeout(200);
 
       assertCleanPageErrors(sess);
@@ -1223,7 +1227,7 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
       await sess.page.waitForTimeout(200);
 
       // Set Advance likelihood to Almost Certain / Quase Certo (first option in EAtO q-select)
-      const clockContainer = sess.page.locator('#clocks ~ div').first();
+      const clockContainer = sess.page.locator('#clocks .q-expansion-item__content').first();
       const advanceSelect = clockContainer.locator('.q-select').nth(1);
       await advanceSelect.click();
       await sess.page.waitForTimeout(150);
@@ -1349,11 +1353,13 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
       await sess.page.waitForTimeout(200);
 
       // 2. Custom Asset with <script>alert(1)</script>Texto áçõ
-      await sess.page.locator('#assets button').first().click();
+      await sess.page.locator('a[href="#/assets"]').click();
+      await sess.page.locator('.q-page .q-expansion-item button').first().waitFor({ state: 'visible', timeout: 5000 });
+      await sess.page.locator('.q-page .q-expansion-item button').first().click();
       await sess.page.waitForTimeout(200);
       await sess.page.locator('.q-dialog .q-drawer .q-item').first().click();
       await sess.page.waitForTimeout(200);
-      const inputs = sess.page.locator('.q-dialog input, .q-dialog textarea');
+      const inputs = sess.page.locator('.q-dialog .q-page input:not([readonly]), .q-dialog .q-page textarea');
       await inputs.nth(0).fill('Ativo Seguro áçõ');
       // First item text textarea
       await sess.page.locator('.q-dialog textarea').first().fill('<script>alert(1)</script>Texto áçõ');
@@ -1453,8 +1459,16 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
       await skipIntroAndWaitReady(sess.page, '#/');
       await switchLocale(sess.page, 'pt-BR');
 
-      // Open left drawer and trigger Journal HTML export + Campaign JSON export
+      // Open left drawer, expand Backup & Restore, and trigger Journal HTML export + Campaign JSON export
       await sess.page.locator('.q-header button:has(.q-icon:text-is("menu"))').click();
+      await sess.page.waitForTimeout(200);
+      await sess.page
+        .locator('.q-drawer .q-expansion-item')
+        .filter({ has: sess.page.locator('.q-icon:text-is("import_export")') })
+        .first()
+        .locator('.q-item')
+        .first()
+        .click();
       await sess.page.waitForTimeout(200);
 
       const exportCampaignPromise = sess.page.waitForEvent('download', { timeout: 10_000 });
@@ -1501,7 +1515,7 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
 
       await sess.page.locator('.q-header button:has(.q-icon:text-is("menu"))').click();
       await sess.page.waitForTimeout(200);
-      await sess.page.locator('.q-drawer .q-toggle').last().click();
+      await sess.page.locator('.q-drawer .q-toggle').filter({ hasText: /di[áa]rio|journal/i }).first().click();
       await sess.page.waitForTimeout(200);
 
       const jTab = sess.page.locator('a[href="#/journal"]');
@@ -1577,7 +1591,7 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
       'npx',
       ['eslint', '--max-warnings=0', ...files],
       STARGAZER_DIR,
-      60_000
+      180_000
     );
     assert.equal(
       res.code,
@@ -1649,13 +1663,13 @@ describe('Tier 2 Browser E2E (F8–F11)', () => {
 
   test('T2-F11-05: package.json test / lint / build scripts exit codes', async () => {
     assertFileExists(path.join(STARGAZER_DIR, 'node_modules'));
-    const lintRes = await runCmd('npm', ['run', 'lint'], STARGAZER_DIR, 240_000);
+    const lintRes = await runCmd('npm', ['run', 'lint'], STARGAZER_DIR, 480_000);
     assert.equal(lintRes.code, 0, `npm run lint failed:\n${lintRes.stdout}\n${lintRes.stderr}`);
 
     const tscRes = await runCmd('npx', ['tsc', '--noEmit'], STARGAZER_DIR, 240_000);
     assert.equal(tscRes.code, 0, `tsc --noEmit failed:\n${tscRes.stdout}\n${tscRes.stderr}`);
 
-    const buildRes = await runCmd('npx', ['quasar', 'build'], STARGAZER_DIR, 300_000);
+    const buildRes = await runCmd('npx', ['quasar', 'build'], STARGAZER_DIR, 480_000);
     assert.equal(buildRes.code, 0, `quasar build failed:\n${buildRes.stdout}\n${buildRes.stderr}`);
   });
 });

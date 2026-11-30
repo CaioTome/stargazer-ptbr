@@ -1,0 +1,293 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import test, { after } from 'node:test';
+
+import { STARGAZER_SPA_DIR, assertFileExists } from '../helpers/paths.mjs';
+import { startSpaServer } from '../helpers/spa-server.mjs';
+import {
+  assertNoConsoleOrPageErrors,
+  launchBrowser,
+  openIsolatedPage,
+  readIdbStore,
+  skipIntroAndWaitReady,
+  switchLocale,
+} from '../helpers/browser.mjs';
+
+let sharedBrowser = null;
+let sharedServer = null;
+
+async function ensureSpaAndBrowser() {
+  assertFileExists(
+    path.join(STARGAZER_SPA_DIR, 'index.html'),
+    'Build stargazer SPA first (npx quasar build in stargazer/)'
+  );
+  if (!sharedServer) {
+    sharedServer = await startSpaServer(STARGAZER_SPA_DIR);
+  }
+  if (!sharedBrowser) {
+    sharedBrowser = await launchBrowser();
+  }
+  return { browser: sharedBrowser, url: sharedServer.url };
+}
+
+after(async () => {
+  if (sharedBrowser) {
+    await sharedBrowser.close().catch(() => {});
+    sharedBrowser = null;
+  }
+  if (sharedServer) {
+    await sharedServer.close().catch(() => {});
+    sharedServer = null;
+  }
+});
+
+async function waitForIdb(page, storeName, predicate, timeoutMs = 5000) {
+  const deadline = Date.now() + timeoutMs;
+  let lastRows = [];
+  while (Date.now() < deadline) {
+    lastRows = await readIdbStore(page, storeName);
+    if (predicate(lastRows)) return lastRows;
+    await page.waitForTimeout(150);
+  }
+  return lastRows;
+}
+
+test('T5-01: Quick Search Markdown, Magic Subtable & Collapsed Challenges', async () => {
+  const { browser, url } = await ensureSpaAndBrowser();
+  const sess = await openIsolatedPage(browser, url);
+  try {
+    await skipIntroAndWaitReady(sess.page, '#/');
+    await switchLocale(sess.page, 'pt-BR');
+
+    // 1. Quick Search via Ctrl+K renders rich HTML markdown cleanly
+    await sess.page.keyboard.press('Control+k');
+    const qDlg = sess.page.locator('.q-dialog:visible').last();
+    await qDlg.waitFor({ state: 'visible', timeout: 5000 });
+    await qDlg.locator('input').first().fill('Investir');
+    await sess.page.waitForTimeout(300);
+    const mdCount = await qDlg.locator('.quick-search-md strong, .quick-search-md em').count();
+    assert.ok(mdCount > 0, 'Quick search results must render formatted HTML markdown (<strong>/<em>)');
+    await sess.page.keyboard.press('Escape');
+    await qDlg.waitFor({ state: 'hidden', timeout: 5000 });
+
+    // 2. Setting Truths Magic option 3 subtable does not duplicate text
+    await sess.page.locator('a[href="#/campaign"]').click();
+    const truthsExp = sess.page.locator('.q-page .q-expansion-item').filter({ hasText: /Verdades|Truths/i });
+    await truthsExp.waitFor({ state: 'visible', timeout: 5000 });
+    await truthsExp.locator('.q-item').first().click();
+    await sess.page.locator('#magic').waitFor({ state: 'visible', timeout: 5000 });
+    const magicEl = sess.page.locator('#magic');
+    // Select option 3 (68-100) from truth options select
+    await magicEl.locator('.q-select').first().click();
+    await sess.page.locator('.q-menu:visible .q-item').nth(2).click();
+    await sess.page.waitForTimeout(150);
+    const subSelect = magicEl.locator('.q-select').nth(1);
+    await subSelect.waitFor({ state: 'visible', timeout: 5000 });
+    await subSelect.click();
+    await sess.page.locator('.q-menu:visible .q-item').nth(0).click();
+    await sess.page.waitForTimeout(150);
+    const firstVal = await magicEl.locator('textarea').first().inputValue();
+    await subSelect.click();
+    await sess.page.locator('.q-menu:visible .q-item').nth(1).click();
+    await sess.page.waitForTimeout(150);
+    const secondVal = await magicEl.locator('textarea').first().inputValue();
+    assert.notEqual(secondVal, firstVal);
+    assert.ok(secondVal.length < firstVal.length + 120, 'Subtable switch must replace suffix instead of accumulating');
+
+    // 3. Collapsed Challenges accordions
+    await sess.page.locator('a[href="#/challenges"]').click();
+    await sess.page.locator('#vows').waitFor({ state: 'visible', timeout: 5000 });
+    const clocksAdd = sess.page.locator('#clocks button:has(.q-icon:text-is("add_circle"))');
+    await clocksAdd.click();
+    await sess.page.locator('#clocks .q-expansion-item__content input').first().waitFor({ state: 'visible', timeout: 5000 });
+
+    assertNoConsoleOrPageErrors(sess);
+  } finally {
+    await sess.close();
+  }
+});
+
+test('T5-02: Dedicated /assets Tab, Sundered Isles Assets & Source Filter', async () => {
+  const { browser, url } = await ensureSpaAndBrowser();
+  const sess = await openIsolatedPage(browser, url);
+  try {
+    await skipIntroAndWaitReady(sess.page, '#/assets');
+    await switchLocale(sess.page, 'pt-BR');
+
+    // Should show 7 category accordions
+    const categoriesCount = await sess.page.locator('.q-page .q-expansion-item').count();
+    assert.equal(categoriesCount, 7, 'Expected 7 asset category accordions on /assets');
+
+    // Open Add modal from Command Vehicle section
+    await sess.page.locator('.q-page .q-expansion-item button').first().click();
+    const dlg = sess.page.locator('.q-dialog:visible').last();
+    await dlg.waitFor({ state: 'visible', timeout: 5000 });
+
+    // Switch category to All and filter by Sundered Isles toggle
+    await dlg.locator('.q-drawer .q-select').first().click();
+    await sess.page.locator('.q-menu:visible .q-item').first().click();
+    await dlg.locator('.q-drawer .q-btn-toggle button').nth(2).click(); // Sundered Isles button
+    await sess.page.waitForTimeout(200);
+    const siCount = await dlg.locator('.q-drawer .q-item').count();
+    assert.ok(siCount >= 18, `Expected Sundered Isles assets in filtered list, got ${siCount}`);
+
+    // Select first Sundered Isles asset and add it
+    await dlg.locator('.q-drawer .q-item').nth(1).click();
+    await dlg.locator('.q-page button.q-btn--outline').last().click();
+    await dlg.locator('.q-toolbar button:has(.q-icon:text-is("close"))').click();
+    await dlg.waitFor({ state: 'hidden', timeout: 5000 });
+
+    const saved = await waitForIdb(sess.page, 'campaign', (r) => r[0]?.character?.assets?.length === 1);
+    assert.equal(saved[0].character.assets.length, 1);
+
+    assertNoConsoleOrPageErrors(sess);
+  } finally {
+    await sess.close();
+  }
+});
+
+test('T5-03: Factions & Relationships Generator, NameInput & Sector System Generator', async () => {
+  const { browser, url } = await ensureSpaAndBrowser();
+  const sess = await openIsolatedPage(browser, url);
+  try {
+    await skipIntroAndWaitReady(sess.page, '#/campaign');
+    await switchLocale(sess.page, 'pt-BR');
+
+    // Expand Relationships section and generate a relationship
+    const relExp = sess.page.locator('.q-page .q-expansion-item').filter({ hasText: /Relacionamentos|Relationships/i });
+    await relExp.locator('button:has(i.mdi-dice-6)').first().click();
+    await sess.page.waitForTimeout(200);
+    const savedRel = await waitForIdb(sess.page, 'campaign', (r) => r[0]?.relationships?.length >= 1);
+    assert.ok(savedRel[0].relationships[0].name.length > 0);
+
+    // Check NameInput on Character page
+    await sess.page.locator('a[href="#/"]').click();
+    await sess.page.locator('#top button:has(i.mdi-format-list-bulleted)').first().click();
+    const nameMenu = sess.page.locator('.q-menu:visible').last();
+    await nameMenu.waitFor({ state: 'visible', timeout: 5000 });
+    await nameMenu.locator('.q-item').first().click();
+    await sess.page.waitForTimeout(150);
+
+    // Check Sector Generate Star System button
+    await sess.page.locator('a[href="#/sector"]').click();
+    await sess.page.locator('.hexmap svg').waitFor({ state: 'visible', timeout: 5000 });
+    const hexBox = await sess.page.locator('.hexmap').boundingBox();
+    assert.ok(hexBox);
+    await sess.page.mouse.click(hexBox.x + 80, hexBox.y + 80);
+    await sess.page.waitForTimeout(100);
+    await sess.page.mouse.click(hexBox.x + 80, hexBox.y + 80);
+    const cellDlg = sess.page.locator('.q-dialog:visible').last();
+    await cellDlg.waitFor({ state: 'visible', timeout: 5000 });
+    await cellDlg.locator('button:has(i.mdi-creation)').first().click();
+    await sess.page.waitForTimeout(250);
+    const cellSaved = await waitForIdb(sess.page, 'campaign', (r) => {
+      const cells = Object.values(r[0]?.sectors?.[0]?.cells || {});
+      return cells.some((c) => c.stars?.length > 0 && c.planets?.length > 0);
+    });
+    assert.ok(Object.values(cellSaved[0].sectors[0].cells).some((c) => c.stars?.length > 0));
+    await cellDlg.locator('button:has(.q-icon:text-is("close"))').first().click();
+
+    assertNoConsoleOrPageErrors(sess);
+  } finally {
+    await sess.close();
+  }
+});
+
+test('T5-04: Combat UI Overhaul, Tension Clocks, Foes & Suffer Moves Resist vs Accept', async () => {
+  const { browser, url } = await ensureSpaAndBrowser();
+  const sess = await openIsolatedPage(browser, url);
+  try {
+    await skipIntroAndWaitReady(sess.page, '#/combat');
+    await switchLocale(sess.page, 'pt-BR');
+
+    // 1. Stance moves show In Control moves; toggling switches to In a Bad Spot moves
+    const pageTextControl = await sess.page.locator('.q-page').innerText();
+    assert.match(pageTextControl, /Em Controle/i);
+    await sess.page.locator('.combat-header button').first().click();
+    const pageTextBadSpot = await sess.page.locator('.q-page').innerText();
+    assert.match(pageTextBadSpot, /Em Maus Lençóis/i);
+
+    // 2. Add Tension Clock 4 and Foe
+    await sess.page.locator('button:has-text("+ Relógio 4")').click();
+    await sess.page.waitForTimeout(150);
+    const clockCount = await sess.page.locator('.tension-svg-wrap').count();
+    assert.equal(clockCount, 1);
+
+    // 3. Open collapsed Suffer Moves, switch to Accept Cost mode, apply -1 Health (Health 5 -> 4, no roll)
+    await sess.page.locator('.suffer-collapse-header').click();
+    await sess.page.waitForTimeout(200);
+    await sess.page.locator('button:has-text("Aceitar Custo")').click();
+    await sess.page.locator('.suffer-card').first().locator('button:has-text("-1")').click();
+    await sess.page.waitForTimeout(200);
+    const resText = await sess.page.locator('.result-card').innerText();
+    assert.match(resText, /sem rolar|sem rolagem/i);
+
+    const saved = await waitForIdb(
+      sess.page,
+      'campaign',
+      (r) => r[0]?.character?.tracks?.health?.value === 4 && r[0]?.combat?.tensionClocks?.length === 1
+    );
+    assert.equal(saved[0].character.tracks.health.value, 4);
+
+    // 4. Character page Suffer dialog trigger
+    await sess.page.locator('a[href="#/"]').click();
+    await sess.page.locator('button:has-text("Sofrer")').first().click();
+    const sufferDlg = sess.page.locator('.q-dialog:visible .suffer-dialog-card');
+    await sufferDlg.waitFor({ state: 'visible', timeout: 5000 });
+    await sufferDlg.locator('button:has(.q-icon:text-is("close"))').click();
+
+    assertNoConsoleOrPageErrors(sess);
+  } finally {
+    await sess.close();
+  }
+});
+
+test('T5-05: Right Sidebar Keyboard Shortcuts (Ctrl+B, Alt+O/M/R) & Mobile 390x844 Layout', async () => {
+  const { browser, url } = await ensureSpaAndBrowser();
+
+  // Desktop keyboard shortcuts
+  const desktopSess = await openIsolatedPage(browser, url);
+  try {
+    await skipIntroAndWaitReady(desktopSess.page, '#/');
+    // Toggle closed then open via Alt+M (Moves)
+    await desktopSess.page.keyboard.press('Control+b');
+    await desktopSess.page.waitForTimeout(200);
+    await desktopSess.page.keyboard.press('Alt+m');
+    await desktopSess.page.waitForTimeout(250);
+    const movesOpen = await desktopSess.page.locator('#moves .q-expansion-item__content').first().isVisible();
+    assert.equal(movesOpen, true, 'Alt+M must open right drawer and expand Moves');
+    assertNoConsoleOrPageErrors(desktopSess);
+  } finally {
+    await desktopSess.close();
+  }
+
+  // Mobile 390x844 layout & HexMap zoom check
+  const mobileSess = await openIsolatedPage(browser, url, {
+    contextOptions: { viewport: { width: 390, height: 844 } },
+  });
+  try {
+    await skipIntroAndWaitReady(mobileSess.page, '#/');
+    await mobileSess.page.locator('.mobile-bottom-nav').waitFor({ state: 'visible', timeout: 5000 });
+    assert.equal(await mobileSess.page.locator('.mobile-bottom-nav .q-tab').count(), 5);
+
+    const routes = ['/', '/assets', '/challenges', '/combat', '/sector'];
+    for (const r of routes) {
+      await mobileSess.page.locator(`.mobile-bottom-nav a[href="#${r}"]`).click();
+      await mobileSess.page.waitForTimeout(250);
+      const overflow = await mobileSess.page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      assert.ok(overflow <= 1, `Horizontal overflow detected on mobile route #${r}: ${overflow}px`);
+    }
+
+    // Check HexMap fits 390px and zoom button updates badge
+    const mapBox = await mobileSess.page.locator('.hexmap svg').boundingBox();
+    assert.ok(mapBox && mapBox.width <= 390, `HexMap must fit mobile viewport, width=${mapBox?.width}`);
+    await mobileSess.page.locator('.hexmap-controls button:has(i.mdi-plus)').click();
+    assert.match(await mobileSess.page.locator('.hexmap-controls').innerText(), /125%/);
+
+    assertNoConsoleOrPageErrors(mobileSess);
+  } finally {
+    await mobileSess.close();
+  }
+});
