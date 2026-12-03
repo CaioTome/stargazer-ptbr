@@ -17,34 +17,18 @@
         </q-btn>
         <q-btn class="col-shrink" v-if="config.data.edit" icon="delete" flat dense @click="$emit('delete')" />
       </div>
-      <div class="row q-gutter-sm items-center q-mb-sm">
-        <q-select
-          class="col-grow"
-          :label="$t('common.description')"
-          v-model="data.description"
-          :options="filteredStarOpts"
-          use-input
-          fill-input
-          hide-selected
-          new-value-mode="add-unique"
-          input-debounce="0"
-          dense
-          standout="bg-blue-grey text-white"
-          :input-style="{ color: '#ECEFF4' }"
-          @filter="filterStars"
-          @input-value="onStarInput"
-        />
-        <q-btn class="col-shrink" icon="mdi-dice-6" flat dense @click="rerollDescription">
-          <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-        </q-btn>
-      </div>
+      <oracle-field-input
+        class="q-mb-sm"
+        :label="$t('common.description')"
+        v-model="data.description"
+        oracle-id="Starforged/Oracles/Space/Stellar_Object"
+      />
     </q-expansion-item>
   </div>
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, PropType, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { defineComponent, PropType, ref, watch } from 'vue';
 
 import { IStar } from '../models';
 
@@ -52,29 +36,13 @@ import { useConfig } from 'src/store/config';
 
 import { icon } from 'src/lib/icons';
 import { generateStar } from 'src/lib/generators';
-import * as oracle from 'src/lib/oracles';
 
 import NameInput from '../Widgets/NameInput.vue';
+import OracleFieldInput from '../Widgets/OracleFieldInput.vue';
 import Controls from './Controls.vue';
 
-const STAR_TYPE_KEYS = [
-  'red',
-  'orange',
-  'yellow',
-  'blue',
-  'young',
-  'white',
-  'corrupted',
-  'neutron',
-  'binary',
-  'blackHole',
-  'artificial',
-  'unstable',
-  'hypergiant',
-] as const;
-
 export default defineComponent({
-  components: { NameInput, Controls },
+  components: { NameInput, OracleFieldInput, Controls },
   name: 'SStar',
   props: {
     modelValue: {
@@ -100,26 +68,6 @@ export default defineComponent({
     );
 
     const config = useConfig();
-    const { t } = useI18n();
-    const starTypeOpts = computed(() => STAR_TYPE_KEYS.map((k) => t(`sector.starTypes.${k}`)));
-    const filteredStarOpts = ref<string[]>(starTypeOpts.value);
-
-    const filterStars = (val: string, update: (fn: () => void) => void) => {
-      update(() => {
-        const needle = (val || '').toLowerCase();
-        filteredStarOpts.value = needle
-          ? starTypeOpts.value.filter((v) => v.toLowerCase().includes(needle))
-          : starTypeOpts.value;
-      });
-    };
-
-    const onStarInput = (val: string) => {
-      data.value.description = val;
-    };
-
-    const rerollDescription = () => {
-      data.value.description = oracle.roll('Starforged/Oracles/Space/Stellar_Object');
-    };
 
     const rerollCard = () => {
       const next = generateStar();
@@ -131,10 +79,6 @@ export default defineComponent({
       data,
       config,
       icon,
-      filteredStarOpts,
-      filterStars,
-      onStarInput,
-      rerollDescription,
       rerollCard,
     };
   },

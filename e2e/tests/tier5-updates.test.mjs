@@ -3,6 +3,7 @@ import path from 'node:path';
 import test, { after } from 'node:test';
 
 import { STARGAZER_SPA_DIR, assertFileExists } from '../helpers/paths.mjs';
+import { loadDataforgedEsm } from '../helpers/dataforged-loader.mjs';
 import { startSpaServer } from '../helpers/spa-server.mjs';
 import {
   assertNoConsoleOrPageErrors,
@@ -320,5 +321,179 @@ test('T5-05: Right Sidebar Keyboard Shortcuts (Ctrl+B, Alt+O/M/R) & Mobile 390x8
     assertNoConsoleOrPageErrors(mobileSess);
   } finally {
     await mobileSess.close();
+  }
+});
+
+test('T5-06: Improvements (Teko Truths, Sector No-Collapse & OracleFieldInput, Character Header, Journal Formatter, PT-BR Sector Order)', async () => {
+  const { starforged, starforgedPtBr } = await loadDataforgedEsm();
+  const { browser, url } = await ensureSpaAndBrowser();
+  const sess = await openIsolatedPage(browser, url);
+  try {
+    await skipIntroAndWaitReady(sess.page, '#/campaign');
+    await switchLocale(sess.page, 'pt-BR');
+
+    // 1. Campaign headers (Factions, Relationships, Truths) all use Teko font
+    const headerFonts = await sess.page.evaluate(() => {
+      const headers = Array.from(document.querySelectorAll('.q-page .q-expansion-item .sf-header span'));
+      return headers.map((el) => ({
+        text: (el.textContent || '').trim(),
+        font: getComputedStyle(el).fontFamily,
+      }));
+    });
+    const tekoTitles = headerFonts.filter((h) => /Fac[çc][õo]es|Relacionamentos|Verdades/i.test(h.text));
+    assert.equal(tekoTitles.length, 3, `Expected 3 campaign section titles, got: ${JSON.stringify(headerFonts)}`);
+    for (const item of tekoTitles) {
+      assert.match(item.font, /Teko/i, `Expected Teko font for "${item.text}", got "${item.font}"`);
+    }
+
+    // 2 & 3. Sector: edit item without collapsing cell + OracleFieldInput (empty=dice -> filled=list -> clear=dice + free text)
+    await sess.page.locator('a[href="#/sector"]').click();
+    await sess.page.locator('.hexmap svg').waitFor({ state: 'visible', timeout: 5000 });
+    const hexBox = await sess.page.locator('.hexmap').boundingBox();
+    assert.ok(hexBox);
+    await sess.page.mouse.click(hexBox.x + 80, hexBox.y + 80);
+    await sess.page.waitForTimeout(100);
+    await sess.page.mouse.click(hexBox.x + 80, hexBox.y + 80);
+    const cellDlg = sess.page.locator('.q-dialog:visible').last();
+    await cellDlg.waitFor({ state: 'visible', timeout: 5000 });
+    await cellDlg.locator('.q-select').first().click();
+    await sess.page.locator('.q-menu:visible .q-item').filter({ hasText: /^Local/i }).first().click();
+    await cellDlg.locator('.q-select').nth(1).click();
+    await sess.page.locator('.q-menu:visible .q-item').filter({ hasText: /^Assentamento$/i }).first().click();
+    await cellDlg.locator('button:has(.q-icon:text-is("add"))').first().click();
+    await cellDlg.locator('button:has(.q-icon:text-is("close"))').first().click();
+    await cellDlg.waitFor({ state: 'hidden', timeout: 5000 });
+
+    // Open cell in list below map and open Settlement card
+    const cellExp = sess.page.locator('.q-page .q-expansion-item .q-expansion-item').first();
+    await cellExp.locator('.q-item').first().click();
+    const settCard = cellExp.locator('.q-expansion-item').first();
+    await settCard.locator('.q-item').first().click();
+    await settCard.locator('.q-expansion-item__content input').first().waitFor({ state: 'visible', timeout: 5000 });
+
+    // Edit Settlement name and wait past debounce (500ms) -> cell & card must stay open!
+    const settNameInput = settCard.locator('.q-expansion-item__content input').first();
+    await settNameInput.fill('Porto Horizonte');
+    await sess.page.waitForTimeout(700);
+    assert.equal(await cellExp.locator('.q-expansion-item__content').first().isVisible(), true, 'Cell must stay open after editing');
+    assert.equal(await settCard.locator('.q-expansion-item__content').first().isVisible(), true, 'Settlement card must stay open after editing');
+
+    // Population field: empty shows dice -> roll switches to list -> pick option -> type free text -> clear restores dice
+    const popField = settCard.locator('.q-field').filter({ hasText: /Popula[çc][ãa]o|Population/i }).first();
+    await popField.locator('button:has(i.mdi-dice-6)').waitFor({ state: 'visible', timeout: 5000 });
+    await popField.locator('button:has(i.mdi-dice-6)').click();
+    await popField.locator('button:has(i.mdi-format-list-bulleted)').waitFor({ state: 'visible', timeout: 5000 });
+    await popField.locator('button:has(i.mdi-format-list-bulleted)').click();
+    const oracleMenu = sess.page.locator('.q-menu:visible').last();
+    await oracleMenu.waitFor({ state: 'visible', timeout: 5000 });
+    await oracleMenu.locator('.q-item').last().click();
+    await sess.page.waitForTimeout(150);
+    const popInput = popField.locator('input');
+    await popInput.fill('Bilhões');
+    await sess.page.waitForTimeout(700);
+    const savedCustomPop = await waitForIdb(
+      sess.page,
+      'campaign',
+      (r) => Object.values(r[0]?.sectors?.[0]?.cells || {}).some((c) => c.settlements?.[0]?.population === 'Bilhões')
+    );
+    assert.ok(savedCustomPop.length > 0, 'Custom free-text population must persist');
+    await popInput.fill('');
+    await sess.page.waitForTimeout(700);
+    await popField.locator('button:has(i.mdi-dice-6)').waitFor({ state: 'visible', timeout: 5000 });
+
+    // 6. Sector name order: pt-BR generates Suffix + Prefix; en-US generates Prefix + Suffix
+    const ptSpace = starforgedPtBr['Oracle Categories'].find((c) => c.$id === 'Starforged/Oracles/Space');
+    const ptSectorCat = ptSpace.Oracles.find((c) => c.$id === 'Starforged/Oracles/Space/Sector_Name');
+    const ptPrefixes = new Set(ptSectorCat.Oracles.find((o) => o.$id.endsWith('/Prefix')).Table.map((r) => r.Result.trim()));
+    const ptSuffixes = new Set(ptSectorCat.Oracles.find((o) => o.$id.endsWith('/Suffix')).Table.map((r) => r.Result.trim()));
+
+    const sectorNameField = sess.page.locator('.q-page .q-field').filter({ hasText: /Nome do Setor/i }).first();
+    for (let i = 0; i < 4; i++) {
+      await sectorNameField.locator('button:has(i.mdi-dice-6)').click();
+      await sess.page.waitForTimeout(100);
+      const val = (await sectorNameField.locator('input').inputValue()).trim();
+      const parts = val.split(/\s+/);
+      assert.equal(parts.length, 2, `Expected 2-word pt-BR sector name, got "${val}"`);
+      assert.ok(ptSuffixes.has(parts[0]), `Expected first word "${parts[0]}" to be in PT Suffixes (got "${val}")`);
+      assert.ok(ptPrefixes.has(parts[1]), `Expected second word "${parts[1]}" to be in PT Prefixes (got "${val}")`);
+    }
+
+    await switchLocale(sess.page, 'en-US');
+    const enSpace = starforged['Oracle Categories'].find((c) => c.$id === 'Starforged/Oracles/Space');
+    const enSectorCat = enSpace.Oracles.find((c) => c.$id === 'Starforged/Oracles/Space/Sector_Name');
+    const enPrefixes = new Set(enSectorCat.Oracles.find((o) => o.$id.endsWith('/Prefix')).Table.map((r) => r.Result.trim()));
+    const enSuffixes = new Set(enSectorCat.Oracles.find((o) => o.$id.endsWith('/Suffix')).Table.map((r) => r.Result.trim()));
+    const sectorNameFieldEn = sess.page.locator('.q-page .q-field').filter({ hasText: /Sector Name/i }).first();
+    await sectorNameFieldEn.locator('button:has(i.mdi-dice-6)').click();
+    await sess.page.waitForTimeout(100);
+    const enVal = (await sectorNameFieldEn.locator('input').inputValue()).trim();
+    const enParts = enVal.split(/\s+/);
+    assert.equal(enParts.length, 2, `Expected 2-word en-US sector name, got "${enVal}"`);
+    assert.ok(enPrefixes.has(enParts[0]), `Expected first word "${enParts[0]}" to be in EN Prefixes (got "${enVal}")`);
+    assert.ok(enSuffixes.has(enParts[1]), `Expected second word "${enParts[1]}" to be in EN Suffixes (got "${enVal}")`);
+
+    await switchLocale(sess.page, 'pt-BR');
+
+    // 4. Character header: 1/3 left (no dice on Name/Callsign) + 2/3 justified textarea
+    await sess.page.locator('a[href="#/"]').click();
+    await sess.page.locator('#top').waitFor({ state: 'visible', timeout: 5000 });
+    assert.equal(await sess.page.locator('#top button:has(i.mdi-dice-6)').count(), 0, 'Character header Name/Callsign must not show dice button');
+    assert.equal(await sess.page.locator('#top button:has(i.mdi-format-list-bulleted)').count(), 2, 'Character header Name & Callsign must show list buttons');
+    const charLayout = await sess.page.evaluate(() => {
+      const ta = document.querySelector('#top textarea');
+      const leftCol = document.querySelector('#top > div:first-child');
+      const rightCol = document.querySelector('#top > div:last-child');
+      return {
+        textAlign: ta ? getComputedStyle(ta).textAlign : '',
+        leftWidth: leftCol ? leftCol.getBoundingClientRect().width : 0,
+        rightWidth: rightCol ? rightCol.getBoundingClientRect().width : 0,
+        leftHeight: leftCol ? leftCol.getBoundingClientRect().height : 0,
+        rightHeight: rightCol ? rightCol.getBoundingClientRect().height : 0,
+      };
+    });
+    assert.equal(charLayout.textAlign, 'justify');
+    assert.ok(charLayout.rightWidth > charLayout.leftWidth * 1.7, `Expected 1/3 + 2/3 split, got ${JSON.stringify(charLayout)}`);
+    assert.ok(Math.abs(charLayout.leftHeight - charLayout.rightHeight) <= 4, `Expected matched heights, got ${JSON.stringify(charLayout)}`);
+
+    // 5. Journal formatter button + paste cleanup
+    await sess.page.evaluate(() => {
+      window.location.hash = '#/journal';
+    });
+    await sess.page.waitForTimeout(200);
+    await sess.page.locator('.q-page button:has(.q-icon:text-is("add_circle"))').first().click();
+    const editor = sess.page.locator('.q-page .q-editor__content').first();
+    await editor.waitFor({ state: 'visible', timeout: 5000 });
+
+    // Inject dirty Gemini-like HTML + journal image, then click format_clear button
+    await editor.evaluate((el) => {
+      el.innerHTML = '<p style="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255); font-family: Arial;"><font color="#000000">Relato <b>importante</b></font></p><ul><li>Item</li></ul><img class="journal-img float-left" src="data:image/png;base64,iVBORw0KGgo=">';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await sess.page.waitForTimeout(150);
+    await sess.page.locator('.q-page .q-editor .q-btn:has(.q-icon:text-is("format_clear"))').first().click();
+    await sess.page.waitForTimeout(200);
+
+    const cleanedHtml = await editor.innerHTML();
+    assert.ok(!/color\s*:|background-color\s*:|font-family\s*:|<font/i.test(cleanedHtml), `Dirty styles/font must be stripped, got: ${cleanedHtml}`);
+    assert.ok(/<(b|strong)>importante<\/(b|strong)>/i.test(cleanedHtml), `Bold formatting must be preserved, got: ${cleanedHtml}`);
+    assert.ok(/<ul><li>Item<\/li><\/ul>/i.test(cleanedHtml), `List formatting must be preserved, got: ${cleanedHtml}`);
+    assert.ok(/<img[^>]*class="journal-img float-left"/i.test(cleanedHtml), `Journal image must be preserved, got: ${cleanedHtml}`);
+
+    // Test paste cleanup on Ctrl+V
+    await editor.evaluate((el) => {
+      const dt = new DataTransfer();
+      dt.setData('text/html', '<span style="color: black; background: white; font-family: Google Sans;">Texto colado <i>itálico</i></span>');
+      dt.setData('text/plain', 'Texto colado itálico');
+      const pasteEv = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+      el.dispatchEvent(pasteEv);
+    });
+    await sess.page.waitForTimeout(200);
+    const afterPasteHtml = await editor.innerHTML();
+    assert.ok(!/color\s*:\s*black|Google Sans/i.test(afterPasteHtml), `Pasted dirty inline styles must be stripped, got: ${afterPasteHtml}`);
+    assert.ok(/Texto colado/i.test(afterPasteHtml), `Pasted text must appear, got: ${afterPasteHtml}`);
+
+    assertNoConsoleOrPageErrors(sess);
+  } finally {
+    await sess.close();
   }
 });

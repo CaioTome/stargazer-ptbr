@@ -9,11 +9,13 @@
       <controls v-if="controls" @move="$emit('move', $event)" />
       <div class="row q-gutter-sm q-mb-sm items-center no-wrap">
         <i-input class="col" :label="$t('common.name')" v-model="data.name" />
-        <i-input class="col" :label="$t('oracles.fields.scale')" v-model="data.scale">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('scale')" />
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.scale')"
+          v-model="data.scale"
+          :options="scaleOpts"
+          :roll-fn="rollScale"
+        />
         <q-select
           class="col"
           :label="$t('oracles.fields.environment')"
@@ -32,53 +34,61 @@
       </div>
 
       <div class="row q-gutter-sm q-mb-sm" v-if="$q.screen.gt.xs">
-        <i-input class="col" :label="$t('oracles.fields.form')" v-model="data.form">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('form')" />
-          </template>
-        </i-input>
-        <i-input class="col" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('firstLook')" />
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.form')"
+          v-model="data.form"
+          :oracle-id="`Starforged/Oracles/Creatures/Basic_Form/${data.environment || EEnv.Land}`"
+        />
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.firstLook')"
+          v-model="data.firstLook"
+          oracle-id="Starforged/Oracles/Creatures/First_Look"
+        />
       </div>
       <div v-else>
-        <i-input class="q-mb-sm" :label="$t('oracles.fields.form')" v-model="data.form">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('form')" />
-          </template>
-        </i-input>
-        <i-input class="q-mb-sm" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('firstLook')" />
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="q-mb-sm"
+          :label="$t('oracles.fields.form')"
+          v-model="data.form"
+          :oracle-id="`Starforged/Oracles/Creatures/Basic_Form/${data.environment || EEnv.Land}`"
+        />
+        <oracle-field-input
+          class="q-mb-sm"
+          :label="$t('oracles.fields.firstLook')"
+          v-model="data.firstLook"
+          oracle-id="Starforged/Oracles/Creatures/First_Look"
+        />
       </div>
 
       <div class="row q-gutter-sm q-mb-sm" v-if="$q.screen.gt.xs">
-        <i-input class="col" :label="$t('oracles.fields.observedBehaviour')" v-model="data.behaviour">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('behaviour')" />
-          </template>
-        </i-input>
-        <i-input class="col" :label="$t('oracles.fields.revealedAspect')" v-model="data.aspect">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('aspect')" />
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.observedBehaviour')"
+          v-model="data.behaviour"
+          oracle-id="Starforged/Oracles/Creatures/Encountered_Behavior"
+        />
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.revealedAspect')"
+          v-model="data.aspect"
+          oracle-id="Starforged/Oracles/Creatures/Revealed_Aspect"
+        />
       </div>
       <div v-else>
-        <i-input class="q-mb-sm" :label="$t('oracles.fields.observedBehaviour')" v-model="data.behaviour">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('behaviour')" />
-          </template>
-        </i-input>
-        <i-input class="q-mb-sm" :label="$t('oracles.fields.revealedAspect')" v-model="data.aspect">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('aspect')" />
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="q-mb-sm"
+          :label="$t('oracles.fields.observedBehaviour')"
+          v-model="data.behaviour"
+          oracle-id="Starforged/Oracles/Creatures/Encountered_Behavior"
+        />
+        <oracle-field-input
+          class="q-mb-sm"
+          :label="$t('oracles.fields.revealedAspect')"
+          v-model="data.aspect"
+          oracle-id="Starforged/Oracles/Creatures/Revealed_Aspect"
+        />
       </div>
 
       <i-input class="q-mb-sm" :label="$t('common.notes')" v-model="data.notes" autogrow />
@@ -100,12 +110,11 @@ import { d } from 'src/lib/roll';
 import { generateCreature } from 'src/lib/generators';
 
 import IInput from '../Widgets/IInput.vue';
+import OracleFieldInput from '../Widgets/OracleFieldInput.vue';
 import Controls from './Controls.vue';
 
-type CreatureField = 'scale' | 'form' | 'firstLook' | 'behaviour' | 'aspect';
-
 export default defineComponent({
-  components: { IInput, Controls },
+  components: { IInput, OracleFieldInput, Controls },
   name: 'SCreature',
   props: {
     modelValue: {
@@ -132,31 +141,22 @@ export default defineComponent({
 
     const config = useConfig();
     const envOpts = computed(() => enumOptions(Object.values(EEnv), 'enums.env'));
+    const scaleOpts = computed((): string[] =>
+      Array.from(
+        new Set([
+          ...oracle.options('Starforged/Oracles/Creatures/Scale'),
+          ...oracle.options('Starforged/Oracles/Creatures/Ultra-scale'),
+        ])
+      )
+    );
 
-    const rerollField = (field: CreatureField) => {
-      switch (field) {
-        case 'scale': {
-          const r = d(100);
-          let val = oracle.roll('Starforged/Oracles/Creatures/Scale', r);
-          if (r === 100) {
-            val = `${val} (${oracle.roll('Starforged/Oracles/Creatures/Ultra-scale')})`;
-          }
-          data.value.scale = val;
-          break;
-        }
-        case 'form':
-          data.value.form = oracle.roll(`Starforged/Oracles/Creatures/Basic_Form/${data.value.environment || EEnv.Land}`);
-          break;
-        case 'firstLook':
-          data.value.firstLook = oracle.roll('Starforged/Oracles/Creatures/First_Look');
-          break;
-        case 'behaviour':
-          data.value.behaviour = oracle.roll('Starforged/Oracles/Creatures/Encountered_Behavior');
-          break;
-        case 'aspect':
-          data.value.aspect = oracle.roll('Starforged/Oracles/Creatures/Revealed_Aspect');
-          break;
+    const rollScale = (): string => {
+      const r = d(100);
+      let val = oracle.roll('Starforged/Oracles/Creatures/Scale', r);
+      if (r === 100) {
+        val = `${val} (${oracle.roll('Starforged/Oracles/Creatures/Ultra-scale')})`;
       }
+      return val;
     };
 
     const rerollCard = () => {
@@ -169,8 +169,9 @@ export default defineComponent({
       config,
       EEnv,
       envOpts,
+      scaleOpts,
+      rollScale,
       icon,
-      rerollField,
       rerollCard,
     };
   },

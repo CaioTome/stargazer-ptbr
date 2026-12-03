@@ -42,9 +42,18 @@
   src: url(../fonts/OpenSans-BoldItalic.ttf);
 }
 
-* {
+body {
   font-family: OpenSans;
 }
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: inherit;
+}
+
 .q-tab__label {
   font-family: Convergence;
 }

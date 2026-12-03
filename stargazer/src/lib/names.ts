@@ -1,5 +1,6 @@
 import { EPClass } from 'src/components/models';
 import { StarNames } from 'src/data/starNames';
+import { getActiveLocale } from 'src/lib/dataforged';
 import { generateFactionName } from 'src/lib/generators';
 import * as oracle from 'src/lib/oracles';
 
@@ -34,6 +35,16 @@ export const isCompositeNameKind = (kind: NameKind): boolean => {
   return kind === 'character' || kind === 'sector' || kind === 'faction';
 };
 
+export const rollSectorName = (): string => {
+  let prefix = cleanName(oracle.roll('Starforged/Oracles/Space/Sector_Name/Prefix'));
+  let suffix = cleanName(oracle.roll('Starforged/Oracles/Space/Sector_Name/Suffix'));
+  if (prefix === '—' || !prefix) prefix = cleanName(oracle.roll('Starforged/Oracles/Space/Sector_Name/Prefix'));
+  if (suffix === '—' || !suffix) suffix = cleanName(oracle.roll('Starforged/Oracles/Space/Sector_Name/Suffix'));
+  const isPt = getActiveLocale() === 'pt-BR';
+  const combined = isPt ? `${suffix} ${prefix}` : `${prefix} ${suffix}`;
+  return combined.replace(/—/g, '').replace(/\s+/g, ' ').trim();
+};
+
 export const rollName = (kind: NameKind, opts?: NameOptions): string => {
   switch (kind) {
     case 'planet': {
@@ -53,13 +64,8 @@ export const rollName = (kind: NameKind, opts?: NameOptions): string => {
       return cleanName(oracle.roll('Starforged/Oracles/Settlements/Name'));
     case 'starship':
       return cleanName(oracle.roll('Starforged/Oracles/Starships/Name'));
-    case 'sector': {
-      let prefix = cleanName(oracle.roll('Starforged/Oracles/Space/Sector_Name/Prefix'));
-      let suffix = cleanName(oracle.roll('Starforged/Oracles/Space/Sector_Name/Suffix'));
-      if (prefix === '—' || !prefix) prefix = cleanName(oracle.roll('Starforged/Oracles/Space/Sector_Name/Prefix'));
-      if (suffix === '—' || !suffix) suffix = cleanName(oracle.roll('Starforged/Oracles/Space/Sector_Name/Suffix'));
-      return `${prefix} ${suffix}`.replace(/—/g, '').replace(/\s+/g, ' ').trim();
-    }
+    case 'sector':
+      return rollSectorName();
     case 'faction':
       return generateFactionName();
   }

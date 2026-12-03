@@ -490,14 +490,28 @@ export default defineComponent({
       },
     };
 
+    const matchedCellsKey = computed((): string => {
+      if (!hasActiveSearch.value) return 'INACTIVE';
+      const keys: string[] = [];
+      Object.keys(results.value).forEach((sID) => {
+        const sector = results.value[+sID];
+        if (!sector) return;
+        Object.keys(sector).forEach((cID) => {
+          keys.push(`${sID}:${cID}`);
+        });
+      });
+      keys.sort();
+      return `ACTIVE:${keys.join('|')}`;
+    });
+
     watch(
       () => config.data.sector,
       (idx) => {
         openSectors.value[String(idx)] = true;
       }
     );
-    watch([hasActiveSearch, results], ([active]) => {
-      if (!active) {
+    watch(matchedCellsKey, () => {
+      if (!hasActiveSearch.value) {
         openCells.value = {};
         return;
       }

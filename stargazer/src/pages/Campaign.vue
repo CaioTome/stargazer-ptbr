@@ -75,7 +75,11 @@
     <!-- Truths -->
     <q-expansion-item v-model="truthsOpen">
       <template v-slot:header>
-        <div class="col sf-header text-h4 rounded-borders">{{ $t('campaign.truths') }}</div>
+        <q-item-section>
+          <div class="row items-center q-gutter-xs sf-header text-h4">
+            <span>{{ $t('campaign.truths') }}</span>
+          </div>
+        </q-item-section>
       </template>
       <truth label="Cataclysm" truthId="Starforged/Setting_Truths/Cataclysm" id="cataclysm" />
       <truth label="Exodus" truthId="Starforged/Setting_Truths/Exodus" id="exodus" />

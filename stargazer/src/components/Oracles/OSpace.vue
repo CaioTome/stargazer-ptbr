@@ -32,6 +32,7 @@ import { useConfig } from 'src/store/config';
 
 import * as oracle from 'src/lib/oracles';
 import { getRegionOptions, resolveBaseRegion } from 'src/lib/config';
+import { rollSectorName } from 'src/lib/names';
 
 import OBtns from './OBtns.vue';
 import OInput from './OInput.vue';
@@ -62,9 +63,7 @@ export default defineComponent({
         data.value.obj = oracle.roll('Starforged/Oracles/Space/Stellar_Object');
       },
       Name: () => {
-        data.value.sectorName = `${oracle.roll('Starforged/Oracles/Space/Sector_Name/Prefix')} ${oracle.roll(
-          'Starforged/Oracles/Space/Sector_Name/Suffix'
-        )}`;
+        data.value.sectorName = rollSectorName();
       },
       Peril: () => {
         data.value.peril = oracle.roll('Starforged/Oracles/Space/Peril');

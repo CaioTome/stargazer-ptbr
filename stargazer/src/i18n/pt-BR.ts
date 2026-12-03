@@ -296,6 +296,9 @@ const ptBR: MessageSchema = {
       useDefaultDescTip: 'Usar texto de descrição padrão',
       rollFirstLookTip: 'Rolar primeira impressão',
       rollOracleTip: 'Rolar oráculo',
+      listOracleTip: 'Escolher da lista do oráculo',
+      filterOraclePlaceholder: 'Filtrar opções...',
+      noOracleOptions: 'Nenhuma opção encontrada.',
       editCustomOracleTip: 'Editar oráculo personalizado',
       addCustomOracle: 'Adicionar Oráculo Personalizado',
       customOracleDefault: 'Oráculo Personalizado',
@@ -499,6 +502,8 @@ const ptBR: MessageSchema = {
     sortConfirmMsg: 'Isso reordenará as entradas do seu diário e não poderá ser desfeito. Tem certeza?',
     deleteEntryTip: 'Excluir esta entrada de diário',
     uploadAnImageTip: 'Enviar uma imagem',
+    formatTextTip: 'Limpar formatação externa (fonte e cor padrão)',
+    formatTextDone: 'Formatação do texto normalizada',
     imageFloat: {
       left: 'esquerda',
       right: 'direita',

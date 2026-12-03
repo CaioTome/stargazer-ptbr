@@ -10,13 +10,12 @@
     </div>
 
     <div class="row q-gutter-sm q-mb-sm items-center">
-      <i-input class="col-grow" :label="$t('common.name')" v-model="data.name">
-        <template v-slot:append>
-          <q-btn flat dense icon="mdi-dice-6" @click="rerollSighting">
-            <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-          </q-btn>
-        </template>
-      </i-input>
+      <oracle-field-input
+        class="col-grow"
+        :label="$t('common.name')"
+        v-model="data.name"
+        :oracle-id="`Starforged/Oracles/Space/Sighting/${region || ERegion.Terminus}`"
+      />
       <q-btn class="col-shrink" icon="mdi-dice-6" color="primary" flat dense @click="rerollCard">
         <q-tooltip>{{ $t('sector.rerollCard') }}</q-tooltip>
       </q-btn>
@@ -34,14 +33,14 @@ import { ERegion, ISighting } from '../models';
 import { useConfig } from 'src/store/config';
 
 import { icon } from 'src/lib/icons';
-import * as oracle from 'src/lib/oracles';
 import { generateSighting } from 'src/lib/generators';
 
 import IInput from '../Widgets/IInput.vue';
+import OracleFieldInput from '../Widgets/OracleFieldInput.vue';
 import Controls from './Controls.vue';
 
 export default defineComponent({
-  components: { IInput, Controls },
+  components: { IInput, OracleFieldInput, Controls },
   name: 'Sighting',
   props: {
     modelValue: {
@@ -72,11 +71,6 @@ export default defineComponent({
 
     const config = useConfig();
 
-    const rerollSighting = () => {
-      const reg = props.region || ERegion.Terminus;
-      data.value.name = oracle.roll(`Starforged/Oracles/Space/Sighting/${reg}`);
-    };
-
     const rerollCard = () => {
       const next = generateSighting(props.region);
       data.value.name = next.name;
@@ -86,8 +80,8 @@ export default defineComponent({
     return {
       data,
       config,
+      ERegion,
       icon,
-      rerollSighting,
       rerollCard,
     };
   },

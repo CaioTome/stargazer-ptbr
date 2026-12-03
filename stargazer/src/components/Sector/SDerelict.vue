@@ -38,30 +38,27 @@
       </div>
 
       <div class="row q-gutter-sm q-mb-sm">
-        <i-input class="col" :label="$t('oracles.fields.condition')" v-model="data.condition">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('condition')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
-        <i-input class="col" :label="$t('oracles.fields.outerFirstLook')" v-model="data.outerFirstLook">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('outerFirstLook')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.condition')"
+          v-model="data.condition"
+          oracle-id="Starforged/Oracles/Derelicts/Condition"
+        />
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.outerFirstLook')"
+          v-model="data.outerFirstLook"
+          oracle-id="Starforged/Oracles/Derelicts/Outer_First_Look"
+        />
       </div>
 
       <div class="row q-gutter-sm q-mb-sm items-center">
-        <i-input class="col" :label="$t('oracles.fields.innerFirstLook')" v-model="data.innerFirstLook">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('innerFirstLook')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.innerFirstLook')"
+          v-model="data.innerFirstLook"
+          oracle-id="Starforged/Oracles/Derelicts/Inner_First_Look"
+        />
         <div class="col row no-wrap items-center q-gutter-xs">
           <q-select
             class="col"
@@ -74,36 +71,40 @@
             :input-style="{ color: '#ECEFF4' }"
             dense
           />
-          <q-btn flat dense icon="mdi-dice-6" @click="rerollField('zone')">
+          <q-btn flat dense icon="mdi-dice-6" @click="rerollZone">
             <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
           </q-btn>
         </div>
       </div>
 
       <div class="row q-gutter-sm q-mb-sm">
-        <i-input class="col" :label="$t('oracles.fields.area')" v-model="data.explore.area">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('area')" />
-          </template>
-        </i-input>
-        <i-input class="col" :label="$t('oracles.fields.feature')" v-model="data.explore.feature">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('feature')" />
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.area')"
+          v-model="data.explore.area"
+          :oracle-id="`${zoneCat}/Area`"
+        />
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.feature')"
+          v-model="data.explore.feature"
+          :oracle-id="`${zoneCat}/Feature`"
+        />
       </div>
 
       <div class="row q-gutter-sm q-mb-sm">
-        <i-input class="col" :label="$t('oracles.fields.peril')" v-model="data.explore.peril">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('peril')" />
-          </template>
-        </i-input>
-        <i-input class="col" :label="$t('oracles.fields.opportunity')" v-model="data.explore.opportunity">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('opportunity')" />
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.peril')"
+          v-model="data.explore.peril"
+          :oracle-id="`${zoneCat}/Peril`"
+        />
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.opportunity')"
+          v-model="data.explore.opportunity"
+          :oracle-id="`${zoneCat}/Opportunity`"
+        />
       </div>
 
       <i-input class="q-mb-sm" :label="$t('common.notes')" v-model="data.notes" autogrow />
@@ -125,11 +126,10 @@ import { generateDerelict } from 'src/lib/generators';
 
 import Controls from './Controls.vue';
 import IInput from '../Widgets/IInput.vue';
-
-type DerelictField = 'condition' | 'outerFirstLook' | 'innerFirstLook' | 'zone' | 'area' | 'feature' | 'peril' | 'opportunity';
+import OracleFieldInput from '../Widgets/OracleFieldInput.vue';
 
 export default defineComponent({
-  components: { IInput, Controls },
+  components: { IInput, OracleFieldInput, Controls },
   name: 'SDerelict',
   props: {
     modelValue: {
@@ -158,46 +158,19 @@ export default defineComponent({
     const locOpts = computed(() => enumOptions(Object.values(ESLocation), 'enums.location'));
     const typeOpts = computed(() => enumOptions(Object.values(EDerelictType), 'enums.derelictType'));
     const zoneOpts = computed(() => enumOptions(Object.values(EDerelictZone), 'enums.derelictZone'));
+    const zoneCat = computed(() => `Starforged/Oracles/Derelicts/${data.value.currentZone || EDerelictZone.Access}`);
 
-    const rerollField = (field: DerelictField) => {
-      const zone = data.value.currentZone || EDerelictZone.Access;
-      const zoneCat = `Starforged/Oracles/Derelicts/${zone}`;
-      switch (field) {
-        case 'condition':
-          data.value.condition = oracle.roll('Starforged/Oracles/Derelicts/Condition');
-          break;
-        case 'outerFirstLook':
-          data.value.outerFirstLook = oracle.roll('Starforged/Oracles/Derelicts/Outer_First_Look');
-          break;
-        case 'innerFirstLook':
-          data.value.innerFirstLook = oracle.roll('Starforged/Oracles/Derelicts/Inner_First_Look');
-          break;
-        case 'zone': {
-          const zRoll = oracle.rollDetailed(`Starforged/Oracles/Derelicts/Zones/${data.value.type || EDerelictType.Starship}`);
-          const tail = zRoll.linkTarget.split('/').pop() as EDerelictZone;
-          if (Object.values(EDerelictZone).includes(tail)) {
-            data.value.currentZone = tail;
-          }
-          const nextZoneCat = `Starforged/Oracles/Derelicts/${data.value.currentZone}`;
-          data.value.explore.area = oracle.roll(`${nextZoneCat}/Area`);
-          data.value.explore.feature = oracle.roll(`${nextZoneCat}/Feature`);
-          data.value.explore.peril = oracle.roll(`${nextZoneCat}/Peril`);
-          data.value.explore.opportunity = oracle.roll(`${nextZoneCat}/Opportunity`);
-          break;
-        }
-        case 'area':
-          data.value.explore.area = oracle.roll(`${zoneCat}/Area`);
-          break;
-        case 'feature':
-          data.value.explore.feature = oracle.roll(`${zoneCat}/Feature`);
-          break;
-        case 'peril':
-          data.value.explore.peril = oracle.roll(`${zoneCat}/Peril`);
-          break;
-        case 'opportunity':
-          data.value.explore.opportunity = oracle.roll(`${zoneCat}/Opportunity`);
-          break;
+    const rerollZone = () => {
+      const zRoll = oracle.rollDetailed(`Starforged/Oracles/Derelicts/Zones/${data.value.type || EDerelictType.Starship}`);
+      const tail = zRoll.linkTarget.split('/').pop() as EDerelictZone;
+      if (Object.values(EDerelictZone).includes(tail)) {
+        data.value.currentZone = tail;
       }
+      const nextZoneCat = `Starforged/Oracles/Derelicts/${data.value.currentZone}`;
+      data.value.explore.area = oracle.roll(`${nextZoneCat}/Area`);
+      data.value.explore.feature = oracle.roll(`${nextZoneCat}/Feature`);
+      data.value.explore.peril = oracle.roll(`${nextZoneCat}/Peril`);
+      data.value.explore.opportunity = oracle.roll(`${nextZoneCat}/Opportunity`);
     };
 
     const rerollCard = () => {
@@ -213,8 +186,9 @@ export default defineComponent({
       locOpts,
       typeOpts,
       zoneOpts,
+      zoneCat,
       icon,
-      rerollField,
+      rerollZone,
       rerollCard,
     };
   },

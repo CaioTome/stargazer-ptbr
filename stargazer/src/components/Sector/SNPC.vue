@@ -10,13 +10,12 @@
       <div class="row q-gutter-sm q-mb-sm items-center no-wrap" v-if="$q.screen.gt.xs">
         <name-input kind="character" class="col" :label="$t('common.name')" v-model="data.name" />
         <i-input class="col" :label="$t('character.pronouns')" v-model="data.pronouns" />
-        <i-input class="col" :label="$t('oracles.fields.role')" v-model="data.role">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('role')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.role')"
+          v-model="data.role"
+          oracle-id="Starforged/Oracles/Characters/Role"
+        />
         <q-checkbox class="col-shrink" dense :label="$t('sector.connection')" v-model="data.connection" />
         <q-checkbox v-if="data.connection" class="col-shrink" dense :label="$t('sector.bond')" v-model="data.bond" />
         <q-btn flat dense icon="mdi-account-heart" color="primary" @click="sendToRelationships">
@@ -43,46 +42,43 @@
 
         <div class="row q-gutter-sm q-mb-sm">
           <i-input class="col" :label="$t('character.pronouns')" v-model="data.pronouns" />
-          <i-input class="col" :label="$t('oracles.fields.role')" v-model="data.role">
-            <template v-slot:append>
-              <q-btn flat dense icon="mdi-dice-6" @click="rerollField('role')" />
-            </template>
-          </i-input>
+          <oracle-field-input
+            class="col"
+            :label="$t('oracles.fields.role')"
+            v-model="data.role"
+            oracle-id="Starforged/Oracles/Characters/Role"
+          />
         </div>
       </div>
 
       <div class="row q-gutter-sm q-mb-sm">
         <name-input kind="callsign" class="col" :label="$t('character.callsign')" v-model="data.callsign" />
-        <i-input class="col" :label="$t('oracles.fields.disposition')" v-model="data.disposition">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('disposition')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
-        <i-input class="col" :label="$t('oracles.fields.goal')" v-model="data.goal">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('goal')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.disposition')"
+          v-model="data.disposition"
+          oracle-id="Starforged/Oracles/Characters/Disposition"
+        />
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.goal')"
+          v-model="data.goal"
+          oracle-id="Starforged/Oracles/Characters/Goal"
+        />
       </div>
 
-      <i-input class="q-mb-sm" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook">
-        <template v-slot:append>
-          <q-btn flat dense icon="mdi-dice-6" @click="rerollField('firstLook')">
-            <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-          </q-btn>
-        </template>
-      </i-input>
-      <i-input class="q-mb-sm" :label="$t('oracles.fields.revealedAspect')" v-model="data.aspect">
-        <template v-slot:append>
-          <q-btn flat dense icon="mdi-dice-6" @click="rerollField('aspect')">
-            <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-          </q-btn>
-        </template>
-      </i-input>
+      <oracle-field-input
+        class="q-mb-sm"
+        :label="$t('oracles.fields.firstLook')"
+        v-model="data.firstLook"
+        oracle-id="Starforged/Oracles/Characters/First_Look"
+      />
+      <oracle-field-input
+        class="q-mb-sm"
+        :label="$t('oracles.fields.revealedAspect')"
+        v-model="data.aspect"
+        oracle-id="Starforged/Oracles/Characters/Revealed_Aspect"
+      />
 
       <i-input class="q-mb-sm" :label="$t('common.notes')" v-model="data.notes" autogrow />
 
@@ -106,18 +102,16 @@ import { useCampaign } from 'src/store/campaign';
 import { icon } from 'src/lib/icons';
 import { deepCopy } from 'src/lib/util';
 import { translateKey } from 'src/i18n';
-import * as oracle from 'src/lib/oracles';
 import { generateNPC } from 'src/lib/generators';
 
 import ProgressTrack from '../Tracks/ProgressTrack.vue';
 import Controls from './Controls.vue';
 import IInput from '../Widgets/IInput.vue';
 import NameInput from '../Widgets/NameInput.vue';
-
-type NpcField = 'role' | 'disposition' | 'goal' | 'firstLook' | 'aspect';
+import OracleFieldInput from '../Widgets/OracleFieldInput.vue';
 
 export default defineComponent({
-  components: { IInput, NameInput, ProgressTrack, Controls },
+  components: { IInput, NameInput, OracleFieldInput, ProgressTrack, Controls },
   name: 'SNPC',
   props: {
     modelValue: {
@@ -181,26 +175,6 @@ export default defineComponent({
     });
 
     const config = useConfig();
-
-    const rerollField = (field: NpcField) => {
-      switch (field) {
-        case 'role':
-          data.value.role = oracle.roll('Starforged/Oracles/Characters/Role');
-          break;
-        case 'disposition':
-          data.value.disposition = oracle.roll('Starforged/Oracles/Characters/Disposition');
-          break;
-        case 'goal':
-          data.value.goal = oracle.roll('Starforged/Oracles/Characters/Goal');
-          break;
-        case 'firstLook':
-          data.value.firstLook = oracle.roll('Starforged/Oracles/Characters/First_Look');
-          break;
-        case 'aspect':
-          data.value.aspect = oracle.roll('Starforged/Oracles/Characters/Revealed_Aspect');
-          break;
-      }
-    };
 
     const rerollCard = () => {
       const next = generateNPC();
@@ -283,7 +257,6 @@ export default defineComponent({
       icon,
       pronouns,
       challenge_tracks,
-      rerollField,
       rerollCard,
       sendToRelationships,
     };

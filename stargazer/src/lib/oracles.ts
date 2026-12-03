@@ -283,6 +283,52 @@ export const rollCustom = (id: string): string => {
   );
 };
 
+const META_ORACLE_LINKS = new Set([
+  'Starforged/Oracles/Core/Action',
+  'Starforged/Oracles/Core/Descriptor',
+]);
+
+export const options = (id: string): string[] => {
+  const activeTable = tableIn(getCurrentStarforged(), id);
+  const enTable = tableIn(starforgedEN, id);
+  if (!activeTable || activeTable.length === 0) return [];
+
+  if (typeof activeTable[0] === 'string') {
+    return Array.from(
+      new Set(
+        (activeTable as string[])
+          .map((val) => val.replace(/⏵/g, '').replace(/\s+/g, ' ').trim())
+          .filter(Boolean)
+      )
+    );
+  }
+
+  const activeRows = activeTable as IRow[];
+  const enRows = (enTable && Array.isArray(enTable) ? enTable : activeTable) as IRow[];
+  const seen = new Set<string>();
+  const out: string[] = [];
+
+  activeRows.forEach((row, idx) => {
+    const enRow = enRows[idx] ?? row;
+    const enLink = extractLinkTarget(enRow.Result) || extractLinkTarget(row.Result);
+    const enClean = mdToText(enRow.Result).replace(/⏵/g, '').replace(/\s+/g, ' ').trim();
+    if (
+      META_ORACLE_LINKS.has(enLink) ||
+      /^(Roll twice|Roll three times|Action \+ Theme|Descriptor \+ Focus)$/i.test(enClean)
+    ) {
+      return;
+    }
+
+    const label = mdToText(row.Result).replace(/⏵/g, '').replace(/\s+/g, ' ').trim();
+    if (label && !seen.has(label)) {
+      seen.add(label);
+      out.push(label);
+    }
+  });
+
+  return out;
+};
+
 export const values = (id: string): string[] => {
   const t = tableIn(getCurrentStarforged(), id);
   if (!t || t.length === 0) return [];

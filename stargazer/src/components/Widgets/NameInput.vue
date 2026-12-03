@@ -12,7 +12,7 @@
   >
     <template v-slot:append>
       <slot name="append" />
-      <q-btn flat dense icon="mdi-dice-6" @click.stop="rollRandom">
+      <q-btn v-if="!hideRoll" flat dense icon="mdi-dice-6" @click.stop="rollRandom">
         <q-tooltip>{{ $t('names.rollTip') }}</q-tooltip>
       </q-btn>
       <q-btn flat dense icon="mdi-format-list-bulleted" @click.stop="openPicker">
@@ -148,6 +148,10 @@ export default defineComponent({
     inputClass: {
       type: String,
       default: '',
+    },
+    hideRoll: {
+      type: Boolean,
+      default: false,
     },
   },
   emits: ['update:modelValue'],

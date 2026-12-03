@@ -241,8 +241,9 @@ export const generateSettlement = (region?: ERegion | string, forcedLocation?: E
     location = VALID_LOCATIONS.has(cand) ? (cand as ESLocation) : ESLocation.Orbital;
   }
   const popRoll = oracle.rollDetailed(`Starforged/Oracles/Settlements/Population/${reg}`);
+  const popResult = cleanOracleLabel(popRoll.result);
   const popCanon = cleanOracleLabel(popRoll.canonical);
-  const population = Object.values(ESettPop).includes(popCanon as ESettPop) ? popCanon : ESettPop.Dozens;
+  const population = popResult || (Object.values(ESettPop).includes(popCanon as ESettPop) ? popCanon : ESettPop.Dozens);
 
   return {
     name: cleanOracleLabel(oracle.roll('Starforged/Oracles/Settlements/Name')),

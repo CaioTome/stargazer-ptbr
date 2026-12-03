@@ -23,6 +23,7 @@ import {
 
 import * as oracle from 'src/lib/oracles';
 import { translateKey } from 'src/i18n';
+import { rollSectorName } from './names';
 import { NewProgressTrack } from './tracks';
 
 export const NewNPC = (): INPC => {
@@ -129,6 +130,13 @@ export const CellLabel = (c: ISectorCell, id: string) => {
     [ESettPop.Thousands]: 4,
     [ESettPop.TensOfThou]: 5,
   };
+  Object.values(ESettPop).forEach((popKey) => {
+    const translated = translateKey(`enums.settPop.${popKey}`);
+    if (translated && v[popKey] !== undefined) {
+      v[translated] = v[popKey];
+      v[translated.toLowerCase()] = v[popKey];
+    }
+  });
 
   if (c.sightings.length > 0) {
     label = c.sightings[0].name;
@@ -163,10 +171,12 @@ export const CellLabel = (c: ISectorCell, id: string) => {
     type = ESectorOpts.Stars;
   }
   if (c.settlements.length > 0) {
-    let largest = 0;
+    let largest = -1;
     c.settlements.forEach((s) => {
-      if (v[s.population] && v[s.population] > largest) {
-        largest = v[s.population];
+      const pop = (s.population || '').trim();
+      const weight = v[pop] ?? v[pop.toLowerCase()] ?? (pop ? 6 : 0);
+      if (weight > largest) {
+        largest = weight;
         label = s.name;
       }
     });
@@ -178,9 +188,7 @@ export const CellLabel = (c: ISectorCell, id: string) => {
 
 export const NewSector = (): ISector => {
   return {
-    name: `${oracle.roll('Starforged/Oracles/Space/Sector_Name/Prefix')} ${oracle.roll(
-      'Starforged/Oracles/Space/Sector_Name/Suffix'
-    )}`,
+    name: rollSectorName(),
     region: ERegion.Terminus,
     control: '',
     cells: {},

@@ -294,6 +294,9 @@ const enUS = {
       useDefaultDescTip: 'Use default description text',
       rollFirstLookTip: 'Roll first look',
       rollOracleTip: 'Roll oracle',
+      listOracleTip: 'Choose from oracle list',
+      filterOraclePlaceholder: 'Filter options...',
+      noOracleOptions: 'No options found.',
       editCustomOracleTip: 'Edit custom oracle',
       addCustomOracle: 'Add Custom Oracle',
       customOracleDefault: 'Custom Oracle',
@@ -496,6 +499,8 @@ const enUS = {
     sortConfirmMsg: 'This will re-order your journal entries and cannot be undone. Are you sure?',
     deleteEntryTip: 'Delete this journal entry',
     uploadAnImageTip: 'Upload an image',
+    formatTextTip: 'Clean external formatting (default font & color)',
+    formatTextDone: 'Text formatting normalized',
     imageFloat: {
       left: 'left',
       right: 'right',

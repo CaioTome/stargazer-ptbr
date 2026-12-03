@@ -12,13 +12,20 @@
 
     <q-editor
       v-if="!compact"
+      ref="editorRef"
       :placeholder="$t('common.content')"
       v-model="campaign.data.journal[index].content"
+      @paste="onPaste"
       :definitions="{
         image: {
           tip: $t('journal.uploadAnImageTip'),
           icon: 'add_photo_alternate',
           handler: () => $emit('imgUpload'),
+        },
+        cleanFormat: {
+          tip: $t('journal.formatTextTip'),
+          icon: 'format_clear',
+          handler: formatEntry,
         },
       }"
       :toolbar="[
@@ -33,7 +40,7 @@
         ['ordered', 'unordered'],
         ['bold', 'italic', 'strike', 'underline'],
         ['undo', 'redo'],
-        ['image'],
+        ['image', 'cleanFormat'],
       ]"
       dense
     />
@@ -43,10 +50,13 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent } from 'vue';
+import { computed, defineComponent, ref } from 'vue';
+import { QEditor, useQuasar } from 'quasar';
+import { useI18n } from 'vue-i18n';
 
 import { useCampaign } from 'src/store/campaign';
 import { useConfig } from 'src/store/config';
+import { normalizeJournalHtml } from 'src/lib/journalFormat';
 
 import IInput from 'src/components/Widgets/IInput.vue';
 
@@ -70,6 +80,9 @@ export default defineComponent({
   setup(props) {
     const campaign = useCampaign();
     const config = useConfig();
+    const $q = useQuasar();
+    const { t } = useI18n();
+    const editorRef = ref<QEditor | null>(null);
 
     const plainPreview = computed(() => {
       const html = campaign.data.journal[props.index]?.content || '';
@@ -83,12 +96,48 @@ export default defineComponent({
       campaign.data.journal[index].pinned = !campaign.data.journal[index].pinned;
     };
 
+    const formatEntry = () => {
+      const entry = campaign.data.journal[props.index];
+      if (!entry) return;
+      entry.content = normalizeJournalHtml(entry.content || '');
+      $q.notify({
+        message: t('journal.formatTextDone'),
+        color: 'positive',
+        timeout: 1200,
+      });
+    };
+
+    const onPaste = (ev: ClipboardEvent) => {
+      const target = ev.target as HTMLElement | null;
+      if (!target || !target.closest('.q-editor__content')) return;
+
+      const clipboard = ev.clipboardData;
+      if (!clipboard) return;
+
+      const html = clipboard.getData('text/html');
+      if (!html) return;
+
+      ev.preventDefault();
+      const cleaned = normalizeJournalHtml(html);
+      if (cleaned.trim()) {
+        editorRef.value?.runCmd('insertHTML', cleaned);
+      } else {
+        const plain = clipboard.getData('text/plain');
+        if (plain) {
+          editorRef.value?.runCmd('insertText', plain);
+        }
+      }
+    };
+
     return {
       campaign,
       config,
+      editorRef,
       plainPreview,
       pinIcon,
       pin,
+      formatEntry,
+      onPaste,
     };
   },
 });

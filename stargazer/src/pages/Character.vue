@@ -1,20 +1,37 @@
 <template>
   <q-page padding>
     <!-- Name, pronouns, callsign etc -->
-    <div class="row full-width items-center q-col-gutter-xs" id="top">
-      <div class="col-grow">
-        <name-input kind="character" :label="$t('common.name')" v-model="campaign.data.character.name" />
+    <div class="row q-col-gutter-sm items-stretch q-mb-sm" id="top">
+      <div class="col-12 col-sm-4">
+        <name-input
+          class="q-mb-xs"
+          kind="character"
+          hide-roll
+          :label="$t('common.name')"
+          v-model="campaign.data.character.name"
+        />
+        <name-input
+          class="q-mb-xs"
+          kind="callsign"
+          hide-roll
+          :label="$t('character.callsign')"
+          v-model="campaign.data.character.callsign"
+        />
+        <i-input :label="$t('character.pronouns')" v-model="campaign.data.character.pronouns" />
       </div>
-      <div class="col-4">
-        <q-input :label="$t('character.pronouns')" v-model="campaign.data.character.pronouns" dense />
-      </div>
-    </div>
-    <div class="row full-width items-center q-col-gutter-xs q-mt-xs">
-      <div class="col-xs-5 col-sm-4 col-3">
-        <name-input kind="callsign" :label="$t('character.callsign')" v-model="campaign.data.character.callsign" />
-      </div>
-      <div class="col-grow">
-        <q-input :label="$t('character.characteristics')" v-model="campaign.data.character.characteristics" dense />
+
+      <div class="col-12 col-sm-8">
+        <q-input
+          class="character-characteristics"
+          type="textarea"
+          :rows="1"
+          dense
+          standout="bg-blue-grey text-white"
+          :input-style="{ color: '#ECEFF4', textAlign: 'justify', resize: 'none' }"
+          :label="$t('character.characteristics')"
+          v-model="campaign.data.character.characteristics"
+          debounce="500"
+        />
       </div>
     </div>
 
@@ -305,3 +322,23 @@ export default defineComponent({
   },
 });
 </script>
+
+<style lang="scss" scoped>
+.character-characteristics {
+  height: 100%;
+
+  :deep(.q-field__inner),
+  :deep(.q-field__control),
+  :deep(.q-field__control-container) {
+    height: 100%;
+  }
+
+  :deep(textarea) {
+    height: 100% !important;
+    min-height: 88px;
+    overflow-y: auto;
+    text-align: justify;
+    resize: none;
+  }
+}
+</style>

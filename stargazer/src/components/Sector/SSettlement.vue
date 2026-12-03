@@ -26,103 +26,84 @@
       </div>
 
       <div class="row q-gutter-sm justify-between q-mb-sm" v-if="$q.screen.gt.xs">
-        <i-input class="col" :label="$t('oracles.fields.authority')" v-model="data.authority">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('authority')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
-        <div class="col row no-wrap items-center q-gutter-xs">
-          <q-select
-            class="col"
-            :label="$t('oracles.fields.population')"
-            v-model="data.population"
-            :options="popOpts"
-            map-options
-            emit-value
-            standout="bg-blue-grey text-white"
-            :input-style="{ color: '#ECEFF4' }"
-            dense
-          />
-          <q-btn flat dense icon="mdi-dice-6" @click="rerollField('population')">
-            <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-          </q-btn>
-        </div>
-        <i-input class="col" :label="$t('faction.projects')" v-model="data.projects">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('projects')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.authority')"
+          v-model="data.authority"
+          oracle-id="Starforged/Oracles/Settlements/Authority"
+        />
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.population')"
+          v-model="populationModel"
+          :oracle-id="populationOracleId"
+        />
+        <oracle-field-input
+          class="col"
+          :label="$t('faction.projects')"
+          v-model="data.projects"
+          oracle-id="Starforged/Oracles/Settlements/Projects"
+        />
       </div>
       <div v-else>
         <div class="row q-gutter-sm justify-between q-mb-sm">
-          <i-input class="col" :label="$t('oracles.fields.authority')" v-model="data.authority">
-            <template v-slot:append>
-              <q-btn flat dense icon="mdi-dice-6" @click="rerollField('authority')" />
-            </template>
-          </i-input>
-          <div class="col row no-wrap items-center q-gutter-xs">
-            <q-select
-              class="col"
-              :label="$t('oracles.fields.population')"
-              v-model="data.population"
-              :options="popOpts"
-              map-options
-              emit-value
-              standout="bg-blue-grey text-white"
-              :input-style="{ color: '#ECEFF4' }"
-              dense
-            />
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('population')" />
-          </div>
+          <oracle-field-input
+            class="col"
+            :label="$t('oracles.fields.authority')"
+            v-model="data.authority"
+            oracle-id="Starforged/Oracles/Settlements/Authority"
+          />
+          <oracle-field-input
+            class="col"
+            :label="$t('oracles.fields.population')"
+            v-model="populationModel"
+            :oracle-id="populationOracleId"
+          />
         </div>
 
-        <i-input class="q-mb-sm" :label="$t('faction.projects')" v-model="data.projects">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('projects')" />
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="q-mb-sm"
+          :label="$t('faction.projects')"
+          v-model="data.projects"
+          oracle-id="Starforged/Oracles/Settlements/Projects"
+        />
       </div>
 
       <div class="row q-gutter-sm justify-between q-mb-sm" v-if="$q.screen.gt.xs">
-        <i-input class="col" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('firstLook')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
-        <i-input class="col" :label="$t('oracles.fields.initialContact')" v-model="data.initialContact">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('initialContact')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.firstLook')"
+          v-model="data.firstLook"
+          oracle-id="Starforged/Oracles/Settlements/First_Look"
+        />
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.initialContact')"
+          v-model="data.initialContact"
+          oracle-id="Starforged/Oracles/Settlements/Initial_Contact"
+        />
       </div>
       <div v-else>
-        <i-input class="q-mb-sm" :label="$t('oracles.fields.firstLook')" v-model="data.firstLook">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('firstLook')" />
-          </template>
-        </i-input>
-        <i-input class="q-mb-sm" :label="$t('oracles.fields.initialContact')" v-model="data.initialContact">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('initialContact')" />
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="q-mb-sm"
+          :label="$t('oracles.fields.firstLook')"
+          v-model="data.firstLook"
+          oracle-id="Starforged/Oracles/Settlements/First_Look"
+        />
+        <oracle-field-input
+          class="q-mb-sm"
+          :label="$t('oracles.fields.initialContact')"
+          v-model="data.initialContact"
+          oracle-id="Starforged/Oracles/Settlements/Initial_Contact"
+        />
       </div>
 
-      <i-input class="q-mb-sm" :label="$t('oracles.fields.trouble')" v-model="data.trouble">
-        <template v-slot:append>
-          <q-btn flat dense icon="mdi-dice-6" @click="rerollField('trouble')">
-            <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-          </q-btn>
-        </template>
-      </i-input>
+      <oracle-field-input
+        class="q-mb-sm"
+        :label="$t('oracles.fields.trouble')"
+        v-model="data.trouble"
+        oracle-id="Starforged/Oracles/Settlements/Trouble"
+      />
       <i-input class="q-mb-sm" :label="$t('common.notes')" v-model="data.notes" autogrow />
     </q-expansion-item>
   </div>
@@ -136,18 +117,16 @@ import { ISettlement, ESLocation, ESettPop, ERegion } from '../models';
 import { useConfig } from 'src/store/config';
 
 import { icon } from 'src/lib/icons';
-import { enumOptions } from 'src/i18n';
-import * as oracle from 'src/lib/oracles';
+import { enumOptions, translateKey } from 'src/i18n';
 import { generateSettlement } from 'src/lib/generators';
 
 import Controls from './Controls.vue';
 import IInput from '../Widgets/IInput.vue';
 import NameInput from '../Widgets/NameInput.vue';
-
-type SettlementField = 'authority' | 'population' | 'projects' | 'firstLook' | 'initialContact' | 'trouble';
+import OracleFieldInput from '../Widgets/OracleFieldInput.vue';
 
 export default defineComponent({
-  components: { IInput, NameInput, Controls },
+  components: { IInput, NameInput, OracleFieldInput, Controls },
   name: 'SSettlement',
   props: {
     modelValue: {
@@ -178,35 +157,22 @@ export default defineComponent({
 
     const config = useConfig();
     const locOpts = computed(() => enumOptions(Object.values(ESLocation), 'enums.location'));
-    const popOpts = computed(() => enumOptions(Object.values(ESettPop), 'enums.settPop'));
+    const populationOracleId = computed(
+      () => `Starforged/Oracles/Settlements/Population/${props.region || ERegion.Terminus}`
+    );
 
-    const rerollField = (field: SettlementField) => {
-      const reg = props.region || ERegion.Terminus;
-      switch (field) {
-        case 'authority':
-          data.value.authority = oracle.roll('Starforged/Oracles/Settlements/Authority');
-          break;
-        case 'population': {
-          const canon = oracle.rollDetailed(`Starforged/Oracles/Settlements/Population/${reg}`).canonical;
-          if (Object.values(ESettPop).includes(canon as ESettPop)) {
-            data.value.population = canon;
-          }
-          break;
+    const populationModel = computed({
+      get(): string {
+        const raw = data.value.population || '';
+        if (Object.values(ESettPop).includes(raw as ESettPop)) {
+          return translateKey(`enums.settPop.${raw}`);
         }
-        case 'projects':
-          data.value.projects = oracle.roll('Starforged/Oracles/Settlements/Projects');
-          break;
-        case 'firstLook':
-          data.value.firstLook = oracle.roll('Starforged/Oracles/Settlements/First_Look');
-          break;
-        case 'initialContact':
-          data.value.initialContact = oracle.roll('Starforged/Oracles/Settlements/Initial_Contact');
-          break;
-        case 'trouble':
-          data.value.trouble = oracle.roll('Starforged/Oracles/Settlements/Trouble');
-          break;
-      }
-    };
+        return raw;
+      },
+      set(val: string) {
+        data.value.population = val;
+      },
+    });
 
     const rerollCard = () => {
       const next = generateSettlement(props.region);
@@ -217,11 +183,10 @@ export default defineComponent({
       data,
       config,
       ESLocation,
-      ESettPop,
       locOpts,
-      popOpts,
+      populationOracleId,
+      populationModel,
       icon,
-      rerollField,
       rerollCard,
     };
   },

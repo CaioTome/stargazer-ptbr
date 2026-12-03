@@ -25,100 +25,101 @@
         <q-btn v-if="config.data.edit" icon="delete" flat dense @click="$emit('delete')" />
       </div>
 
-      <i-input class="q-mb-sm" :label="$t('common.description')" v-model="data.description" autogrow>
-        <template v-slot:append>
-          <q-btn flat dense icon="mdi-dice-6" @click="rerollField('description')">
-            <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-          </q-btn>
-        </template>
-      </i-input>
+      <oracle-field-input
+        class="q-mb-sm"
+        :label="$t('common.description')"
+        v-model="data.description"
+        :options="descriptionOpts"
+        :roll-fn="rollDescription"
+        autogrow
+      />
 
       <div class="row q-gutter-sm justify-between q-mb-sm" v-if="$q.screen.gt.xs">
-        <i-input class="col" :label="$t('oracles.fields.atmosphere')" v-model="data.atmosphere">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('atmosphere')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
-        <i-input class="col" :label="$t('oracles.fields.settlements')" v-model="data.settlements">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('settlements')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
-        <i-input class="col" :label="$t('oracles.fields.life')" v-model="data.life">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('life')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.atmosphere')"
+          v-model="data.atmosphere"
+          :oracle-id="`${planetBase}/Atmosphere`"
+        />
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.settlements')"
+          v-model="data.settlements"
+          :oracle-id="`${planetBase}/Settlements/${region || ERegion.Terminus}`"
+        />
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.life')"
+          v-model="data.life"
+          :oracle-id="`${planetBase}/Life`"
+        />
       </div>
       <div v-else>
         <div class="row q-gutter-sm justify-between q-mb-sm">
-          <i-input class="col" :label="$t('oracles.fields.atmosphere')" v-model="data.atmosphere">
-            <template v-slot:append>
-              <q-btn flat dense icon="mdi-dice-6" @click="rerollField('atmosphere')" />
-            </template>
-          </i-input>
-          <i-input class="col" :label="$t('oracles.fields.settlements')" v-model="data.settlements">
-            <template v-slot:append>
-              <q-btn flat dense icon="mdi-dice-6" @click="rerollField('settlements')" />
-            </template>
-          </i-input>
+          <oracle-field-input
+            class="col"
+            :label="$t('oracles.fields.atmosphere')"
+            v-model="data.atmosphere"
+            :oracle-id="`${planetBase}/Atmosphere`"
+          />
+          <oracle-field-input
+            class="col"
+            :label="$t('oracles.fields.settlements')"
+            v-model="data.settlements"
+            :oracle-id="`${planetBase}/Settlements/${region || ERegion.Terminus}`"
+          />
         </div>
 
-        <i-input class="q-mb-sm" :label="$t('oracles.fields.life')" v-model="data.life">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('life')" />
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="q-mb-sm"
+          :label="$t('oracles.fields.life')"
+          v-model="data.life"
+          :oracle-id="`${planetBase}/Life`"
+        />
       </div>
 
-      <i-input v-if="data.type == EPClass.Vital" class="q-mb-sm" :label="$t('oracles.fields.diversity')" v-model="data.diversity">
-        <template v-slot:append>
-          <q-btn flat dense icon="mdi-dice-6" @click="rerollField('diversity')">
-            <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-          </q-btn>
-        </template>
-      </i-input>
-      <i-input v-if="data.type == EPClass.Vital" class="q-mb-sm" :label="$t('oracles.fields.biomes')" v-model="data.biomes">
-        <template v-slot:append>
-          <q-btn flat dense icon="mdi-dice-6" @click="rerollField('biomes')">
-            <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-          </q-btn>
-        </template>
-      </i-input>
+      <oracle-field-input
+        v-if="data.type == EPClass.Vital"
+        class="q-mb-sm"
+        :label="$t('oracles.fields.diversity')"
+        v-model="data.diversity"
+        :oracle-id="`${planetBase}/Diversity`"
+      />
+      <oracle-field-input
+        v-if="data.type == EPClass.Vital"
+        class="q-mb-sm"
+        :label="$t('oracles.fields.biomes')"
+        v-model="data.biomes"
+        :oracle-id="`${planetBase}/Biomes`"
+      />
 
       <div class="row q-gutter-sm q-mb-sm" v-if="$q.screen.gt.xs">
-        <i-input class="col" :label="$t('oracles.fields.observedFromSpace')" v-model="data.observed">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('observed')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
-        <i-input class="col" :label="$t('oracles.fields.planetsideFeatures')" v-model="data.feature">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('feature')">
-              <q-tooltip>{{ $t('oracles.fields.rollOracleTip') }}</q-tooltip>
-            </q-btn>
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.observedFromSpace')"
+          v-model="data.observed"
+          :oracle-id="`${planetBase}/Observed_From_Space`"
+        />
+        <oracle-field-input
+          class="col"
+          :label="$t('oracles.fields.planetsideFeatures')"
+          v-model="data.feature"
+          :oracle-id="`${planetBase}/Feature`"
+        />
       </div>
       <div v-else>
-        <i-input class="q-mb-sm" :label="$t('oracles.fields.observedFromSpace')" v-model="data.observed">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('observed')" />
-          </template>
-        </i-input>
-        <i-input class="q-mb-sm" :label="$t('oracles.fields.planetsideFeatures')" v-model="data.feature">
-          <template v-slot:append>
-            <q-btn flat dense icon="mdi-dice-6" @click="rerollField('feature')" />
-          </template>
-        </i-input>
+        <oracle-field-input
+          class="q-mb-sm"
+          :label="$t('oracles.fields.observedFromSpace')"
+          v-model="data.observed"
+          :oracle-id="`${planetBase}/Observed_From_Space`"
+        />
+        <oracle-field-input
+          class="q-mb-sm"
+          :label="$t('oracles.fields.planetsideFeatures')"
+          v-model="data.feature"
+          :oracle-id="`${planetBase}/Feature`"
+        />
       </div>
 
       <i-input class="q-mb-sm" :label="$t('common.notes')" v-model="data.notes" autogrow />
@@ -141,11 +142,10 @@ import { generatePlanet } from 'src/lib/generators';
 import Controls from './Controls.vue';
 import IInput from '../Widgets/IInput.vue';
 import NameInput from '../Widgets/NameInput.vue';
-
-type PlanetField = 'description' | 'atmosphere' | 'settlements' | 'life' | 'diversity' | 'biomes' | 'observed' | 'feature';
+import OracleFieldInput from '../Widgets/OracleFieldInput.vue';
 
 export default defineComponent({
-  components: { IInput, NameInput, Controls },
+  components: { IInput, NameInput, OracleFieldInput, Controls },
   name: 'SPlanet',
   props: {
     modelValue: {
@@ -176,37 +176,15 @@ export default defineComponent({
 
     const config = useConfig();
     const planetClassOpts = computed(() => enumOptions(Object.values(EPClass), 'enums.planetClass'));
+    const planetBase = computed(() => `Starforged/Oracles/Planets/${data.value.type || EPClass.Rocky}`);
 
-    const rerollField = (field: PlanetField) => {
-      const base = `Starforged/Oracles/Planets/${data.value.type || EPClass.Rocky}`;
-      const reg = props.region || ERegion.Terminus;
-      switch (field) {
-        case 'description':
-          data.value.description = oracle.description(base);
-          break;
-        case 'atmosphere':
-          data.value.atmosphere = oracle.roll(`${base}/Atmosphere`);
-          break;
-        case 'settlements':
-          data.value.settlements = oracle.roll(`${base}/Settlements/${reg}`);
-          break;
-        case 'life':
-          data.value.life = oracle.roll(`${base}/Life`);
-          break;
-        case 'diversity':
-          data.value.diversity = oracle.roll(`${base}/Diversity`);
-          break;
-        case 'biomes':
-          data.value.biomes = oracle.roll(`${base}/Biomes`);
-          break;
-        case 'observed':
-          data.value.observed = oracle.roll(`${base}/Observed_From_Space`);
-          break;
-        case 'feature':
-          data.value.feature = oracle.roll(`${base}/Feature`);
-          break;
-      }
-    };
+    const descriptionOpts = computed((): string[] => {
+      const currentDesc = oracle.description(planetBase.value);
+      const others = Object.values(EPClass).map((cls) => oracle.description(`Starforged/Oracles/Planets/${cls}`));
+      return Array.from(new Set([currentDesc, ...others].filter(Boolean)));
+    });
+
+    const rollDescription = (): string => oracle.description(planetBase.value);
 
     const rerollCard = () => {
       const next = generatePlanet(props.region);
@@ -217,9 +195,12 @@ export default defineComponent({
       data,
       config,
       EPClass,
+      ERegion,
       planetClassOpts,
+      planetBase,
+      descriptionOpts,
+      rollDescription,
       icon,
-      rerollField,
       rerollCard,
     };
   },

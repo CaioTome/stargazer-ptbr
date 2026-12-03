@@ -306,10 +306,9 @@ test('T4-01: Nova Campanha Solo em PT-BR (Sessão Zero Completa)', async () => {
     await sess.page.locator('#top').waitFor({ state: 'visible', timeout: 5000 });
 
     await sess.page.locator('#top input').nth(0).fill('Alden Korr');
-    await sess.page.locator('#top input').nth(1).fill('ele/dele');
-    const secondRow = sess.page.locator('#top + .row input');
-    await secondRow.nth(0).fill('Corvo');
-    await secondRow.nth(1).fill('Cicatriz facial');
+    await sess.page.locator('#top input').nth(1).fill('Corvo');
+    await sess.page.locator('#top input').nth(2).fill('ele/dele');
+    await sess.page.locator('#top textarea').nth(0).fill('Cicatriz facial');
 
     const statInputs = sess.page.locator('.q-page .q-col-gutter-xs input[type="number"]');
     assert.equal(await statInputs.count(), 5, 'Expected 5 character stat inputs');
