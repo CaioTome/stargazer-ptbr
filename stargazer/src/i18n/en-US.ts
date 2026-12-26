@@ -888,6 +888,21 @@ const enUS = {
       sightings: 'sightings',
     },
   },
+  migration: {
+    badge: 'IMPORTANT NOTICE',
+    title: 'This app has migrated to Worldforged',
+    subtitle: '{appName} will be discontinued soon.',
+    body: 'All features have been unified into Worldforged (Starforged, Fallout/Pip-Boy, and Eberron in a single app).',
+    deadline: 'At the end of January 2027, this repository and site will be permanently deleted so that only Worldforged remains active.',
+    backupTitle: 'Back up your data before leaving:',
+    step1: 'Click "I read and understood" below to access the app normally.',
+    step2: 'Open the side menu → Data & Backup → Export Campaign Data (.json). If you have custom Assets or Oracles, export them too.',
+    step3: 'Open Worldforged and load your files under Side menu → Data & Backup → Load Campaign Data.',
+    openWorldforged: 'Open Worldforged',
+    openRepo: 'View repository on GitHub',
+    confirmLabel: 'I read and confirm that I understand this app will be deleted at the end of January 2027 and that I should back up my data to Worldforged.',
+    continueButton: 'I read and understood — continue to backup',
+  },
 };
 
 export type MessageSchema = typeof enUS;

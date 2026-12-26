@@ -891,6 +891,21 @@ const ptBR: MessageSchema = {
       sightings: 'avistamentos',
     },
   },
+  migration: {
+    badge: 'AVISO IMPORTANTE',
+    title: 'Este aplicativo foi migrado para o Worldforged',
+    subtitle: 'O {appName} será descontinuado em breve.',
+    body: 'Todas as funcionalidades foram unificadas no Worldforged (Starforged, Fallout/Pip-Boy e Eberron em um único app).',
+    deadline: 'No final de janeiro de 2027, este repositório e este site serão deletados definitivamente para que apenas o Worldforged permaneça ativo.',
+    backupTitle: 'Faça seu backup antes de sair:',
+    step1: 'Clique em "Li e entendi" abaixo para acessar o aplicativo normalmente.',
+    step2: 'Abra o menu lateral → Dados & Backup → Exportar Dados da Campanha (.json). Se tiver Ativos ou Oráculos personalizados, exporte-os também.',
+    step3: 'Abra o Worldforged e carregue seus arquivos em Menu lateral → Dados & Backup → Carregar Dados da Campanha.',
+    openWorldforged: 'Abrir Worldforged',
+    openRepo: 'Ver repositório no GitHub',
+    confirmLabel: 'Li e confirmo que entendi que este aplicativo será deletado no final de janeiro de 2027 e que devo fazer backup dos meus dados para o Worldforged.',
+    continueButton: 'Li e entendi — continuar para backup',
+  },
 };
 
 export default ptBR;

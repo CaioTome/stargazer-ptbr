@@ -1,5 +1,9 @@
 # Starforged Solo RPG (PT-BR & Multi-Idioma)
 
+> ⚠️ **AVISO DE MIGRAÇÃO:** Este repositório foi migrado para o **[Worldforged](https://caiotome.github.io/worldforged/)** ([CaioTome/worldforged](https://github.com/CaioTome/worldforged)).
+> No **final de janeiro de 2027**, este repositório e este site serão **deletados definitivamente** para que apenas o Worldforged permaneça ativo.
+> Antes disso, faça seu backup em **Menu lateral → Dados & Backup → Exportar Dados da Campanha (`.json`)** e carregue o arquivo no Worldforged em **Menu lateral → Dados & Backup → Carregar Dados da Campanha**.
+
 Este repositório reúne uma adaptação do **Stargazer** e do **Dataforged** com foco em **suporte multi-idioma (`en-US` e `pt-BR`)**, tradução completa para **Português Brasileiro (PT-BR)**, melhorias de usabilidade e deploy estático no GitHub Pages para jogar *Ironsworn: Starforged* solo ou em grupo.
 
 ---

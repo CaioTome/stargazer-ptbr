@@ -1,5 +1,10 @@
 <template>
-  <router-view v-if="loaded" />
+  <MigrationNotice
+    v-if="!migrationAccepted"
+    app-name="Stargazer PT-BR"
+    @confirm="migrationAccepted = true"
+  />
+  <router-view v-else-if="loaded" />
   <div v-else>
     <div
       class="column q-pa-xl text-h5 self-center text-positive crt"
@@ -17,6 +22,7 @@ import { defineComponent, watch, ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { AppLocale, isAppLocale } from './components/models';
+import MigrationNotice from './components/MigrationNotice.vue';
 import { applyRuntimeLocale } from './i18n';
 import { getCurrentStarforged } from './lib/dataforged';
 import { applyTheme } from './lib/theme';
@@ -30,8 +36,10 @@ import { sleep } from './lib/util';
 
 export default defineComponent({
   name: 'App',
+  components: { MigrationNotice },
   setup() {
     const { t } = useI18n();
+    const migrationAccepted = ref(false);
     let skipIntro = () => {
       /* placeholder */
     };
@@ -132,6 +140,7 @@ export default defineComponent({
     );
 
     return {
+      migrationAccepted,
       skipIntro,
       loaded,
       msg,
